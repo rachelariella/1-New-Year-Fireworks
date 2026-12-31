@@ -38,7 +38,12 @@ button:disabled{color:var(--off);cursor:default}
 #hint{position:absolute;left:0;right:0;top:44%;padding:0 24px;text-wrap:balance;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
 /* The note "Choose a firework first" takes the place of the hint. */
 #hint.off,body:has(#note.ask:not([hidden])) #hint{opacity:0}
-#menu{display:none;position:absolute;right:12px;top:12px;min-height:44px;padding:0 16px;border-radius:var(--r-in);background:var(--card);color:var(--ink)}
+#menu{display:none;position:absolute;right:12px;top:12px;width:36px;height:36px;min-height:0;padding:0;place-items:center;border-radius:10px;background:var(--card);color:var(--ink)}
+#menu::after{content:"";position:absolute;inset:-6px}
+[data-menu=closed] #menu svg{transform:rotate(180deg)}
+/* Where the selected firework goes off. */
+#spot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px dashed #ffffffa6;border-radius:50%;pointer-events:none}
+body:not([data-mode=make]) #spot{display:none}
 #jump{display:none}
 
 .card{background:var(--card);border-radius:var(--r-card);padding:var(--pad)}
@@ -212,9 +217,9 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   /* With the menu hidden, the sky gets the whole screen. */
   body[data-menu=closed] #cards{display:none}
   body[data-mode=make][data-menu=closed] #stage{height:100dvh}
-  body[data-mode=make] #menu{display:block}
+  body[data-mode=make] #menu{display:grid}
   /* Below the menu button. */
-  body[data-mode=make] #note{top:66px;width:max-content;max-width:calc(100vw - 24px)}
+  body[data-mode=make] #note{left:12px;top:12px;transform:none;width:max-content;max-width:calc(100vw - 72px);padding:8px 14px;border-radius:12px;font-size:13px}
   #jump{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);background:var(--card);border-bottom:1px solid var(--line)}
   #jump button{min-height:44px;color:var(--muted)}
   #jump [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2px;text-underline-offset:6px}

@@ -160,17 +160,21 @@ function renderEdit() {
   $('title').textContent = on ? `Editing firework ${sel + 1}` : 'Choose a firework';
   $('timing').hidden = !on; $('deck').classList.toggle('editing', on);
   $('waits').hidden = sel === 0; $('first').hidden = sel !== 0;
+  $('spot').hidden = !on;
+  if (on) { $('spot').style.left = `${mine[sel].x * 100}%`; $('spot').style.top = `${mine[sel].y * 100}%`; }
   if (on) for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
 function changed() { if (run?.rehearsal) stop(); render(); save(); }
 function demo() { preview.clear(); if (!design.spark) { nextDemo = Infinity; return; } preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + lasts(design); }
 let nextDemo = 0;
+// Sets off the selected firework at its own place in the sky.
+function showChosen() { if (sel === null) return; field.clear(); field.fire({ ...mine[sel] }, mine[sel].x * field.w, mine[sel].y * field.h); }
 
-const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); });
+const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); showChosen(); });
 pick('sequences', v => design.seq = +v);
 pick('sparks', v => design.spark = v);
 // Back to white only.
-$('color-reset').onclick = () => { if (sel !== null) keep(); design.c = FIRST().c; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); };
+$('color-reset').onclick = () => { if (sel !== null) keep(); design.c = FIRST().c; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); showChosen(); };
 pick('colors', v => {
   v = +v;
   // A firework always has a color: without the last one, it is white again.
@@ -186,7 +190,7 @@ const showCity = () => { $('city-pick').value = city; $('city-name').textContent
 $('city-pick').onchange = e => { city = +e.target.value; showCity(); if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
 
 /* On a phone: hide the menu for a larger sky, and jump between the steps. */
-function menu(open) { body.dataset.menu = open ? 'open' : 'closed'; $('menu').textContent = open ? 'Hide menu' : 'Show menu'; $('menu').setAttribute('aria-expanded', open); }
+function menu(open) { body.dataset.menu = open ? 'open' : 'closed'; $('menu').ariaLabel = $('menu').title = open ? 'Hide menu' : 'Show menu'; $('menu').setAttribute('aria-expanded', open); }
 $('menu').onclick = () => menu(body.dataset.menu !== 'open');
 const place = id => $(id).offsetTop - $('steps').offsetTop - $('jump').offsetHeight;
 $('jump').onclick = e => { const b = e.target.closest('button'); if (b) $('steps').scrollTo({ top: place(b.dataset.to) + 2, behavior: calm.matches ? 'auto' : 'smooth' }); };
@@ -233,8 +237,8 @@ let told = false;
 $('strip').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'cut') return remove();
-  choose(+b.dataset.i === sel ? null : +b.dataset.i);
-  if (sel !== null && !told) { told = true; note('Drag to move. Tap × to remove.'); }
+  choose(+b.dataset.i === sel ? null : +b.dataset.i); showChosen();
+  if (sel !== null && !told) { told = true; note('Tap the sky to move it.'); }
 };
 function remove() {
   const n = sel + 1; keep(); mine.splice(sel, 1); choose(null);
@@ -304,13 +308,19 @@ $('reset').onclick = () => {
 $('launch').addEventListener('click', e => {
   const box = $('stage').getBoundingClientRect(), keyboard = e.detail === 0;
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
+  // With a firework selected, the tap moves that firework. It does not add a new one.
+  if (sel !== null) {
+    if (run) stop();
+    keep(); Object.assign(mine[sel], { x: clamp(px / field.w, 0, 1), y: py / field.h }); changed(); showChosen();
+    return void (live.textContent = `Firework ${sel + 1} moved`);
+  }
   // A full show takes no more taps: nothing goes off, and a preview that is playing goes on.
   if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`, null, true);
   // The next tap on the sky closes this note again.
   if (!design.spark) { const n = $('note'), open = !n.hidden && n.classList.contains('ask'); if (open) n.hidden = true; else { note('Choose a firework first.'); n.classList.add('ask'); } return; }
   if (run) stop();
   field.fire({ ...design }, px, py);
-  keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
+  keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5; Count.firework();
 });
 
 /* Playing */

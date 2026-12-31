@@ -1,7 +1,7 @@
 // Makes an MP4 file frame by frame, without the browser's recorder. It does not run in real time, and it cannot get stuck at the end.
 
 const FPS = 30, RATE = 48000, AAC = 1024;   // AAC: samples in one packet of sound.
-const VIDEO_CODEC = (w, h) => ({ codec: 'avc1.42E01F', width: w, height: h, bitrate: 7e6, framerate: FPS, avc: { format: 'avc' } });
+const VIDEO_CODEC = (w, h, seconds) => ({ codec: 'avc1.42E01F', width: w, height: h, bitrate: videoRate(seconds), framerate: FPS, avc: { format: 'avc' } });
 const SOUND_CODEC = { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 128000 };
 const supports = async (Encoder, config) => { try { return !!Encoder && (await Encoder.isConfigSupported(config)).supported === true; } catch { return false; } };
 const inTime = (work, seconds, message) => { let timer; return Promise.race([work, new Promise((_, no) => { timer = setTimeout(() => no(new Error(message)), seconds * 1000); })]).finally(() => clearTimeout(timer)); };
@@ -74,14 +74,14 @@ async function encodeSound(events, seconds) {
 }
 
 async function encodeVideo(reel, job, loud) {
-  const { w, h, field } = reel, out = collect(VideoEncoder, VIDEO_CODEC(w, h)), events = [], where = b => b.x / field.w * 2 - 1, frames = Math.ceil(reel.total * FPS);
+  const { w, h, field } = reel, out = collect(VideoEncoder, VIDEO_CODEC(w, h, reel.total)), events = [], where = b => b.x / field.w * 2 - 1, frames = Math.ceil(reel.total * FPS);
   field.onlaunch = b => events.push(['lift', b, where(b), reel.t]); field.onburst = b => events.push(['burst', b, where(b), reel.t]);
   try {
     for (let i = 0; i < frames; i++) {
       if (job.cancelled) return null;
       reel.step(i ? 1 / FPS : 0);
       const frame = new VideoFrame(reel.canvas, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-      out.encoder.encode(frame, { keyFrame: i % (FPS * 2) === 0 }); frame.close();
+      out.encoder.encode(frame, { keyFrame: i % (FPS * 4) === 0 }); frame.close();
       job.progress(i / frames * .95);
       // Lets the page draw, and lets the encoder catch up.
       const since = performance.now(); do { await new Promise(r => setTimeout(r)); out.check(); if (performance.now() - since > 15000) throw new Error('The video did not finish.'); } while (out.encoder.encodeQueueSize > 4 && !job.cancelled);
@@ -94,7 +94,7 @@ async function encodeVideo(reel, job, loud) {
 
 // Tries the best way first. fresh() gives a new reel for each try.
 async function makeVideo(fresh, job) {
-  const first = fresh(), sees = await supports(self.VideoEncoder, VIDEO_CODEC(first.w, first.h)), hears = await supports(self.AudioEncoder, SOUND_CODEC), loud = Sound.on;
+  const first = fresh(), sees = await supports(self.VideoEncoder, VIDEO_CODEC(first.w, first.h, first.total)), hears = await supports(self.AudioEncoder, SOUND_CODEC), loud = Sound.on;
   if (sees && (hears || !loud)) try { return await encodeVideo(first, job, loud); } catch (e) { console.warn(e); }
   try { return await recordVideo(fresh(), job); }
   catch (e) { if (!sees || job.cancelled) throw e; console.warn(e); job.silent = loud; return encodeVideo(fresh(), job, false); }

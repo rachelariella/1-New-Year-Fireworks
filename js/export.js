@@ -28,6 +28,9 @@ class Reel {
   }
 }
 
+// Keeps a video small enough to send in a chat: 2.5 megabits a second, and less for a long show, so that it stays near 12 MB.
+const videoRate = seconds => Math.round(Math.min(2.5e6, 12e6 * 8 / seconds - 128000));
+
 const VIDEO_TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 
 // Records in real time, because the browser stamps each frame with the clock.
@@ -40,7 +43,7 @@ async function recordVideo(reel, job) {
   return new Promise((resolve, reject) => {
     const stream = reel.canvas.captureStream(30), parts = []; let tap = null, over = false;
     if (loud) { tap = Sound.ctx.createMediaStreamDestination(); Sound.out.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]); Sound.follow(reel.field); }
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 });
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: videoRate(reel.total) });
     // A hidden tab draws no frames, so the recording waits for the visitor to come back.
     const watch = () => { if (rec.state !== 'inactive') document.hidden ? rec.pause() : rec.resume(); };
     const end = () => { if (over) return; over = true; document.removeEventListener('visibilitychange', watch); if (tap) Sound.out.disconnect(tap); stream.getTracks().forEach(t => t.stop()); };

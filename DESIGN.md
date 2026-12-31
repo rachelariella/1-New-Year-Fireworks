@@ -113,6 +113,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | End buttons | Three separate cards over the water, 16px apart: Play again, Copy link, Make your own. Each has a navy line icon and ink text, 52px high. On phones they share the width, with the icon above the name. |
 | Copy link window | Asks for a name (optional, 24 characters) and shows what the friend will see. The browser remembers the name. |
 | Gift card | "Sam made you a fireworks show", or "Someone" with no name. Then Play the show, and the sound button with its icon. |
+| Firework selected | It goes off at its own place in the sky, and a dashed ring marks the place. A tap on the sky moves it there. The tap does not add a new one until Done. |
 | No firework chosen | A visit and a reset start with no spark selected. The sky, the small preview and the timeline say to choose one first. |
 
 ## Layout
@@ -120,7 +121,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Width | Layout |
 |---|---|
 | 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The steps scroll between the title row and the panel bar, which both stay. |
-| Under 760px, upright | Sky on top (38%), the same panel below it, in the same order. Step links (Design, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
+| Under 760px, upright | Sky on top (38%), the same panel below it, in the same order. Step links (Design, Message, Save) stay at the top of the panel. A small arrow button (36px, touch area 48px) hides the whole panel, so the sky fills the screen, and shows it again. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
 During the finale the panel leaves and the sky fills the screen. Nothing covers it while it plays. A tap or a key shows the skip button for four seconds, and three buttons show when the message is complete.
