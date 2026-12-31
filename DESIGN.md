@@ -100,15 +100,15 @@ One family: **Geist Mono**, served from `fonts/`.
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
-| Panel footer | Always visible: the main button, then text buttons, in one row. |
+| Panel end | After step 4: the main button, then the sound button, in one row. It scrolls with the steps and is never sticky. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
 ## Layout
 
 | Width | Layout |
 |---|---|
-| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. Its steps scroll and its footer stays. |
-| Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" leaves only the footer, so the sky fills the screen. |
+| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The whole panel scrolls, the play button too. |
+| Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
 During the finale the panel leaves and the sky fills the screen. Only one small bar stays at the bottom.
