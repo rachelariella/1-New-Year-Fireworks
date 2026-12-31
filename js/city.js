@@ -22,14 +22,14 @@ function paintCity(canvas, city = 0) {
   // near: a landmark that keeps its full light at any distance.
   // A solid from footprint `a` at y0 to footprint `b` at y1. y1 can hold one height for each corner.
   const taken = [], reach = f => [0, 1].flatMap(m => { const v = f.map(p => p[m]); return [Math.min(...v), Math.max(...v)]; });
-  function solid(a, b, y0, y1, { lit = .3, tone = 0, order = 0, low = .45, near = false } = {}) {
+  function solid(a, b, y0, y1, { lit = .3, tone = 0, order = 0, low = .45, near = false, dense = 1 } = {}) {
     const n = a.length, cx = a.reduce((s, p) => s + p[0], 0) / n, cz = a.reduce((s, p) => s + p[1], 0) / n;
     if (y0 === 0) taken.push(reach(a));
     const top = i => Array.isArray(y1) ? y1[i] : y1, far = near ? 0 : clamp((cz - 50) / 520, 0, 1) ** .75;
     put(cz + order, () => {
       const shade = k => mix(mix('#060b1c', '#38559c', clamp(k + tone, 0, 1)), '#070e25', far * .82);
       // Buildings behind the shore darken toward the ground, so that they stand on the land.
-      const foot = !near && cz > 70 && y0 === 0 ? .6 : 0;
+      const foot = cz > 70 && y0 === 0 ? .6 : 0;
       if (!Array.isArray(y1) && y1 < CAM) poly(b.map(([x, z]) => P(x, y1, z)), shade(.62));
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, [x1, z1] = a[i], [x2, z2] = a[j], mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
@@ -41,8 +41,9 @@ function paintCity(canvas, city = 0) {
         const k = (.5 + .5 * (nx * -.92 + nz * -.39) / len) ** 1.7 * .95, down = g.createLinearGradient(0, face[2][1], 0, face[1][1]);
         down.addColorStop(0, shade(k + .08)); down.addColorStop(1, mix(shade(k * low), '#060b1b', foot));
         poly(face, down, down);
-        const cols = Math.floor(Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]) / 7.5), rows = Math.floor(Math.hypot(face[3][0] - face[0][0], face[3][1] - face[0][1]) / 9);
-        for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) if (r() < lit * .8) {
+        // The sides of a round tower are narrow. Each one has a single column, with fewer lights.
+        const across = Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]) / 7.5 * dense, cols = Math.max(across > .4 ? 1 : 0, Math.floor(across)), rows = Math.floor(Math.hypot(face[3][0] - face[0][0], face[3][1] - face[0][1]) / 9 * dense);
+        for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) if (r() < lit * 1.25 * Math.min(1, across)) {
           const u = (c + .5) / cols, v = (q + .5) / rows, at = m => (face[0][m] * (1 - u) + face[1][m] * u) * (1 - v) + (face[3][m] * (1 - u) + face[2][m] * u) * v;
           dot([at(0), at(1)], 1.05, r() < .72 ? '#ffdc9e' : '#a6c3ff', (.35 + r() * .6) * (1 - far * .6));
         }
@@ -56,7 +57,7 @@ function paintCity(canvas, city = 0) {
   const fill = () => later.forEach(([x, z, a, b, height, yaw, o]) => {
     for (let i = 0; i < 7; i++, z += 26) {
       const [x0, x1, z0, z1] = reach(rect(x, z, a, b, yaw));
-      if (taken.every(k => x1 < k[0] + 2 || x0 > k[1] - 2 || z1 < k[2] || z0 > k[3])) return tower(x, z, a, b, height, yaw, { ...o, lit: z > 300 ? 0 : o.lit });
+      if (taken.every(k => x1 < k[0] + 2 || x0 > k[1] - 2 || z1 < k[2] || z0 > k[3])) return tower(x, z, a, b, height, yaw, { ...o, lit: z > 300 ? o.lit * .6 : o.lit });
     }
   });
 
@@ -117,7 +118,7 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
   /* Marina Bay Sands: three towers that lean in as they rise, under one long deck */
   const MX = -262, MZ = 60, yaw = .14;
   const sands = (o, a, b) => { const [c] = turn([[o, 0]], MX, MZ, yaw); return rect(c[0], c[1], a, b, yaw); };
-  for (const o of [-122, -8, 106]) solid(sands(o, 72, 62), sands(o, 64, 28), 0, 194, { lit: .5, tone: .46, low: .8, near: true });
+  for (const o of [-122, -8, 106]) solid(sands(o, 72, 62), sands(o, 64, 28), 0, 194, { lit: .62, dense: 1.3, tone: .46, low: .8, near: true });
   const deck = k => turn(Array.from({ length: 36 }, (_, i) => { const t = i / 36 * TAU, c = Math.cos(t), s = Math.sin(t); return [12 + 186 * k * Math.sign(c) * Math.abs(c) ** .55, 21 * k * Math.sign(s) * Math.abs(s) ** .8]; }), MX, MZ, yaw);
   solid(deck(.93), deck(1), 195, 209, { lit: 0, tone: .7, low: .85, near: true, order: -90 });
   put(MZ - 95, () => { for (let i = 0; i <= 24; i++) { const [p] = turn([[-168 + i * 15, -20]], MX, MZ, yaw); dot(P(p[0], 197, p[1]), .9, '#dfe9ff', .9); } });
@@ -310,11 +311,11 @@ function abuDhabi({ P, put, poly, dot, line, rect, round, solid, tower, spire, s
 }
 
 // Istiqlal Mosque, the National Monument (Monas), Wisma 46, the towers of Sudirman and Thamrin, and the main stadium.
-function jakarta({ g, P, put, poly, disc, dot, rect, round, solid, tower, spire, stack, dome, block, edge }) {
-  block(-edge, edge, 46, 430, 650, 36, 105, .22); block(-edge, -600, 58, 160, 400, 34, 90); block(610, edge, 58, 160, 400, 34, 90);
-  block(-330, 440, 58, 300, 420, 70, 150, .32);
+function jakarta({ g, P, mix, line, put, poly, disc, dot, rect, round, solid, tower, spire, stack, dome, block, edge }) {
+  block(-edge, edge, 46, 430, 650, 36, 105, .36); block(-edge, -600, 58, 160, 400, 34, 90, .4); block(610, edge, 58, 160, 400, 34, 90, .4);
+  block(-330, 440, 58, 300, 420, 70, 150, .5);
   // Istiqlal Mosque: a wide hall, one great dome and one thin minaret
-  tower(-440, 70, 210, 60, 34, 0, { lit: .3, tone: .4 }); tower(-440, 56, 84, 50, 44, 0, { lit: .2, tone: .44, order: -4 });
+  tower(-440, 70, 210, 60, 34, 0, { lit: .42, tone: .4 }); tower(-440, 56, 84, 50, 44, 0, { lit: .28, tone: .44, order: -4 });
   dome(-440, 44, 40, 38, 40, { from: '#eef3ff', to: '#4d66ac' }); spire(-440, 40, 83, 98, 1, 5);
   stack(-312, 60, [[0, 12, 12], [112, 9, 9], [112.1, 14, 14], [117, 14, 14], [117.1, 6, 6], [136, 2, 2]], 8, { lit: 0, tone: .5 });
   // Monas: a cup, a tall white shaft and a golden flame
@@ -326,18 +327,31 @@ function jakarta({ g, P, put, poly, disc, dot, rect, round, solid, tower, spire,
     disc([cx, cy], at(22, 188)[0] - cx, '#ffcf7a', .12);
     g.beginPath(); g.moveTo(...at(-7, 178)); g.bezierCurveTo(...at(-17, 190), ...at(-3, 196), ...at(2, 208)); g.bezierCurveTo(...at(5, 198), ...at(15, 192), ...at(7, 178)); g.closePath(); g.fillStyle = '#f5c26b'; g.fill();
   });
-  // Wisma 46 ends like the nib of a pen.
-  tower(-40, 220, 54, 44, 190, .45, { lit: .4, tone: .08 });
-  stack(-40, 220, [[190, 44, 36, .45], [214, 36, 30, .45], [236, 20, 17, .45], [250, 6, 6, .45]], 4, { lit: 0, tone: .34, order: -4 }); spire(-40, 220, 248, 290, 2, 8);
-  tower(38, 240, 48, 42, 204, .45, { lit: .36 });
+  // BNI 46, also called Wisma 46: a pale tower with a strip of glass, under a crown like the nib of a pen.
+  const BX = -40, BZ = 190;
+  tower(BX, BZ, 60, 44, 196, 0, { lit: .6, dense: 1.15, tone: .3, low: .7, near: true });
+  put(BZ - 23, () => {
+    const at = (x, y) => P(BX + x, y, BZ - 22), curve = (side, fill) => {
+      g.beginPath(); g.moveTo(...at(0, 194)); g.lineTo(...at(side * 30, 194)); g.bezierCurveTo(...at(side * 30, 226), ...at(side * 14, 246), ...at(0, 272)); g.closePath(); g.fillStyle = fill; g.fill();
+    };
+    const glass = g.createLinearGradient(0, at(0, 196)[1], 0, at(0, 0)[1]); glass.addColorStop(0, '#1a2c62'); glass.addColorStop(1, '#0a1533');
+    poly([at(-9, 0), at(9, 0), at(9, 196), at(-9, 196)], glass);
+    for (let y = 12; y < 190; y += 11) for (const x of [-4.5, 4.5]) if ((y * 7 + x * 2) % 4 > 1) dot(at(x, y), 1.05, '#a6c3ff', .8);
+    curve(-1, '#6f8bd2'); curve(1, '#3a5299');
+    // The slit and the round hole of the nib.
+    line(at(0, 226), at(0, 270), '#0a1430', 1.6); disc(at(0, 224), Math.max(1.4, at(4, 0)[0] - at(0, 0)[0]), '#0a1430');
+    for (const [x, y] of [[-24, 201], [-16, 201], [-8, 201], [8, 201], [16, 201], [24, 201]]) dot(at(x, y), 1.05, '#ffdc9e', .9);
+  });
+  spire(BX, BZ, 270, 300, 1.8, 24);
+  tower(38, 240, 48, 42, 204, .45, { lit: .50 });
   // Autograph Tower, the tallest, narrows near the top.
-  stack(118, 220, [[0, 58, 48, .45], [226, 56, 46, .45], [226.1, 44, 36, .45], [286, 42, 34, .45], [286.1, 28, 22, .45], [312, 26, 20, .45]], 4, { lit: .4, tone: .1 }); spire(118, 220, 312, 330, 1.6, 6);
-  { const f = rect(202, 210, 48, 40, .45); solid(f, f, 0, f.map(p => 214 + (p[0] - 202) * .7), { lit: .38, tone: .1 }); }
+  stack(118, 220, [[0, 58, 48, .45], [226, 56, 46, .45], [226.1, 44, 36, .45], [286, 42, 34, .45], [286.1, 28, 22, .45], [312, 26, 20, .45]], 4, { lit: .56, tone: .1 }); spire(118, 220, 312, 330, 1.6, 6);
+  { const f = rect(202, 210, 48, 40, .45); solid(f, f, 0, f.map(p => 214 + (p[0] - 202) * .7), { lit: .53, tone: .1 }); }
   // Gama Tower: round, with a soft crown
-  stack(284, 230, [[0, 52, 46], [210, 52, 46], [240, 44, 38], [258, 28, 24]], 12, { lit: .36, tone: .14 });
-  tower(362, 240, 48, 42, 166, .45, { lit: .36 });
+  stack(284, 230, [[0, 52, 46], [210, 52, 46], [240, 44, 38], [258, 28, 24]], 12, { lit: .50, tone: .14 });
+  tower(362, 240, 48, 42, 166, .45, { lit: .50 });
   // The Gelora Bung Karno stadium: a wide bowl under a ring roof
-  solid(round(500, 70, 190, 80, 28), round(500, 70, 206, 88, 28), 0, 26, { lit: .5, tone: .2 });
+  solid(round(500, 70, 190, 80, 28), round(500, 70, 206, 88, 28), 0, 26, { lit: .70, tone: .2 });
   solid(round(500, 70, 216, 92, 28), round(500, 70, 176, 72, 28), 26, 42, { lit: 0, tone: .42, order: -3 });
 }
 
