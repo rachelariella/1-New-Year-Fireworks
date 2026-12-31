@@ -16,6 +16,10 @@ const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
 // Rise is no longer on offer, but old links and saved shows still use it.
 const SEQUENCE_PICKS = [0, 1, 2, 4];
+// The hearts of a Fan open one by one, this many seconds apart, from the middle outward.
+const HEARTS = .26, HEART_ORDER = [3, 1, 0, 2, 4];
+// Seconds from the first burst of a sequence to the last one.
+const lasts = f => f.seq === 2 && f.spark === 'heart' ? HEARTS * 4 : SEQUENCES[f.seq][1];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -46,13 +50,13 @@ function sweep(R, r) {
 }
 
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
-function shells(seq, R, seed = 1) {
+function shells(seq, R, seed = 1, spark = '') {
   // A burst of size k is up to 1.15 k wide on each side, so GAP keeps neighbours apart.
   const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
   // The side bursts of an Echo open at uneven heights, up or down.
   const r = seeded(seed), uneven = () => (r() < .5 ? -1 : 1) * (.14 + r() * .3) * R;
   if (seq === 1) return sweep(R, r);
-  if (seq === 2) return five.map(n => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
+  if (seq === 2) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: spark === 'heart' ? HEART_ORDER[i] * HEARTS : Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
   // An echo: one large burst, then smaller ones that spread out to both sides at uneven heights.
   if (seq === 4) return [[0, .58, 0], [-1.17, .36, 1], [1.17, .36, 1], [-1.88, .22, 2], [1.88, .22, 2]].map(([dx, k, n]) => ({ dx: dx * R, dy: n ? uneven() : 0, k, at: n * .5, turn: n, bloom: n > 0 }));
@@ -118,10 +122,10 @@ class Field {
   // Launches each shell of a firework. x and y are pixels. left and right keep a wide sequence in view.
   fire(f, x, y, { rise = .85, unit = Math.min(this.w, this.h * 1.1), left = 0, right = this.w, seed = 7919 * (1 + Math.round(x / this.w * 63) * 64 + Math.round(y / this.h * 63)) } = {}) {
     // The seed comes from the place of the tap, so the finale and a shared link repeat the same pattern.
-    let R = SIZES[f.size][1] * unit, list = shells(f.seq, R, seed);
+    let R = SIZES[f.size][1] * unit, list = shells(f.seq, R, seed, f.spark);
     const wide = () => Math.max(...list.map(s => Math.abs(s.dx) + s.k * R * 1.15)), room = (right - left) / 2;
     // A wide sequence shrinks to fit a narrow sky, and its gaps shrink with it.
-    if (f.seq && wide() > room) { const fit = room / wide(); R *= fit; unit *= fit; list = shells(f.seq, R, seed); }
+    if (f.seq && wide() > room) { const fit = room / wide(); R *= fit; unit *= fit; list = shells(f.seq, R, seed, f.spark); }
     const reach = wide();
     const low = Math.max(...list.map(s => s.dy));
     if (/[124]/.test(f.seq)) x = clamp(x, left + reach, Math.max(left + reach, right - reach));

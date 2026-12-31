@@ -90,21 +90,24 @@ function render() {
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
   $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`;
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
-  $('hint').classList.toggle('off', mine.length > 0);
+  showHint();
   $('undo').disabled = !past.length; $('clear').disabled = !mine.length;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
 }
 
+// The hint shows while the show is empty, but never over a preview.
+function showHint() { $('hint').classList.toggle('off', mine.length > 0 || !!run); }
+
 // When each firework starts, in seconds from the first one. The visitor's own taps are never timed.
 // Together: with the one before. Next: when the one before has nearly faded. Pause: the same, after a quiet moment.
 function schedule(show) {
-  const shines = f => SEQUENCES[f.seq][1] + FEEL[f.spark].life * .8 + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
+  const shines = f => lasts(f) + FEEL[f.spark].life * .8 + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
   const time = pace => {
     let at = 0, clear = 0, end = 0, gap = 1.6;
     const starts = show.map((f, i) => {
       if (i && f.wait) { const next = Math.max(at + .4, clear) + (f.wait === 2 ? 1.8 : 0); gap = Math.min(gap, next - at); at = next; }
-      clear = Math.max(f.wait || !i ? 0 : clear, at + shines(f) * pace); end = Math.max(end, at + SEQUENCES[f.seq][1]);
+      clear = Math.max(f.wait || !i ? 0 : clear, at + shines(f) * pace); end = Math.max(end, at + lasts(f));
       return at;
     });
     return { starts, gap, drones: show.length ? end + 3.2 : 0 };
@@ -134,7 +137,7 @@ function renderStrip() {
   const high = Math.max(2, ...lanes.map(l => l + 1)) * LANE, wide = Math.max(last * perSecond + 70, 0);
   let s = '';
   mine.forEach((f, i) => {
-    const x = starts[i] * perSecond, y = lanes[i] * LANE + 2, long = SEQUENCES[f.seq][1] * perSecond;
+    const x = starts[i] * perSecond, y = lanes[i] * LANE + 2, long = lasts(f) * perSecond;
     if (long) s += `<i class="long" style="left:${x}px;top:${y + TILE + 2}px;width:${Math.max(long, 14)}px"></i>`;
     s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px;top:${y}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}">${badge(f)}</button>`;
     if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 12}px;top:${y - 9}px" aria-label="Remove firework ${i + 1}">×</button>`;
@@ -152,7 +155,7 @@ const describe = f => [SEQUENCES[f.seq][0], sparkName(f.spark), SIZES[f.size][0]
 function renderEdit() {
   const on = sel !== null;
   $('edit-box').hidden = !on; $('pick').hidden = on || !mine.length;
-  $('title').textContent = on ? `Editing firework ${sel + 1}` : 'Design a firework';
+  $('title').textContent = on ? `Editing firework ${sel + 1}` : 'Choose a firework';
   if (!on) return;
   $('edit-name').textContent = `Firework ${sel + 1}`;
   $('earlier').disabled = sel === 0; $('later').disabled = sel === mine.length - 1;
@@ -160,7 +163,7 @@ function renderEdit() {
   for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
 function changed() { if (run?.rehearsal) stop(); render(); save(); }
-function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + SEQUENCES[design.seq][1]; }
+function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + lasts(design); }
 let nextDemo = 0;
 
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); });
@@ -247,7 +250,7 @@ function start(next, rehearsal) {
   act = next; drones = null; field.clear();
   if (!rehearsal) mode('play');
   const plan = schedule(act.show), t0 = field.t + .6;
-  run = { start: t0, rehearsal };
+  run = { start: t0, rehearsal }; showHint();
   queue = act.show.map((f, i) => ({ f, at: t0 + plan.starts[i] }));
   dronesAt = t0 + plan.drones;
 }
@@ -266,7 +269,7 @@ function showBar() {
 addEventListener('pointerup', showBar);
 function stop() {
   run = null; drones = null; queue = []; dronesAt = Infinity; field.clear();
-  $('head').hidden = true; $('rehearse').textContent = 'Preview';
+  showHint(); $('head').hidden = true; $('rehearse').textContent = 'Preview';
 }
 // A preview plays beside the panel, and a line on the timeline shows the place in the show.
 $('rehearse').onclick = () => {
