@@ -1,8 +1,12 @@
 // Canvas drawing: bursts, drones, the sky and the city.
+// Share codes store a color by its place here, so only add at the end. PICKS are the ones on offer.
 const COLORS = [
   ['Gold', '#ffc65c'], ['Coral', '#ff7a59'], ['Red', '#ff4560'], ['Pink', '#ff8fc7'],
   ['Violet', '#a98bff'], ['Blue', '#5b9dff'], ['Mint', '#5fe0b5'], ['White', '#fff4e0'],
+  ['Yellow', '#ffd43b'], ['Green', '#4ade80'], ['Purple', '#b56bff'],
 ];
+const PICKS = [8, 2, 5, 9, 10];
+const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
 const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm'];
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
@@ -21,40 +25,48 @@ const FEEL = {
   palm: { k: 1.9, g: .5, life: 2.6, tail: .6, w: 3.6 },
 };
 
-// The shells of one sequence. dx, dy: offset. k: size. at: delay. swap: trade the two colors.
+// The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
 function shells(seq, R) {
   const five = [-2, -1, 0, 1, 2];
-  if (seq === 1) return five.map((n, i) => ({ dx: n * R * .52, dy: 0, k: .55, at: i * .22, swap: i % 2 }));
-  if (seq === 2) return five.map(n => ({ dx: n * R * .55, dy: n * n * R * .13, k: .55, at: Math.abs(n) * .08, swap: n % 2, from: 0 }));
-  if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, swap: i % 2 }));
-  if (seq === 4) return [1, .68, .4].map((k, i) => ({ dx: 0, dy: 0, k, at: i * .5, swap: i % 2, bloom: i > 0 }));
+  if (seq === 1) return five.map((n, i) => ({ dx: n * R * .52, dy: 0, k: .55, at: i * .22, turn: i }));
+  if (seq === 2) return five.map(n => ({ dx: n * R * .55, dy: n * n * R * .13, k: .55, at: Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
+  if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
+  if (seq === 4) return [1, .68, .4].map((k, i) => ({ dx: 0, dy: 0, k, at: i * .5, turn: i, bloom: i > 0 }));
   return [{ dx: 0, dy: 0, k: 1, at: 0 }];
 }
 
-// Start speeds as unit vectors. `two` marks the sparks that take the second color.
-function sparksOf(style) {
-  const out = [], add = (x, y, two) => out.push({ x, y, two, b: Math.random() * 3 | 0 });
-  const ball = (n, r, two) => { for (let i = 0; i < n; i++) {
-    const a = rnd(TAU), z = rnd(1, -1), q = Math.sqrt(1 - z * z) * r * rnd(1, .88); add(Math.cos(a) * q, Math.sin(a) * q, two);
-  } };
-  if (style === 'peony') { ball(110, 1, false); ball(46, .5, true); }
-  if (style === 'willow') { ball(60, .85, false); ball(30, .6, true); }
-  if (style === 'crackle') { ball(80, 1, false); ball(50, .8, true); }
-  if (style === 'ring') {
-    const tilt = rnd(.6, -.6), squash = rnd(1, .55);
-    for (const [n, r, two] of [[54, 1, false], [30, .55, true]]) for (let i = 0; i < n; i++) {
-      const a = i / n * TAU, x = Math.cos(a) * r, y = Math.sin(a) * r * squash;
-      add(x * Math.cos(tilt) - y * Math.sin(tilt), x * Math.sin(tilt) + y * Math.cos(tilt), two);
+// Start speeds as unit vectors. c is the color slot. With three colors each shape gets a third layer.
+const LAYERS = {
+  peony: [[[110, 1], [46, .5]], [[96, 1], [58, .67], [34, .34]]],
+  willow: [[[60, .85], [30, .6]], [[42, .85], [30, .64], [22, .42]]],
+  crackle: [[[80, 1], [50, .8]], [[64, 1], [40, .8], [30, .58]]],
+  ring: [[[54, 1], [40, .7], [26, .4]], [[54, 1], [40, .7], [26, .4]]],
+  heart: [[[64, 1], [34, .55]], [[64, 1], [44, .69], [24, .38]]],
+};
+// Seconds between the layers of a ring, which open one after another from the outside in.
+const STAGGER = .34;
+function sparksOf(style, colors) {
+  const out = [], add = (x, y, c) => out.push({ x, y, c, b: Math.random() * 3 | 0 });
+  if (style === 'palm') {
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU + rnd(.2), r = rnd(1, .75);
+      for (let j = 0; j < 3; j++) add(Math.cos(a + rnd(.05, -.05)) * r * (1 - j * .1), Math.sin(a + rnd(.05, -.05)) * r * (1 - j * .1), i % Math.max(1, colors));
     }
+    return out;
   }
-  if (style === 'heart') for (const [n, r, two] of [[64, 1, false], [34, .55, true]]) for (let i = 0; i < n; i++) {
-    const a = i / n * TAU, s = Math.sin(a);
-    add(16 * s * s * s / 17 * r, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17 * r, two);
-  }
-  if (style === 'palm') for (let i = 0; i < 11; i++) {
-    const a = i / 11 * TAU + rnd(.2), r = rnd(1, .75);
-    for (let j = 0; j < 3; j++) add(Math.cos(a + rnd(.05, -.05)) * r * (1 - j * .1), Math.sin(a + rnd(.05, -.05)) * r * (1 - j * .1), i % 2 === 1);
-  }
+  const tilt = rnd(.6, -.6), squash = rnd(1, .55);
+  LAYERS[style][colors > 2 ? 1 : 0].forEach(([n, r], c) => { for (let i = 0; i < n; i++) {
+    const a = (i + (style === 'ring' ? c / 2 : 0)) / n * TAU, s = Math.sin(a);
+    if (style === 'ring') {
+      const x = Math.cos(a) * r, y = s * r * squash;
+      add(x * Math.cos(tilt) - y * Math.sin(tilt), x * Math.sin(tilt) + y * Math.cos(tilt), c);
+    } else if (style === 'heart') {
+      add(16 * s * s * s / 17 * r, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17 * r, c);
+    } else {
+      const b = rnd(TAU), z = rnd(1, -1), q = Math.sqrt(1 - z * z) * r * rnd(1, .88);
+      add(Math.cos(b) * q, Math.sin(b) * q, c);
+    }
+  } });
   return out;
 }
 
@@ -77,7 +89,7 @@ class Field {
     if (f.seq === 1 || f.seq === 2) x = right - left > reach * 2 ? clamp(x, left + reach, right - reach) : (left + right) / 2;
     if (f.seq === 3) y = Math.max(this.h * .12, Math.min(y, this.h * .8 - low));
     for (const s of list) {
-      const g = s.swap && f.b !== null ? { ...f, a: f.b, b: f.a } : f;
+      const n = f.c.length, by = n ? (s.turn || 0) % n : 0, g = { ...f, c: [...f.c.slice(by), ...f.c.slice(0, by)] };
       this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x);
     }
   }
@@ -85,7 +97,7 @@ class Field {
   // Launches one shell. A rise of 0 bursts at once.
   launch(f, x, y, rise, unit, delay = 0, from = x + rnd(30, -30)) {
     if (calm.matches) rise = 0;
-    this.items.push({ f, x, y, from, t0: this.t + delay, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark), hit: false });
+    this.items.push({ f, x, y, from, t0: this.t + delay, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark, f.c.length), hit: false });
   }
 
   step(dt) {
@@ -98,7 +110,7 @@ class Field {
   }
 
   draw(b, age) {
-    const { g } = this, c1 = COLORS[b.f.a][1], c2 = COLORS[b.f.b ?? b.f.a][1];
+    const { g } = this, colors = paints(b.f.c), c1 = colors[0];
     if (age < 0) return true;
     if (age < b.rise) {
       const at = q => { const e = 1 - (1 - q) ** 2; return [b.from + (b.x - b.from) * e, this.h + (b.y - this.h) * e]; };
@@ -112,9 +124,10 @@ class Field {
     }
     if (!b.hit) { b.hit = true; this.onburst?.(b); }
     const F = FEEL[b.f.spark], real = age - b.rise;
-    if (real > F.life) return false;
+    const wait = b.f.spark === 'ring' && !calm.matches ? STAGGER : 0;
+    if (real > F.life + wait * 2) return false;
     // Reduced motion: hold one open burst and fade it in and out.
-    const t = calm.matches ? F.life * .4 : real;
+    const age0 = calm.matches ? F.life * .4 : real;
     const fade = calm.matches ? Math.sin(real / F.life * Math.PI) : 1;
 
     const glow = Math.max(0, 1 - real / 1.1) * fade;
@@ -127,12 +140,15 @@ class Field {
     // The path has a closed form, so a tail is the same formula at an earlier time.
     const speed = b.R * F.k, fall = b.R * F.g / F.k, scale = clamp(b.R / 150, .55, 1.3);
     const pos = (s, t) => { const e = (1 - Math.exp(-F.k * t)) / F.k; return [b.x + s.x * speed * e, b.y + s.y * speed * e + fall * (t - e)]; };
-    for (const two of [false, true]) for (let k = 0; k < 3; k++) {
+    for (let slot = 0; slot < 3; slot++) for (let k = 0; k < 3; k++) {
+      const t = age0 - slot * wait;
+      if (t <= 0) continue;
       const life = F.life * (.76 + k * .12), q = t / life;
       if (q >= 1) continue;
-      const alpha = (q < .5 ? 1 : (1 - q) * 2) * fade, group = b.sparks.filter(s => s.two === two && s.b === k);
+      const alpha = (q < .5 ? 1 : (1 - q) * 2) * fade, group = b.sparks.filter(s => s.c === slot && s.b === k), color = colors[slot % colors.length];
+      if (!group.length) continue;
       const popping = b.f.spark === 'crackle' && t > .75;
-      g.strokeStyle = two ? c2 : c1;
+      g.strokeStyle = color;
       const lines = (from, to, width, a) => {
         g.globalAlpha = a; g.lineWidth = width * scale; g.beginPath();
         for (const s of group) { g.moveTo(...pos(s, Math.max(0, t - to))); g.lineTo(...pos(s, Math.max(0, t - (from + to) / 2))); g.lineTo(...pos(s, Math.max(0, t - from))); }
@@ -148,7 +164,7 @@ class Field {
         if (popping && !calm.matches && Math.random() > .3) continue;
         const [x, y] = pos(s, t), r = F.w * scale * (popping ? rnd(1.5, .6) : .75);
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-        if (popping) { g.fillStyle = Math.random() < .6 ? '#fff8ea' : (two ? c2 : c1); }
+        if (popping) { g.fillStyle = Math.random() < .6 ? '#fff8ea' : color; }
       }
     }
     return true;
@@ -216,23 +232,6 @@ function paintSky(canvas) {
     g.globalAlpha = .15 + s * .5; g.fillStyle = '#cfdcff'; g.beginPath(); g.arc(x, y, .4 + s * .8, 0, TAU); g.fill();
   }
 }
-function paintCity(canvas) {
-  const { g, w, h } = fit(canvas), top = clamp(h * .17, 44, 150);
-  for (const [seed, color, tall, win] of [[11, '#0b1838', 1, .05], [29, '#050a18', .66, .2]]) {
-    const r = seeded(seed);
-    for (let x = -10; x < w;) {
-      const bw = 22 + r() * 40, bh = top * tall * (.35 + r() * .65), y = h - bh;
-      g.fillStyle = color; g.fillRect(x, y, bw + .5, bh);
-      if (r() > .75) g.fillRect(x + bw / 2 - 1, y - top * .16, 2, top * .16);
-      for (let wx = x + 6; wx < x + bw - 4; wx += 6) for (let wy = y + 7; wy < h; wy += 7) if (r() < win) {
-        g.fillStyle = r() < .7 ? '#ffd99a' : '#8fb0f5'; g.globalAlpha = .3 + r() * .4;
-        g.beginPath(); g.arc(wx, wy, 1, 0, TAU); g.fill(); g.globalAlpha = 1;
-      }
-      x += bw;
-    }
-  }
-}
-
 const Sound = {
   on: false, ctx: null,
   toggle() {

@@ -1,43 +1,48 @@
 {
 const $ = id => document.getElementById(id), body = document.body;
-const MAX_SHOW = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
+const MAX_COLORS = 3, MAX_SHOW = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-let design = { spark: 'peony', a: 0, b: 5, size: 1, seq: 0 };
+let design = { spark: 'peony', c: [8, 5], size: 1, seq: 0 };   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
 let sel = null;         // The place in `mine` of the firework that the design card edits.
 let past = [];          // Earlier copies of `mine`, for Undo.
 const WAITS = ['Together', 'Next', 'Pause'];
 let act = null;         // The show that plays now: { show, text, gift }.
-let queue = [], dronesAt = 0, drones = null;
+let queue = [], dronesAt = Infinity, drones = null;
+let run = null;         // While a show plays: { start, rehearsal }.
 
 const field = new Field($('fx')), preview = new Field($('preview'));
 field.onburst = b => Sound.burst(b.f);
 
-/* Share codes hold only letters, digits and hyphens: show-2-<text as hex>-<five characters per launch>.
-   Version 1 had four characters and no sequence or timing. Links in that form must still open. */
-const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+/* Share codes hold only letters, digits and hyphens: show-3-<text as hex>-<six characters per launch>.
+   Version 1 had no sequence or timing. Versions 1 and 2 had two colors from a list of eight, and x left a margin
+   at each side. Links in those forms must still open. */
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', NO_COLOR = 15;
 function encode(show, text) {
   const hex = Array.from(new TextEncoder().encode(text), b => b.toString(16).padStart(2, '0')).join('');
-  return `show-2-${hex}-` + show.map(f => {
+  return `show-3-${hex}-` + show.map(f => {
     let n = SPARKS.indexOf(f.spark);
-    for (const [v, base] of [[f.seq, 6], [f.wait, 3], [f.a, 8], [f.b ?? 8, 9], [f.size, 3], [Math.round(f.x * 63), 64], [Math.round(f.y * 63), 64]]) n = n * base + v;
-    let s = ''; for (let i = 0; i < 5; i++) { s = B62[n % 62] + s; n = Math.floor(n / 62); }
+    const c = i => [f.c[i] ?? NO_COLOR, 16];
+    for (const [v, base] of [[f.seq, 6], [f.wait, 3], c(0), c(1), c(2), [f.size, 3], [Math.round(f.x * 63), 64], [Math.round(f.y * 63), 64]]) n = n * base + v;
+    let s = ''; for (let i = 0; i < 6; i++) { s = B62[n % 62] + s; n = Math.floor(n / 62); }
     return s;
   }).join('');
 }
 function decode(code) {
-  const m = /^show-([12])-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), size = m && (m[1] === '1' ? 4 : 5);
-  if (!m || m[3].length % size) return null;
+  const m = /^show-([123])-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +m[1], length = version + 3;
+  if (!m || m[3].length % length) return null;
   const text = tidy(new TextDecoder().decode(Uint8Array.from(m[2].match(/../g) || [], h => parseInt(h, 16))));
-  const show = (m[3].match(RegExp(`.{${size}}`, 'g')) || []).slice(0, MAX_SHOW).map(s => {
+  const show = (m[3].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, MAX_SHOW).map(s => {
     let n = 0; for (const c of s) n = n * 62 + B62.indexOf(c);
     const take = base => { const v = n % base; n = Math.floor(n / base); return v; };
-    const y = take(64) / 63, x = take(64) / 63, size = take(3), b = take(9), a = take(8);
-    const wait = m[1] === '1' ? 1 : take(3), seq = m[1] === '1' ? 0 : take(6);
-    return { spark: SPARKS[n], a, b: b === 8 ? null : b, size, seq, wait, x, y };
+    const y = take(64) / 63; let x = take(64) / 63; const size = take(3); let c;
+    if (version < 3) { x = .1 + x * .8; const b = take(9); c = [take(8), b].filter(i => i !== 8); }
+    else c = [take(16), take(16), take(16)].reverse().filter(i => i !== NO_COLOR);
+    const wait = version === 1 ? 1 : take(3), seq = version === 1 ? 0 : take(6);
+    return { spark: SPARKS[n], c, size, seq, wait, x, y };
   });
-  return show.every(f => f.spark && SEQUENCES[f.seq]) ? { show, text } : null;
+  return show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i])) ? { show, text } : null;
 }
 const tidy = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
 const text = () => tidy($('message').value) || DEFAULT_TEXT;
@@ -47,7 +52,8 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
     const d = s.design, was = decode(s.code);
-    if (SPARKS.includes(d.spark) && COLORS[d.a] && (d.b === null || COLORS[d.b]) && SIZES[d.size]) design = { ...d, seq: SEQUENCES[d.seq] ? d.seq : 0 };
+    const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
+    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: d.spark, c, size: d.size, seq: SEQUENCES[d.seq] ? d.seq : 0 };
     if (was) { mine = was.show; $('message').value = was.text; }
   } catch {}
 }
@@ -59,39 +65,70 @@ const tile = (id, icon, v) => `<button type="button" id="${id}" data-v="${v}"><s
 $('sparks').innerHTML = SPARKS.map(s => tile('spark-' + s, s, s)).join('');
 $('sequences').innerHTML = SEQUENCES.map(([n], i) => tile('seq-' + i, n, i)).join('');
 $('waits').innerHTML = WAITS.map((n, i) => `<button type="button" id="wait-${i}" data-v="${i}">${n}</button>`).join('');
-$('colors').innerHTML = COLORS.map(([n, c], i) => `<button type="button" id="color-${i}" data-v="${i}" aria-label="${n}" title="${n}"><i style="--c:${c}"></i></button>`).join('');
+
 $('sizes').innerHTML = SIZES.map(([n], i) => `<button type="button" id="size-${i}" data-v="${i}">${n}</button>`).join('');
 
 function render() {
   const press = (box, on) => { for (const b of $(box).children) b.setAttribute('aria-pressed', on(b.dataset.v)); };
   press('sparks', v => v === design.spark);
   press('sequences', v => +v === design.seq);
-  press('colors', v => +v === design.a || (design.b !== null && +v === design.b));
+  // A show from an old link can hold a color that is no longer on offer. Show it while it is in use.
+  const swatches = [...PICKS, ...design.c.filter(i => !PICKS.includes(i))], full = design.c.length >= MAX_COLORS, had = document.activeElement?.id;
+  $('colors').innerHTML = swatches.map(i => { const [n, hex] = COLORS[i], on = design.c.includes(i);
+    return `<button type="button" id="color-${i}" data-v="${i}" aria-label="${n}" title="${n}" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}><i style="--c:${hex}"></i></button>`; }).join('');
+  if (had?.startsWith('color-')) $(had)?.focus({ preventScroll: true });
   press('sizes', v => +v === design.size);
-  $('color-names').textContent = [design.a, design.b].filter(i => i !== null).map(i => COLORS[i][0]).join(' + ');
+  $('color-count').textContent = `${design.c.length}/${MAX_COLORS}`;
+  $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
   $('n').textContent = mine.length; $('unit').textContent = mine.length === 1 ? 'firework' : 'fireworks';
-  $('undo').disabled = !past.length; $('clear').disabled = !mine.length;
+  $('undo').disabled = !past.length; $('rehearse').disabled = !mine.length && !run; $('clear').disabled = !mine.length;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
 }
 
-// Each firework is two columns of dots. A larger one is taller, and its second color sits on top.
+// When each firework starts, in seconds from the first one.
+// Together: with the one before. Next: after it. Pause: after it and a quiet moment.
+function schedule(show) {
+  const gap = clamp(20 / (show.length || 1), .36, 1); let at = 0, end = 0;
+  const starts = show.map((f, i) => {
+    if (i && f.wait) at = Math.max(at + gap, end + gap * .5) + (f.wait === 2 ? 1.8 : 0);
+    end = Math.max(end, at + SEQUENCES[f.seq][1]);
+    return at;
+  });
+  return { starts, gap, drones: show.length ? end + 3.2 : 0 };
+}
+
+// The spark's dot icon in its own colors, from the outside in. A larger firework has a larger icon.
+function badge(f) {
+  const colors = paints(f.c), n = colors.length, px = [18, 23, 28][f.size];
+  return `<svg viewBox="0 0 9 9" width="${px}" height="${px}" aria-hidden="true">` + ICONS[f.spark].split(' ').map((row, y) => Array.from(row, (c, x) => {
+    if (c !== '#') return '';
+    const slot = f.spark === 'palm' || f.spark === 'willow' ? x % n : f.spark === 'ring' ? Math.floor(y / 9 * n) : n - 1 - Math.min(n - 1, Math.floor(Math.hypot(x - 4, y - 4) / 5 * n));
+    return `<circle cx="${x + .5}" cy="${y + .5}" r=".42" fill="${colors[slot]}"/>`;
+  }).join('')).join('') + '</svg>';
+}
+
+let perSecond = 34;
 function renderStrip() {
-  const had = document.activeElement?.closest?.('#strip') && document.activeElement.id;
+  const had = document.activeElement?.closest?.('#track') && document.activeElement.id, { starts, gap, drones: last } = schedule(mine);
+  perSecond = 36 / gap;
+  const lanes = []; starts.forEach((t, i) => lanes.push(i && t === starts[i - 1] ? lanes[i - 1] + 1 : 0));
+  const high = Math.max(2, ...lanes.map(l => l + 1)) * 40, wide = Math.max(last * perSecond + 70, 0);
   let s = '';
-  for (let i = 0; i < Math.max(12, mine.length); i++) {
-    const f = mine[i], tall = f ? 3 + f.size * 2 : 0; let dots = '';
-    for (let c = 0; c < 2; c++) for (let up = 0; up < 7; up++) {
-      const on = up < tall, color = on ? COLORS[f.b !== null && up >= tall - 1 - f.size ? f.b : f.a][1] : 'var(--dot)';
-      dots += `<circle cx="${c * 10 + 5}" cy="${65 - up * 10}" r="${on ? 3.4 : 2}" fill="${color}"${on ? ' stroke="#14161b" stroke-opacity=".18" stroke-width=".6"' : ''}/>`;
-    }
-    const svg = `<svg viewBox="0 0 20 70" aria-hidden="true">${dots}</svg>`;
-    s += f ? `<button type="button" id="fw-${i}" data-i="${i}" class="${i ? ['with', '', 'pause'][f.wait] : ''}" aria-pressed="${i === sel}" aria-label="Firework ${i + 1}: ${describe(f)}">${svg}</button>` : `<span>${svg}</span>`;
-  }
-  $('strip').innerHTML = s;
+  mine.forEach((f, i) => {
+    const x = starts[i] * perSecond, y = lanes[i] * 40 + 2, long = SEQUENCES[f.seq][1] * perSecond;
+    if (long) s += `<i class="long" style="left:${x}px;top:${y + 34}px;width:${Math.max(long, 14)}px"></i>`;
+    s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px;top:${y}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}">${badge(f)}</button>`;
+  });
+  if (mine.length) {
+    const step = gap < .6 ? 1 : 2;
+    for (let t = 0; t <= last - 1; t += step) s += `<span class="tick" style="left:${t * perSecond}px">${t}s</span>`;
+    s += `<span class="tick" style="left:${last * perSecond}px">${Math.round(last)}s</span><span class="drones" style="left:${last * perSecond}px;top:2px">Drones</span>`;
+  } else s = '<p class="empty"><span>Tap the sky to add fireworks</span></p>';
+  $('track').innerHTML = s; $('track').style.cssText = `height:${high + 20}px;width:${mine.length ? `max(100% - 2 * var(--pad), ${wide}px)` : 'auto'}`;
   if (had) $(had)?.focus({ preventScroll: true });
 }
-const describe = f => [SEQUENCES[f.seq][0], f.spark, SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + [f.a, f.b].filter(c => c !== null).map(c => COLORS[c][0]).join(' and ').toLowerCase();
+const describe = f => [SEQUENCES[f.seq][0], f.spark, SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
 
 function renderEdit() {
   const on = sel !== null;
@@ -103,7 +140,7 @@ function renderEdit() {
   $('timing').hidden = sel === 0;
   for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
-function changed() { render(); save(); }
+function changed() { if (run?.rehearsal) stop(); render(); save(); }
 function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25 }); nextDemo = preview.t + 3.4 + SEQUENCES[design.seq][1]; }
 let nextDemo = 0;
 
@@ -113,10 +150,9 @@ pick('sparks', v => design.spark = v);
 pick('sizes', v => design.size = +v);
 pick('colors', v => {
   v = +v;
-  if (v === design.a) { if (design.b !== null) { design.a = design.b; design.b = null; } }
-  else if (v === design.b) design.b = null;
-  // A new color joins the most recent one, so two taps always give a fresh pair.
-  else { design.a = design.b ?? design.a; design.b = v; }
+  if (design.c.includes(v)) design.c = design.c.filter(i => i !== v);
+  else if (design.c.length < MAX_COLORS) design.c = [...design.c, v];
+  else note('Three colors is the most. Tap a chosen color to remove it.');
 });
 $('message').addEventListener('input', changed);
 
@@ -125,7 +161,7 @@ function keep() { past.push(JSON.stringify(mine)); if (past.length > 100) past.s
 function undo() { if (past.length) { mine = JSON.parse(past.pop()); choose(null); } }
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
-  if (sel !== null) { const { spark, a, b, size, seq } = mine[sel]; design = { spark, a, b, size, seq }; demo(); }
+  if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c, size, seq }; demo(); }
   changed();
 }
 function move(by) { const to = sel + by; keep(); [mine[sel], mine[to]] = [mine[to], mine[sel]]; sel = to; changed(); $('fw-' + sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -138,43 +174,55 @@ $('waits').onclick = e => { const b = e.target.closest('button'); if (b) { keep(
 $('undo').onclick = undo;
 $('clear').onclick = () => { keep(); mine = []; choose(null); note('Show cleared.', { label: 'Undo', run: undo }); };
 
-/* Launching. Positions are relative to the open sky beside the panel, and play back across the full sky. */
-function openSky() {
-  const x = innerWidth >= 760 ? $('cards').getBoundingClientRect().right : 0;
-  return { x, w: field.w - x };
-}
+/* Launching. x and y are parts of the whole sky, so the finale repeats what the visitor saw. */
 $('launch').addEventListener('click', e => {
-  const s = openSky(), keyboard = e.detail === 0;
-  const px = keyboard ? s.x + s.w * rnd(.85, .15) : e.clientX, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY, field.h * .06, field.h * .76);
-  field.fire({ ...design }, px, py, { left: s.x, right: s.x + s.w }); $('hint').classList.add('off');
-  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Undo one to add another.`);
-  keep(); mine.push({ ...design, wait: 1, x: clamp((px - s.x) / s.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e4;
+  const box = $('stage').getBoundingClientRect(), keyboard = e.detail === 0;
+  const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
+  if (run) stop();
+  field.fire({ ...design }, px, py); $('hint').classList.add('off');
+  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove one to add another.`);
+  keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
 });
 
 /* Playing */
 const mode = m => { body.dataset.mode = m; $('cards').inert = m !== 'make'; resize(); };
+function start(next, rehearsal) {
+  act = next; drones = null; field.clear();
+  if (!rehearsal) mode('play');
+  const plan = schedule(act.show), t0 = field.t + .6;
+  run = { start: t0, rehearsal };
+  queue = act.show.map((f, i) => ({ f, at: t0 + plan.starts[i] }));
+  dronesAt = t0 + plan.drones;
+}
 function play(next) {
-  act = next; drones = null; field.clear(); mode('play');
-  const gap = clamp(18 / (act.show.length || 1), .32, .95), start = field.t + .6;
-  // Together: with the one before. Next: after it. Pause: after it and a quiet moment.
-  let at = start, end = start;
-  queue = act.show.map((f, i) => {
-    if (i && f.wait) at = Math.max(at + gap, end + gap * .5) + (f.wait === 2 ? 1.8 : 0);
-    end = Math.max(end, at + SEQUENCES[f.seq][1]);
-    return { f, at };
-  });
-  dronesAt = act.show.length ? end + 4 : start;
+  start(next, false);
   $('edit').textContent = act.gift ? 'Make your own' : 'Edit show';
   $('skip').focus({ preventScroll: true });
+}
+function stop() {
+  run = null; drones = null; queue = []; dronesAt = Infinity; field.clear();
+  $('head').hidden = true; $('rehearse').textContent = 'Preview'; $('rehearse').disabled = !mine.length;
+}
+// A preview plays beside the panel, and a line on the timeline shows the place in the show.
+$('rehearse').onclick = () => {
+  if (run) return stop();
+  choose(null); start({ show: mine.slice(), text: text() }, true);
+  $('hint').classList.add('off'); $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0;
+};
+function moveHead() {
+  const strip = $('strip'), x = Math.max(0, Math.min(field.t - run.start, dronesAt === Infinity ? run.last : dronesAt - run.start)) * perSecond;
+  if (dronesAt !== Infinity) run.last = dronesAt - run.start;
+  $('head').style.transform = `translateX(${x}px)`;
+  if (x > strip.scrollLeft + strip.clientWidth - 90) strip.scrollLeft = x - 90;
 }
 function fly() {
   queue = []; dronesAt = Infinity;
   const f = act.show[act.show.length - 1];
-  drones = new Drones(act.text, COLORS[f ? f.a : design.a][1]); drones.place(field.w, field.h);
+  drones = new Drones(act.text, paints(f ? f.c : design.c)[0]); drones.place(field.w, field.h);
 }
 function back() {
   if (act?.gift && location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } }
-  act = null; drones = null; queue = []; field.clear(); mode('make');
+  stop(); act = null; mode('make');
 }
 $('play').onclick = () => play({ show: mine.slice(), text: text() });
 $('skip').onclick = () => { field.clear(); if (!drones) fly(); else drones.hurry(); };
@@ -208,25 +256,27 @@ $('share2').onclick = () => share(act.show, act.text);
 function open() {
   if (location.hash === ownHash) return;
   const got = decode(location.hash.slice(1));
-  if (got) { act = { ...got, text: got.text || DEFAULT_TEXT, gift: true }; drones = null; queue = []; field.clear(); mode('gift'); }
+  if (got) { act = { ...got, text: got.text || DEFAULT_TEXT, gift: true }; stop(); mode('gift'); }
 }
 addEventListener('hashchange', open);
 
 /* Frame loop */
 function resize() {
-  field.resize(); preview.resize(); paintSky($('sky')); paintCity($('city'));
+  field.resize(); preview.resize(); paintSky($('sky')); $('stage').style.setProperty('--water', waterHeight(field.h) + 'px'); fit($('water')); paintCity($('city'));
   drones?.place(field.w, field.h);
 }
 let before = 0;
 function frame(now) {
   const dt = Math.min((now - before) / 1000, .05); before = now;
-  while (queue.length && field.t >= queue[0].at) { const { f } = queue.shift(); field.fire(f, field.w * (.1 + f.x * .8), field.h * f.y); }
+  while (queue.length && field.t >= queue[0].at) { const { f } = queue.shift(); field.fire(f, field.w * f.x, field.h * f.y); }
   field.step(dt);
-  if (body.dataset.mode === 'play' && !drones && field.t >= dronesAt) fly();
+  if (run && !drones && field.t >= dronesAt) fly();
   if (drones) {
     drones.step(field.g, dt);
     if (drones.settled && body.dataset.mode === 'play') { body.dataset.mode = 'end'; $('again').focus({ preventScroll: true }); sayMessage(); }
   }
+  if (run?.rehearsal) { moveHead(); if (drones && drones.t > (calm.matches ? 5 : 12)) stop(); }
+  reflect($('water'), field, field.items.length || drones);
   if (body.dataset.mode === 'make' && preview.w) { if (preview.t >= nextDemo) demo(); preview.step(dt); }
   requestAnimationFrame(frame);
 }

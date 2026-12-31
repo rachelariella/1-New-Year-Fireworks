@@ -8,8 +8,8 @@ Follow this file for each new screen or control. The values live in `:root` in `
 
 1. **The sky is always dark.** It does not follow the device's light or dark setting.
 2. **One accent: navy.** Use it for the main button, the selected state and focus. Nothing else in the interface is colored.
-3. **Bright color means a firework.** Spark colors appear only in the sky, the swatches and the show chart.
-4. **Dots are the motif.** Spark icons, the show chart, city windows and drone letters are all made of round dots. Draw new graphics the same way.
+3. **Bright color means a firework.** Spark colors appear only in the sky, the swatches and the timeline.
+4. **Dots are the motif.** Spark icons, the timeline, city windows and drone letters are all made of round dots. Draw new graphics the same way.
 5. **Leave things out.** One main button and short labels per card. No icons where a word works.
 6. **One panel, one order.** All controls live in one panel, read from top to bottom: design a firework, your show, drone message, play. Do not split it.
 
@@ -24,7 +24,7 @@ Follow this file for each new screen or control. The values live in `:root` in `
 | `--ink` | `#14161b` | Main text, large number, selected option |
 | `--muted` | `#5f646e` | Secondary text, options not selected |
 | `--line` | `#dfe2e7` | Hairlines and field borders |
-| `--dot` | `#d3d7de` | Empty dots in the chart |
+| `--dot` | `#d3d7de` | Dots behind the timeline |
 | `--navy` | `#14275a` | Main button, selected marks, focus ring |
 | `--navy-press` | `#0c1a40` | Main button on hover |
 
@@ -37,19 +37,24 @@ Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled d
 | `--sky-top` | `#04070f` | Top of the sky, page background |
 | middle | `#081028` | Middle of the gradient |
 | `--sky-low` | `#10204a` | Horizon |
-| city, far and near | `#0b1838`, `#050a18` | Skyline layers |
+| city, dark to lit | `#060b1c` to `#38559c` | Building faces, from shadow to light |
+| window lights | `#ffdc9e`, `#a6c3ff` | Small dots on the buildings |
 | drone light | `#a9c8ff` | Drone glow, with a white center |
 
 ### Sparks
 
-| Name | Value | Name | Value |
-|---|---|---|---|
-| Gold | `#ffc65c` | Violet | `#a98bff` |
-| Coral | `#ff7a59` | Blue | `#5b9dff` |
-| Red | `#ff4560` | Mint | `#5fe0b5` |
-| Pink | `#ff8fc7` | White | `#fff4e0` |
+| Name | Value |
+|---|---|
+| Yellow | `#ffd43b` |
+| Red | `#ff4560` |
+| Blue | `#5b9dff` |
+| Green | `#4ade80` |
+| Purple | `#b56bff` |
 
-These live in `COLORS` in `js/engine.js`. Share links store a color by its position, so do not reorder or remove one. A new color also needs a new version of the share code, and old versions must still open.
+- A firework takes up to three colors. The first color goes on the outside. With none, its sparks are warm white, `#fff4e0`.
+- These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
+- Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
+- After any change to the share code, old versions must still open.
 
 ## Type
 
@@ -69,7 +74,7 @@ One family: **Geist Mono**, served from `fonts/`.
 
 ## Shape and space
 
-- Card: 24px corners, 20px padding, no border or shadow. The dark sky separates it.
+- Floating card: 24px corners, 20px padding, no border or shadow. The dark sky separates it.
 - Inner parts (tiles, field, button): 12px corners. Floating bar and notes: 16px.
 - A full-width hairline separates groups, with 14px above and below.
 - Gap between cards and screen edges: 16px.
@@ -85,9 +90,11 @@ One family: **Geist Mono**, served from `fonts/`.
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
-| Show strip | Each firework is a pair of dot columns, 7 high. Small fills 3, medium 5, large 7. The second color sits on top. Selected: white with a navy ring. |
-| Timing marks | A navy line under two fireworks means they go together. A gap before one means a pause. |
-| Edit box | A white box under the strip, shown only while a firework is selected. |
+| Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
+| Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
+| Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
+| Preview | A white button with a hairline border. It plays the show beside the panel, and a thin ink line moves along the timeline. |
+| Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Panel footer | Always visible: the main button, then text buttons, in one row. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
@@ -95,10 +102,18 @@ One family: **Geist Mono**, served from `fonts/`.
 
 | Width | Layout |
 |---|---|
-| 760px and up | Sky fills the page. The panel is 380px wide on the left, full height. Its steps scroll and its footer stays. |
+| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. Its steps scroll and its footer stays. |
 | Under 760px | Sky on top (42%), the same panel below it, in the same order. |
 
 During the finale the panel leaves and the sky fills the screen. Only one small bar stays at the bottom.
+
+## Skyline
+
+- The city is Singapore, seen across Marina Bay. From left to right: Supertrees, Marina Bay Sands, ArtScience Museum, business district, Esplanade, Singapore Flyer.
+- Buildings are solid shapes in real perspective, in `js/city.js`. Sizes there are in metres.
+- Light comes from the left: a bright side, a middle front and a dark side. Far buildings fade toward the sky.
+- Keep the city navy. Only window lights are warm.
+- The bay reflects the city, the fireworks and the drones.
 
 ## Motion
 
@@ -106,6 +121,7 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 - Drones move as one flock. They lift off in a wave, fly as a ribbon, then turn into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - Drone paths start and end gently. Never use linear or random movement for a drone.
 - The finished message floats as one sheet, so the letters keep their shape.
+- A ring opens in three layers, one after another from the outside in.
 - With reduced motion on, sparks and drones fade in and out in place.
 
 ## Words

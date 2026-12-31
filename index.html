@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fireworks maker</title>
-<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix charts over a dark navy sky and city skyline.">
+<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D Singapore skyline. The show appears on a timeline with a preview.">
 <meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04070f">
@@ -15,6 +15,7 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <canvas id="city" aria-hidden="true"></canvas>
+  <canvas id="water" aria-hidden="true"></canvas>
   <button id="launch" type="button" aria-label="Launch a firework in the sky"></button>
   <p id="hint">Tap the sky to launch</p>
 </div>
@@ -34,7 +35,7 @@
       <div id="sequences" role="group" aria-labelledby="l-seq"></div>
     </div>
       <div class="group">
-      <div class="row"><h3 id="l-color">Color, one or two</h3><span id="color-names"></span></div>
+      <div class="row"><h3 id="l-color">Color (<span id="color-count">0/3</span>)</h3><span id="color-names"></span></div>
       <div id="colors" role="group" aria-labelledby="l-color"></div>
     </div>
       <div class="group row">
@@ -50,9 +51,9 @@
           <button type="button" id="clear">Clear</button>
         </div>
       </div>
-      <p id="count"><b id="n">0</b> <span id="unit">fireworks</span></p>
-      <div id="strip" role="group" aria-label="Fireworks in order"></div>
-      <p id="pick" hidden>Tap a column to edit or reorder it</p>
+      <div class="row"><p id="count"><b id="n">0</b> <span id="unit">fireworks</span></p><button type="button" id="rehearse" class="second">Preview</button></div>
+      <div id="strip" role="group" aria-label="Timeline of the show" tabindex="-1"><div id="track"></div><div id="head" hidden></div></div>
+      <p id="pick" hidden>Tap a firework to edit or move it</p>
       <div id="edit-box" hidden>
       <div class="row"><h3 id="edit-name"></h3><button type="button" id="done" class="text">Done</button></div>
       <p>Change its spark, sequence, color or size in step 1.</p>
@@ -94,6 +95,7 @@
 
 <script src="js/dots.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/city.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

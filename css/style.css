@@ -4,7 +4,7 @@
   --sky-top:#04070f;--sky-low:#10204a;
   --navy:#14275a;--navy-press:#0c1a40;
   --card:#f5f6f7;--ink:#14161b;--muted:#5f646e;--line:#dfe2e7;--dot:#d3d7de;
-  --r-card:24px;--r-in:12px;--gap:16px;--pad:20px;
+  --r-card:24px;--r-in:12px;--gap:16px;--pad:20px;--panel:380px;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -17,11 +17,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:disabled{color:#9a9fa9;cursor:default}
 :focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 
-#stage{position:fixed;inset:0;background:linear-gradient(var(--sky-top),#081028 55%,var(--sky-low))}
+#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--sky-top),#081028 55%,var(--sky-low))}
 #stage canvas,#launch{position:absolute;inset:0;width:100%;height:100%}
+#stage #water{top:auto;height:var(--water)}
 #launch{cursor:crosshair;-webkit-tap-highlight-color:transparent}
 #launch:focus-visible{outline:2px solid #fff;outline-offset:-6px}
-#hint{position:absolute;left:396px;right:0;top:44%;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
+#hint{position:absolute;left:0;right:0;top:44%;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
 #hint.off{opacity:0}
 
 .card{background:var(--card);border-radius:var(--r-card);padding:var(--pad)}
@@ -30,7 +31,7 @@ button:disabled{color:#9a9fa9;cursor:default}
 .group{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:14px var(--pad) 0}
 
 /* One panel, read from top to bottom. The steps scroll and the footer stays. */
-#cards{position:fixed;left:var(--gap);top:var(--gap);bottom:var(--gap);width:380px;padding:0;display:flex;flex-direction:column;overflow:hidden;transition:opacity .4s}
+#cards{position:fixed;left:0;top:0;bottom:0;width:var(--panel);padding:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;transition:opacity .4s}
 #steps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
 #steps section{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:12px var(--pad) 0}
 #steps section .group{border:0;margin-top:0;padding-top:12px}
@@ -48,9 +49,10 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 :is(#sparks,#sequences) button:hover{color:var(--ink)}
 :is(#sparks,#sequences) [aria-pressed=true]{background:#fff;color:var(--ink)}
 :is(#sparks,#sequences) [aria-pressed=true] .on{fill:var(--navy)}
-#colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:4px -4px 0}
-#colors button{height:44px;display:grid;place-items:center}
-#colors i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #14161b26}
+#colors{display:flex;gap:8px;margin:2px 0 0 -9px}
+#colors button{width:44px;height:44px;display:grid;place-items:center}
+#colors i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #14161b26}
+#colors [aria-disabled=true]{opacity:.35}
 #colors [aria-pressed=true] i{outline:2px solid var(--navy);outline-offset:3px}
 .options{display:flex;gap:16px}
 .options button{min-height:44px;color:var(--muted)}
@@ -60,15 +62,24 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #show>.row:first-child{margin-block:-10px -4px}
 #count{color:var(--muted)}
 #n{font-size:36px;font-weight:300;letter-spacing:-.05em;line-height:1.1;color:var(--ink)}
-#strip{display:flex;margin:8px -4px 0;padding:4px;overflow-x:auto;scrollbar-width:none}
-#strip>*{position:relative;flex:0 0 8.3333%;padding:6px 0 9px;border-radius:6px}
-#strip svg{display:block;width:100%}
-#strip button:hover,#strip [aria-pressed=true]{background:#fff}
-#strip [aria-pressed=true]{box-shadow:0 0 0 1.5px var(--navy)}
-#strip .pause{margin-left:8.3333%}
-#strip .with::after{content:"";position:absolute;left:-50%;width:100%;bottom:3px;height:2px;border-radius:1px;background:var(--navy)}
+.second{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff}
+.second:hover:enabled{border-color:var(--navy)}
+/* The timeline: x is time. Fireworks that start together stack up. */
+#strip{position:relative;margin:10px calc(var(--pad)*-1) 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
+#track{position:relative;margin:0 var(--pad);background:radial-gradient(circle,var(--dot) 1.3px,transparent 1.6px) -4px 0/11px 11px}
+#track>*{position:absolute}
+#track button{width:32px;height:32px;border-radius:8px;background:#0a1430}
+#track button svg{display:block;margin:auto}
+#track [aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px}
+#track .long{height:2px;border-radius:1px;background:var(--navy)}
+#track .tick{bottom:0;color:var(--muted);font-size:13px;line-height:18px;background:var(--card);padding-right:4px}
+#track .drones{height:32px;padding:0 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;line-height:32px}
+#track .empty{left:0;right:0;top:20px;text-align:center;color:var(--muted)}
+#track .empty span{background:var(--card);padding:2px 8px}
+#head{position:absolute;left:var(--pad);top:0;bottom:18px;width:2px;margin-left:-1px;background:var(--ink)}
 #pick,#edit-box p{color:var(--muted);font-size:13px}
-#edit-box{margin-top:4px;padding:4px 12px 2px;border-radius:var(--r-in);background:#fff}
+#pick{margin-top:6px}
+#edit-box{margin-top:12px;padding:4px 12px 2px;border-radius:var(--r-in);background:#fff}
 #timing{border-top:1px solid var(--line);gap:8px}
 #timing .options{gap:12px}
 textarea{display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
@@ -91,10 +102,12 @@ body:not([data-mode=make]) :is(#hint,#launch){display:none}
 body:not([data-mode=gift]) #gift,body:not([data-mode=play],[data-mode=end]) #bar{display:none}
 body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
+/* From 760px the sky has the space beside the panel to itself. */
+@media(min-width:760px){body[data-mode=make] #stage{left:var(--panel)}}
+
 /* Below 760px the sky sits above the panel. */
 @media(max-width:759px){
   body[data-mode=make] #stage{bottom:auto;height:42dvh}
-  #hint{left:0}
   #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
   #steps h1,#preview{display:none}
   #steps{padding-top:0}
