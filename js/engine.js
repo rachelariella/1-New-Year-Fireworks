@@ -81,10 +81,12 @@ function shells(seq, R, seed = 1, spark = '') {
 const LAYERS = {
   peony: [[[110, 1], [46, .5]], [[96, 1], [58, .67], [34, .34]]],
   willow: [[[60, .85], [30, .6]], [[42, .85], [30, .64], [22, .42]]],
-  crackle: [[[80, 1], [50, .8]], [[64, 1], [40, .8], [30, .58]]],
+  crackle: [[[120, 1], [80, .72]], [[92, 1], [64, .76], [44, .5]]],
   ring: [[[54, 1], [40, .7], [26, .4]], [[54, 1], [40, .7], [26, .4]]],
   heart: [[[64, 1], [46, .69], [28, .4]], [[64, 1], [46, .69], [28, .4]]],
 };
+// Seconds from the burst of a Crackle to its first snaps.
+const SNAP = .3;
 // Seconds between the layers of a ring or a heart, which open one after another from the outside in.
 const STAGGER = .34;
 // The flight of one bee, as a point every BEAT seconds in parts of the burst size. It shoots out, then wanders off on its own curve and sinks.
@@ -223,7 +225,7 @@ class Field {
       if (q >= 1) continue;
       const alpha = (q < .5 ? 1 : (1 - q) * 2) * fade, group = b.sparks.filter(s => s.c === slot && s.b === k), color = colors[slot % colors.length];
       if (!group.length) continue;
-      const popping = b.f.spark === 'crackle' && t > .75;
+      const popping = b.f.spark === 'crackle' && t > SNAP;
       g.strokeStyle = color;
       const lines = (from, to, width, a) => {
         g.globalAlpha = a; g.lineWidth = width * scale; g.beginPath();
@@ -237,10 +239,18 @@ class Field {
       }
       g.globalAlpha = alpha; g.fillStyle = popping || b.f.spark === 'palm' ? '#fff8ea' : g.strokeStyle;
       for (const s of group) {
-        if (popping && !calm.matches && Math.random() > .3) continue;
+        if (popping && !calm.matches && Math.random() > .5) continue;
         const [x, y] = pos(s, t), r = F.w * scale * (popping ? rnd(1.5, .6) : .75);
         g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-        if (popping) { g.fillStyle = Math.random() < .6 ? '#fff8ea' : color; }
+        if (popping) {
+          // Tiny snaps jump around each spark, and a few of them flash as a small star.
+          if (!calm.matches) for (let m = 0; m < 3; m++) if (Math.random() < .6) {
+            const a = rnd(TAU), far = b.R * rnd(.1, .015), u = x + Math.cos(a) * far, v = y + Math.sin(a) * far, p = scale * rnd(1.9, .8);
+            g.fillRect(u - p / 2, v - p / 2, p, p);
+            if (Math.random() < .12) { const l = scale * rnd(7, 3); g.fillRect(u - l, v - .4, l * 2, .8); g.fillRect(u - .4, v - l, .8, l * 2); }
+          }
+          g.fillStyle = Math.random() < .6 ? '#fff8ea' : color;
+        }
       }
     }
     return true;
@@ -407,7 +417,7 @@ const Sound = {
     this.hiss = make(2, () => noise);
     // Hundreds of tiny snaps, thick at first and then thinner.
     const snaps = (secs, perSecond, decay) => () => { let v = 0, f = .5; const h = low(); return t => { if (Math.random() < perSecond * Math.exp(-t / secs * 2.2) / rate) { v = .25 + Math.random() ** 3 * .75; f = decay * (.5 + Math.random()); } v *= Math.exp(-1 / (rate * f)); const x = noise() * v; return x - h(x, 1400); }; };
-    this.crackle = make(2, snaps(2, 95, .0035)); this.sizzle = make(2.8, snaps(2.8, 420, .0012));
+    this.crackle = make(2.4, snaps(2.4, 170, .0035)); this.sizzle = make(2.8, snaps(2.8, 420, .0012));
 
     this.bus = c.createGain(); this.bus.gain.value = LOUD; this.out = c.createWaveShaper();
     const press = c.createDynamicsCompressor(), half = c.createGain();
@@ -457,7 +467,7 @@ const Sound = {
     // A swarm hums as it flies off.
     if (spark === 'bees') for (const n of [0, 1]) this.play(this.hiss, t + .1 + n * .35, .05 * b.k ** .5, where, { shape: ['bandpass', 420 + n * 160, 760 + n * 240, 1.4], fade: 1.6 });
     if (spark === 'crossette') for (let i = 0; i < 4; i++) boom(t + .85 + i * rnd(.035, .015), big * .24, 2.1);
-    if (spark === 'crackle') this.play(this.crackle, t + .6, .6 * b.k ** .5, where, { rate: rnd(1.1, .9) });
+    if (spark === 'crackle') this.play(this.crackle, t + SNAP - .1, .5 * b.k ** .5, where, { rate: rnd(1.1, .9) });
     else this.play(this.sizzle, t + .15, (/willow|palm|crossette/.test(spark) ? .24 : .08) * b.k ** .5, where, { rate: /willow|palm/.test(spark) ? .9 : 1.3 });
   },
 };

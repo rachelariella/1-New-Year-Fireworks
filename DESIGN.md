@@ -160,6 +160,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.
 - The finished message floats as one sheet, so the letters keep their shape.
 - Hearts open in three layers, one after another from the outside in.
+- A Crackle starts to snap 0.3 seconds after it bursts. Tiny snaps jump around each spark, and a few flash as small stars.
 - Bees pop into 48 points of light that fly off in all directions. Each one draws a long curved line, wanders on its own way and sinks.
 - Crosses are no longer on offer, but older links still play them.
 - With reduced motion on, sparks and drones fade in and out in place.
