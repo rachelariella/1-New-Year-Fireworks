@@ -1,1 +1,14 @@
 # 1-New-Year-Fireworks
+
+Design your own fireworks, launch them over a night sky, and finish with a message written in drones.
+
+Open `index.html` in a browser. There is nothing to install or build, and any static host can serve the folder.
+
+- `index.html`, `css/style.css`: the page and its look. Read [DESIGN.md](DESIGN.md) before you change either.
+- `js/dots.js`: the spark icons and the drone letters.
+- `js/engine.js`: fireworks, drones, sky, city and sound.
+- `js/app.js`: controls, the finale, saving and share links.
+
+A share link holds the whole show, message included, so anyone with the link can read the message. The visitor's own show is saved only in their browser.
+
+The font is Geist Mono, under the license in `fonts/LICENSE.txt`.

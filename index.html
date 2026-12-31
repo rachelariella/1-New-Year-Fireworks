@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fireworks maker</title>
+<meta name="claude:search" content="A fireworks generator. Pick a spark style, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. Light, minimal control cards with dot-matrix charts over a dark navy sky and city skyline.">
+<meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04070f">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="make" data-tab="design">
+
+<div id="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="city" aria-hidden="true"></canvas>
+  <button id="launch" type="button" aria-label="Launch a firework in the sky"></button>
+  <p id="hint">Tap the sky to launch</p>
+</div>
+
+<main id="cards">
+  <nav id="tabs" aria-label="Controls">
+    <button type="button" id="tab-design" data-tab="design" aria-pressed="true">Design</button>
+    <button type="button" id="tab-show" data-tab="show" aria-pressed="false">Your show</button>
+  </nav>
+
+  <section class="card" id="design" aria-labelledby="title">
+    <h1 id="title">Fireworks maker</h1>
+    <canvas id="preview" aria-hidden="true"></canvas>
+    <div class="group">
+      <h2 id="l-spark">Spark</h2>
+      <div id="sparks" role="group" aria-labelledby="l-spark"></div>
+    </div>
+    <div class="group">
+      <div class="row"><h2 id="l-color">Color, one or two</h2><span id="color-names"></span></div>
+      <div id="colors" role="group" aria-labelledby="l-color"></div>
+    </div>
+    <div class="group row">
+      <h2 id="l-size">Size</h2>
+      <div id="sizes" class="options" role="group" aria-labelledby="l-size"></div>
+    </div>
+  </section>
+
+  <section class="card" id="show" aria-labelledby="l-show">
+    <div class="row">
+      <h2 id="l-show">Your show</h2>
+      <div class="options">
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </div>
+    <p id="count"><b id="n">0</b> <span id="unit">fireworks</span></p>
+    <svg id="chart" viewBox="0 0 240 70" aria-hidden="true"></svg>
+    <div class="group">
+      <div class="row"><label for="message">Drone message</label><span id="left">0/72</span></div>
+      <textarea id="message" rows="3" maxlength="72" placeholder="Happy New Year 2027"></textarea>
+    </div>
+    <button type="button" id="play" class="primary">Play the finale</button>
+    <div class="row foot">
+      <button type="button" id="share" class="text">Copy link</button>
+      <button type="button" id="sound" class="text" aria-pressed="false">Sound off</button>
+    </div>
+  </section>
+</main>
+
+<section class="card" id="gift" aria-labelledby="l-gift">
+  <h2 id="l-gift">Someone made you a fireworks show</h2>
+  <p>It ends with a message in the sky.</p>
+  <button type="button" id="gift-play" class="primary">Play the show</button>
+  <button type="button" id="gift-sound" class="text" aria-pressed="false">Sound off</button>
+</section>
+
+<div class="card" id="bar">
+  <button type="button" id="skip" class="text">Skip to message</button>
+  <button type="button" id="again" class="text">Play again</button>
+  <button type="button" id="share2" class="text">Copy link</button>
+  <button type="button" id="edit" class="text">Edit show</button>
+</div>
+
+<div id="note" class="card" role="status" hidden></div>
+
+<script src="js/dots.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
