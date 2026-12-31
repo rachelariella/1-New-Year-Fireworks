@@ -5,19 +5,19 @@ const COLORS = [
   ['Violet', '#a98bff'], ['Blue', '#5b9dff'], ['Mint', '#5fe0b5'], ['White', '#fff4e0'],
   ['Yellow', '#ffd43b'], ['Green', '#4ade80'], ['Purple', '#b56bff'],
 ];
-const PICKS = [8, 2, 5, 9, 10];
+const PICKS = [7, 8, 2, 5, 9, 10];
 const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
-// Share codes store a spark by its place too. Ring and palm are no longer on offer, but old links still use them.
-const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm', 'crossette'];
-const SPARK_PICKS = SPARKS.filter(s => !/ring|palm/.test(s));
+// Share codes store a spark by its place too. Ring, palm and crossette are no longer on offer, but old links still use them.
+const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm', 'crossette', 'bees'];
+const SPARK_PICKS = SPARKS.filter(s => !/ring|palm|crossette/.test(s));
 const sparkName = s => s === 'crossette' ? 'crosses' : s;
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
-const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
+const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .64], ['Rise', .9], ['Echo', 1]];
 // Sweep and Rise are no longer on offer, but old links and saved shows still use them.
 const SEQUENCE_PICKS = [0, 2, 4];
-// The hearts of a Fan open one by one, this many seconds apart, from the middle outward.
-const HEARTS = .26, HEART_ORDER = [3, 1, 0, 2, 4];
+// The bursts of a Fan open one by one, this many seconds apart, from the middle outward. Hearts take longer.
+const FAN = .16, HEARTS = .26, FAN_ORDER = [3, 1, 0, 2, 4];
 // Seconds from the first burst of a sequence to the last one.
 const lasts = f => f.seq === 2 && f.spark === 'heart' ? HEARTS * 4 : SEQUENCES[f.seq][1];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -33,6 +33,7 @@ const FEEL = {
   crackle: { k: 2.3, g: .3, life: 2.6, tail: .12, w: 1.6 },
   palm: { k: 1.9, g: .5, life: 2.6, tail: .6, w: 3.6 },
   crossette: { k: 1.9, g: .3, life: 2.5, tail: .34, w: 2.8 },
+  bees: { k: 2.6, g: .2, life: 2.9, tail: 1.05, w: 1.3 },
 };
 
 // A Sweep crosses the sky from one side to the other. Its sizes, heights, gaps and timing are all uneven.
@@ -70,7 +71,7 @@ function shells(seq, R, seed = 1, spark = '') {
   const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
   const r = seeded(seed);
   if (seq === 1) return sweep(R, r);
-  if (seq === 2) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: spark === 'heart' ? HEART_ORDER[i] * HEARTS : Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
+  if (seq === 2) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: FAN_ORDER[i] * (spark === 'heart' ? HEARTS : FAN), turn: Math.abs(n), from: 0 }));
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
   if (seq === 4) return echo(R, r);
   return [{ dx: 0, dy: 0, k: 1, at: 0 }];
@@ -86,6 +87,19 @@ const LAYERS = {
 };
 // Seconds between the layers of a ring or a heart, which open one after another from the outside in.
 const STAGGER = .34;
+// The flight of one bee, as a point every BEAT seconds in parts of the burst size. It shoots out, then wanders off on its own curve and sinks.
+const BEAT = .05;
+function bee(a) {
+  const path = [[0, 0]], push = rnd(2.7, .6), roam = rnd(.42, .2), sway = rnd(2.6, 1.2) * (Math.random() < .5 ? -1 : 1), beat = rnd(5, 2.4), late = rnd(TAU); let x = 0, y = 0;
+  for (let t = 0; t < FEEL.bees.life; t += BEAT) {
+    const v = push * Math.exp(-FEEL.bees.k * t) + roam * Math.min(1, t * 2), turn = Math.min(1, t * 1.6);
+    a += (sway * .55 + sway * Math.sin(t * beat + late)) * turn * BEAT;
+    // Near the edge a bee flies slower, so that it stays inside its burst.
+    const room = Math.max(0, 1 - Math.hypot(x, y) ** 6);
+    x += Math.cos(a) * v * room * BEAT; y += (Math.sin(a) * v * room + .17 * t * room) * BEAT; path.push([x, y]);
+  }
+  return [path, 0];
+}
 function sparksOf(style, colors) {
   const out = [], add = (x, y, c) => out.push({ x, y, c, b: Math.random() * 3 | 0 });
   if (style === 'palm') {
@@ -101,6 +115,10 @@ function sparksOf(style, colors) {
       add(Math.cos(a) * q, Math.sin(a) * q, i % Math.max(1, colors));
     }
     return out;
+  }
+  if (style === 'bees') {
+    for (let i = 0; i < 48; i++) add(...bee(i / 48 * TAU + rnd(.2, -.2)), i % Math.max(1, colors));
+    return out.map(({ x, ...s }) => ({ ...s, path: x }));
   }
   const tilt = rnd(.6, -.6), squash = rnd(1, .55);
   LAYERS[style][colors > 2 ? 1 : 0].forEach(([n, r], c) => { for (let i = 0; i < n; i++) {
@@ -197,6 +215,7 @@ class Field {
     const speed = b.R * F.k, fall = b.R * F.g / F.k, scale = clamp(b.R / 150, .55, 1.3);
     const pos = (s, t) => { const e = (1 - Math.exp(-F.k * t)) / F.k; return [b.x + s.x * speed * e, b.y + s.y * speed * e + fall * (t - e)]; };
     if (b.f.spark === 'crossette') { this.comets(b, age0, colors, fade, scale, pos); return true; }
+    if (b.f.spark === 'bees') { this.swarm(b, age0, colors, fade, scale); return true; }
     for (let slot = 0; slot < 3; slot++) for (let k = 0; k < 3; k++) {
       const t = age0 - slot * wait;
       if (t <= 0) continue;
@@ -225,6 +244,28 @@ class Field {
       }
     }
     return true;
+  }
+
+  // Many points of light that fly off in different directions. Each one draws a long curved line behind it.
+  swarm(b, t, colors, fade, scale) {
+    const { g } = this, F = FEEL.bees, PARTS = 5;
+    const at = (s, t) => { const i = clamp(t / BEAT, 0, s.path.length - 1.001), n = Math.floor(i), q = i - n, [x, y] = s.path[n], [u, v] = s.path[n + 1]; return [b.x + (x + (u - x) * q) * b.R, b.y + (y + (v - y) * q) * b.R]; };
+    colors.forEach((color, slot) => { for (let k = 0; k < 3; k++) {
+      const q = t / (F.life * (.76 + k * .12)), group = b.sparks.filter(s => s.c === slot && s.b === k); if (q >= 1 || !group.length) continue;
+      const alpha = (q < .55 ? 1 : (1 - q) / .45) * fade; g.strokeStyle = color;
+      // The line is brightest at the bee, and fades toward its old end.
+      for (let p = 0; p < PARTS; p++) {
+        const to = t - F.tail * p / PARTS, from = Math.max(0, t - F.tail * (p + 1) / PARTS); if (to <= 0) break;
+        g.beginPath();
+        for (const s of group) { g.moveTo(...at(s, from)); for (let m = 1; m <= 4; m++) g.lineTo(...at(s, from + (to - from) * m / 4)); }
+        const light = alpha * (1 - p / PARTS);
+        g.globalAlpha = light * .1; g.lineWidth = F.w * 3.6 * scale; g.stroke();
+        g.globalAlpha = light * .85; g.lineWidth = F.w * (1 - p * .1) * scale; g.stroke();
+      }
+      g.globalAlpha = alpha; g.fillStyle = '#fff8ea'; g.beginPath();
+      for (const s of group) { const [x, y] = at(s, t), r = F.w * scale; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }
+      g.fill();
+    } });
   }
 
   // Comets that drop embers as they fly. Each one then splits into a cross of four.
@@ -413,6 +454,8 @@ const Sound = {
     const boom = (at, vol, rate) => this.play(this.booms[Math.floor(Math.random() * 3)], at, vol, where, { rate: rate * rnd(1.08, .93) });
     boom(t, big, (/willow|palm/.test(spark) ? .85 : 1) * (1.5 - big * .55));
     if (/ring|heart/.test(spark)) for (const n of [1, 2]) boom(t + STAGGER * n, big * (.5 - n * .1), 1.5 + n * .2);
+    // A swarm hums as it flies off.
+    if (spark === 'bees') for (const n of [0, 1]) this.play(this.hiss, t + .1 + n * .35, .05 * b.k ** .5, where, { shape: ['bandpass', 420 + n * 160, 760 + n * 240, 1.4], fade: 1.6 });
     if (spark === 'crossette') for (let i = 0; i < 4; i++) boom(t + .85 + i * rnd(.035, .015), big * .24, 2.1);
     if (spark === 'crackle') this.play(this.crackle, t + .6, .6 * b.k ** .5, where, { rate: rnd(1.1, .9) });
     else this.play(this.sizzle, t + .15, (/willow|palm|crossette/.test(spark) ? .24 : .08) * b.k ** .5, where, { rate: /willow|palm/.test(spark) ? .9 : 1.3 });

@@ -4,8 +4,8 @@ const $ = id => document.getElementById(id), body = document.body;
 const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, MAX_NAME = 24, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-// No spark is chosen at first, so the visitor picks the first firework.
-const FIRST = () => ({ spark: null, c: [8, 5], size: 1, seq: 0 });
+// No spark is chosen at first, so the visitor picks the first firework. The first color is white.
+const FIRST = () => ({ spark: null, c: [7], size: 1, seq: 0 });
 let design = FIRST();   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
 let city = 0;           // The visitor's skyline: a place in CITIES.
@@ -62,10 +62,9 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
     const d = s.design, was = decode(s.code);
-    const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
-    // The visitor's own palms become crossettes. Shared links keep theirs.
-    const renew = s => s === 'palm' ? 'crossette' : s;
-    if (SIZES[d.size]) design = { spark: null, c: c.length ? c : FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
+    // The visitor's own palms and crosses become bees. Shared links keep theirs.
+    const renew = s => /palm|crossette/.test(s) ? 'bees' : s;
+    if (SIZES[d.size]) design = { spark: null, c: FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
@@ -92,9 +91,8 @@ function render() {
   if (had?.startsWith('color-')) $(had)?.focus({ preventScroll: true });
   press('sizes', v => +v === design.size);
   $('color-count').textContent = `${design.c.length}/${MAX_COLORS}`;
-  $('color-reset').textContent = design.c.length ? 'Clear' : 'Reset';
-  $('color-reset').setAttribute('aria-label', design.c.length ? 'Clear the colors' : 'Reset to yellow and blue');
-  $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
+  $('color-reset').disabled = design.c.join() === FIRST().c.join();
+  $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ');
   $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? '' : `/${MAX_SHOW}`; $('count').classList.toggle('full', mine.length >= MAX_SHOW);
   if (mine.length < MAX_SHOW && $('note').classList.contains('error')) $('note').hidden = true;
   showHint();
@@ -132,7 +130,7 @@ function badge(f) {
   const colors = paints(f.c), n = colors.length, px = [18, 23, 28][f.size];
   return `<svg viewBox="0 0 9 9" width="${px}" height="${px}" aria-hidden="true">` + ICONS[f.spark].split(' ').map((row, y) => Array.from(row, (c, x) => {
     if (c !== '#') return '';
-    const slot = /palm|willow|crossette/.test(f.spark) ? x % n : f.spark === 'ring' ? Math.floor(y / 9 * n) : n - 1 - Math.min(n - 1, Math.floor(Math.hypot(x - 4, y - 4) / 5 * n));
+    const slot = /palm|willow|crossette|bees/.test(f.spark) ? x % n : f.spark === 'ring' ? Math.floor(y / 9 * n) : n - 1 - Math.min(n - 1, Math.floor(Math.hypot(x - 4, y - 4) / 5 * n));
     return `<circle cx="${x + .5}" cy="${y + .5}" r=".42" fill="${colors[slot]}"/>`;
   }).join('')).join('') + '</svg>';
 }
@@ -171,11 +169,12 @@ const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.targ
 pick('sequences', v => design.seq = +v);
 pick('sparks', v => design.spark = v);
 pick('sizes', v => design.size = +v);
-// Clears the chosen colors. With none chosen, it brings the first two back.
-$('color-reset').onclick = () => { if (sel !== null) keep(); design.c = design.c.length ? [] : [8, 5]; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); };
+// Back to white only.
+$('color-reset').onclick = () => { if (sel !== null) keep(); design.c = FIRST().c; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); };
 pick('colors', v => {
   v = +v;
-  if (design.c.includes(v)) design.c = design.c.filter(i => i !== v);
+  // A firework always has a color: without the last one, it is white again.
+  if (design.c.includes(v)) { design.c = design.c.filter(i => i !== v); if (!design.c.length) design.c = FIRST().c; }
   else if (design.c.length < MAX_COLORS) design.c = [...design.c, v];
   else note('Three colors is the most. Tap a chosen color to remove it.');
 });
@@ -215,7 +214,7 @@ function restore(s) {
 }
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
-  if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c, size, seq }; demo(); }
+  if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c: c.length ? c : FIRST().c, size, seq }; demo(); }
   // An old firework can have a spark or a sequence that is no longer on offer. New fireworks do not take it over.
   else {
     if (!SEQUENCE_PICKS.includes(design.seq)) design.seq = 0;

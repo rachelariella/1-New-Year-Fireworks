@@ -71,12 +71,12 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 :is(#sparks,#sequences) button:hover{color:var(--ink)}
 :is(#sparks,#sequences) [aria-pressed=true]{background:#fff;color:var(--ink)}
 :is(#sparks,#sequences) [aria-pressed=true] .on{fill:var(--navy)}
-#color-row{display:flex;align-items:center;justify-content:space-between}
+#color-row{display:flex;gap:4px;align-items:center;justify-content:space-between}
 #color-reset{flex:none;padding:0 12px;color:var(--muted)}
 #color-reset:hover{color:var(--ink)}
-#colors{display:flex;flex-wrap:wrap;gap:0 8px;margin:2px 0 0 -9px}
-#colors button{width:44px;height:44px;display:grid;place-items:center}
-#colors i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #14161b26}
+#colors{flex:1;display:flex;margin:2px 0 0 -9px}
+#colors button{flex:1 1 0;max-width:44px;min-width:0;height:44px;display:grid;place-items:center}
+#colors i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #14161b38}
 #colors [aria-disabled=true]{opacity:.35}
 #colors [aria-pressed=true] i{outline:2px solid var(--navy);outline-offset:3px}
 .options{display:flex;gap:16px}
@@ -223,7 +223,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 @container(max-width:334px){
   h1{font-size:14px}
   #jump{font-size:13px}
-  #colors{column-gap:0}
+  #colors i{width:22px;height:22px}
   #color-reset{padding:0 9px}
   .second{padding-inline:12px}
   #timing .options{gap:9px}

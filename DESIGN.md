@@ -45,14 +45,15 @@ Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled d
 
 | Name | Value |
 |---|---|
+| White (default) | `#fff4e0` |
 | Yellow | `#ffd43b` |
 | Red | `#ff4560` |
 | Blue | `#5b9dff` |
 | Green | `#4ade80` |
 | Purple | `#b56bff` |
 
-- A firework takes up to three colors. The first color goes on the outside. With none, its sparks are warm white, `#fff4e0`.
-- These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
+- A firework takes one to three colors. The first color goes on the outside. White is the default, and it comes back when the last color goes.
+- These six are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
 - Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
 - After any change to the share code, old versions must still open.
 - Version 5 of the code adds the sender's name. A link with no name stays version 4.
@@ -89,7 +90,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Text button | Muted text that turns ink on hover. For secondary actions. |
 | Option row | Words side by side. The selected word is ink with a 2px navy underline. |
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
-| Color button | To the right of the swatches. "Clear" removes the chosen colors. With none chosen it says "Reset", and brings yellow and blue back. A visit always starts with colors: the last ones used, or yellow and blue. |
+| Color button | "Reset", to the right of the swatches. It brings the color back to white only, and is off when that is so. Every visit starts with white. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
 | City picker | A white menu button with a hairline border, to the right of the title. 40px high on a computer. On phones it looks 30px high with 13px text, but the area that takes the tap is 44px. |
@@ -148,7 +149,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
-- A Fan opens almost at once. With hearts, they open one by one from the middle outward.
+- A Fan opens one burst at a time, 0.16 seconds apart, from the middle outward. Hearts take 0.26 seconds.
 - An Echo is random too: one large burst, then four smaller ones around it at random sizes, places and times.
 - Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side.
 - The place of the tap decides a random pattern, so the finale and shared links repeat it.
@@ -159,7 +160,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.
 - The finished message floats as one sheet, so the letters keep their shape.
 - Hearts open in three layers, one after another from the outside in.
-- Crosses are comets that drop glittering embers, then each split into a cross of four.
+- Bees pop into 48 points of light that fly off in all directions. Each one draws a long curved line, wanders on its own way and sinks.
+- Crosses are no longer on offer, but older links still play them.
 - With reduced motion on, sparks and drones fade in and out in place.
 
 ## Sound
@@ -168,12 +170,12 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Each firework has a launch thump, a rising hiss, then a soft pop and a warm boom that comes just after the light. Faint echoes from the buildings follow.
 - Keep it soft, as if heard from across the water: no sharp clicks, few high tones, and a long gentle tail.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
-- Sparks add their own sound: Crackle snaps, Willow sizzles, Crosses crack again when they split, and Heart pops once for each layer.
+- Sparks add their own sound: Crackle snaps, Willow sizzles, Bees hum as they fly off, and Heart pops once for each layer.
 
 ## Words
 
 - Short, plain and friendly. Name the action: "Preview", "Copy link".
-- Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
+- Spark names are one word: Peony, Willow, Heart, Crackle, Bees.
 - Sequence names are one word: Single, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.
