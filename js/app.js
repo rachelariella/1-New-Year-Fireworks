@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), body = document.body;
 // Shows made when the limit was OLD_MAX still open whole.
-const MAX_COLORS = 3, MAX_SHOW = 25, OLD_MAX = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
+const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 const FIRST = () => ({ spark: 'peony', c: [8, 5], size: 1, seq: 0 });
@@ -205,6 +205,11 @@ function undo() { if (past.length) { mine = JSON.parse(past.pop()); choose(null)
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
   if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c, size, seq }; demo(); }
+  // An old firework can have a spark or a sequence that is no longer on offer. New fireworks do not take it over.
+  else {
+    if (!SEQUENCE_PICKS.includes(design.seq)) design.seq = 0;
+    if (!SPARK_PICKS.includes(design.spark)) design.spark = 'peony';
+  }
   changed();
 }
 function move(by) { const to = sel + by; keep(); [mine[sel], mine[to]] = [mine[to], mine[sel]]; sel = to; changed(); $('fw-' + sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }

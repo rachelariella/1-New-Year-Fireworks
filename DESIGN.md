@@ -145,8 +145,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
 - A Fan opens almost at once. With hearts, they open one by one from the middle outward.
-- A Sweep is random: its sizes, heights, gaps and timing all differ, and it can start on either side. The bursts of an Echo open at uneven heights. The place of the tap decides the pattern, so the finale and shared links repeat it.
-- A show holds up to 25 fireworks. The count shows it, as in 5/25. At 25 the count turns red, and a tap on the sky shows a red error in place of a firework.
+- Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side. The bursts of an Echo open at uneven heights. The place of the tap decides the pattern, so the finale and shared links repeat it.
+- A show holds up to 15 fireworks. The count shows it, as in 5/15. At 15 the count turns red, and a tap on the sky shows a red error in place of a firework.
 - Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
@@ -168,6 +168,6 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 - Short, plain and friendly. Name the action: "Full screen", "Copy link".
 - Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
-- Sequence names are one word: Single, Sweep, Fan, Echo. Timing is Together, Next, Pause.
+- Sequence names are one word: Single, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.

@@ -14,8 +14,8 @@ const sparkName = s => s === 'crossette' ? 'crosses' : s;
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
-// Rise is no longer on offer, but old links and saved shows still use it.
-const SEQUENCE_PICKS = [0, 1, 2, 4];
+// Sweep and Rise are no longer on offer, but old links and saved shows still use them.
+const SEQUENCE_PICKS = [0, 2, 4];
 // The hearts of a Fan open one by one, this many seconds apart, from the middle outward.
 const HEARTS = .26, HEART_ORDER = [3, 1, 0, 2, 4];
 // Seconds from the first burst of a sequence to the last one.
