@@ -145,7 +145,9 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
 - A Fan opens almost at once. With hearts, they open one by one from the middle outward.
-- Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side. The bursts of an Echo open at uneven heights. The place of the tap decides the pattern, so the finale and shared links repeat it.
+- An Echo is random too: one large burst, then four smaller ones around it at random sizes, places and times.
+- Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side.
+- The place of the tap decides a random pattern, so the finale and shared links repeat it.
 - A show holds up to 15 fireworks. The count shows it, as in 5/15. At 15 the count turns red, and a tap on the sky shows a red error in place of a firework.
 - Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.

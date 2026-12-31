@@ -49,17 +49,30 @@ function sweep(R, r) {
   return list.map(s => ({ dx: (s.dx - mid) * fit * R * way, dy: s.dy * R, k: s.k * fit, at: s.at * LONG / at, turn: s.turn }));
 }
 
+// An Echo is one large burst, then four smaller ones around it. Their sizes, places and timing are all random.
+function echo(R, r) {
+  const list = [{ x: r() * .5 - .25, y: r() * .3 - .15, k: .48 + r() * .12, at: 0 }]; let at = 0;
+  // Two on each side, in a random order, so that the sky stays filled.
+  const sides = [-1, -1, 1, 1].map(s => [r(), s]).sort((a, b) => a[0] - b[0]);
+  for (const [, side] of sides) {
+    let s, k = .17 + r() * .2, tries = 0;
+    // Looks for a free place. A burst that finds none gets smaller.
+    do { s = { x: side * (.35 + r() * 1.5), y: r() * 1.5 - .75, k }; if (++tries % 40 === 0) k *= .85; }
+    while (list.some(o => Math.hypot(o.x - s.x, o.y - s.y) < (o.k + s.k) * 1.15 + .06));
+    at += .3 + r() * .6; list.push({ ...s, at });
+  }
+  return list.map((s, i) => ({ dx: s.x * R, dy: s.y * R, k: s.k, at: s.at / at, turn: i, bloom: i > 0 }));
+}
+
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
 function shells(seq, R, seed = 1, spark = '') {
   // A burst of size k is up to 1.15 k wide on each side, so GAP keeps neighbours apart.
   const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
-  // The side bursts of an Echo open at uneven heights, up or down.
-  const r = seeded(seed), uneven = () => (r() < .5 ? -1 : 1) * (.14 + r() * .3) * R;
+  const r = seeded(seed);
   if (seq === 1) return sweep(R, r);
   if (seq === 2) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: spark === 'heart' ? HEART_ORDER[i] * HEARTS : Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
-  // An echo: one large burst, then smaller ones that spread out to both sides at uneven heights.
-  if (seq === 4) return [[0, .58, 0], [-1.17, .36, 1], [1.17, .36, 1], [-1.88, .22, 2], [1.88, .22, 2]].map(([dx, k, n]) => ({ dx: dx * R, dy: n ? uneven() : 0, k, at: n * .5, turn: n, bloom: n > 0 }));
+  if (seq === 4) return echo(R, r);
   return [{ dx: 0, dy: 0, k: 1, at: 0 }];
 }
 
