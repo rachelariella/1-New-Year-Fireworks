@@ -23,8 +23,8 @@ Sound.follow(field);
 // A phone that can vibrate gives a short bump with each burst. Safari on an iPhone does not let a website vibrate.
 // The sound button turns it off too, and so does the setting for less motion.
 { const boom = field.onburst; field.onburst = b => { boom(b); if (wantSound && !calm.matches) navigator.vibrate?.(bump(b)); }; }
-// A smaller burst gives a shorter bump. Crackle adds a few small ticks.
-function bump({ k, f }) { const long = Math.round([24, 32, 40][f.size] * k ** .5); return f.spark === 'crackle' ? [long, 90, 8, 50, 8, 60, 8] : [long]; }
+// A website can only set how long a bump is, and a shorter one feels softer. Many phones do not feel less than 10 ms.
+function bump({ k, f }) { const long = Math.max(10, Math.round([12, 15, 18][f.size] * k ** .5)); return f.spark === 'crackle' ? [long, 110, 6, 80, 6] : [long]; }
 
 /* Share codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
    Version 5 is version 4 with the sender's name, also as hex, before the launches. It is in use only when there is a name.
