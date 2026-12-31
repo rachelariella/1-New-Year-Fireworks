@@ -1,6 +1,7 @@
 {
 const $ = id => document.getElementById(id), body = document.body;
-const MAX_COLORS = 3, MAX_SHOW = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
+// Shows made when the limit was OLD_MAX still open whole.
+const MAX_COLORS = 3, MAX_SHOW = 25, OLD_MAX = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 const FIRST = () => ({ spark: 'peony', c: [8, 5], size: 1, seq: 0 });
@@ -36,7 +37,7 @@ function decode(code) {
   const m = /^show-(?:([123])|4-(\d))-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +(m[1] || 4), length = Math.min(6, version + 3);
   if (!m || m[4].length % length) return null;
   const text = tidy(new TextDecoder().decode(Uint8Array.from(m[3].match(/../g) || [], h => parseInt(h, 16))));
-  const show = (m[4].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, MAX_SHOW).map(s => {
+  const show = (m[4].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, OLD_MAX).map(s => {
     let n = 0; for (const c of s) n = n * 62 + B62.indexOf(c);
     const take = base => { const v = n % base; n = Math.floor(n / base); return v; };
     const y = take(64) / 63; let x = take(64) / 63; const size = take(3); let c;
@@ -87,7 +88,7 @@ function render() {
   $('color-reset').textContent = design.c.length ? 'Clear' : 'Reset';
   $('color-reset').setAttribute('aria-label', design.c.length ? 'Clear the colors' : 'Reset to yellow and blue');
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
-  $('n').textContent = mine.length; $('unit').textContent = mine.length === 1 ? 'firework' : 'fireworks';
+  $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`;
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   $('hint').classList.toggle('off', mine.length > 0);
   $('undo').disabled = !past.length; $('rehearse').disabled = !mine.length && !run; $('clear').disabled = !mine.length;
@@ -235,7 +236,7 @@ $('launch').addEventListener('click', e => {
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
   if (run) stop();
   field.fire({ ...design }, px, py);
-  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove one to add another.`);
+  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`);
   keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
 });
 
