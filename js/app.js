@@ -85,6 +85,7 @@ function render() {
   $('color-count').textContent = `${design.c.length}/${MAX_COLORS}`;
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
   $('n').textContent = mine.length; $('unit').textContent = mine.length === 1 ? 'firework' : 'fireworks';
+  $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   $('undo').disabled = !past.length; $('rehearse').disabled = !mine.length && !run; $('clear').disabled = !mine.length;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
@@ -112,16 +113,18 @@ function badge(f) {
   }).join('')).join('') + '</svg>';
 }
 
+// Tiles are larger where people use a finger.
+const TILE = matchMedia('(pointer:coarse)').matches ? 40 : 32, LANE = TILE + 8;
 let perSecond = 34;
 function renderStrip() {
   const had = document.activeElement?.closest?.('#track') && document.activeElement.id, { starts, gap, drones: last } = schedule(mine);
-  perSecond = 36 / gap;
+  perSecond = (TILE + 4) / gap;
   const lanes = []; starts.forEach((t, i) => lanes.push(i && t === starts[i - 1] ? lanes[i - 1] + 1 : 0));
-  const high = Math.max(2, ...lanes.map(l => l + 1)) * 40, wide = Math.max(last * perSecond + 70, 0);
+  const high = Math.max(2, ...lanes.map(l => l + 1)) * LANE, wide = Math.max(last * perSecond + 70, 0);
   let s = '';
   mine.forEach((f, i) => {
-    const x = starts[i] * perSecond, y = lanes[i] * 40 + 2, long = SEQUENCES[f.seq][1] * perSecond;
-    if (long) s += `<i class="long" style="left:${x}px;top:${y + 34}px;width:${Math.max(long, 14)}px"></i>`;
+    const x = starts[i] * perSecond, y = lanes[i] * LANE + 2, long = SEQUENCES[f.seq][1] * perSecond;
+    if (long) s += `<i class="long" style="left:${x}px;top:${y + TILE + 2}px;width:${Math.max(long, 14)}px"></i>`;
     s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px;top:${y}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}">${badge(f)}</button>`;
   });
   if (mine.length) {
@@ -162,6 +165,19 @@ $('message').addEventListener('input', changed);
 
 $('city-pick').innerHTML = CITIES.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
 $('city-pick').onchange = e => { city = +e.target.value; if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
+
+/* On a phone: hide the menu for a larger sky, and jump between the steps. */
+function menu(open) { body.dataset.menu = open ? 'open' : 'closed'; $('menu').textContent = open ? 'Hide menu' : 'Show menu'; $('menu').setAttribute('aria-expanded', open); }
+$('menu').onclick = () => menu(body.dataset.menu !== 'open');
+const place = id => $(id).offsetTop - $('steps').offsetTop - $('jump').offsetHeight;
+$('jump').onclick = e => { const b = e.target.closest('button'); if (b) $('steps').scrollTo({ top: place(b.dataset.to) + 2, behavior: calm.matches ? 'auto' : 'smooth' }); };
+function markStep() {
+  const s = $('steps'), all = [...$('jump').querySelectorAll('button')], end = s.scrollTop + s.clientHeight >= s.scrollHeight - 2;
+  let now = all[0]; for (const b of all) if (s.scrollTop >= place(b.dataset.to) - 24) now = b;
+  if (end && s.scrollTop > 0) now = all.at(-1);
+  for (const b of all) b === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+}
+$('steps').addEventListener('scroll', markStep, { passive: true });
 
 /* The show editor */
 function keep() { past.push(JSON.stringify(mine)); if (past.length > 100) past.shift(); }
@@ -326,7 +342,7 @@ function frame(now) {
 const live = document.createElement('p'); live.setAttribute('role', 'status'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; body.append(live);
 function sayMessage() { live.textContent = ''; live.textContent = 'The drones spell: ' + act.text; }
 
-load(); $('city-pick').value = city; render(); resize(); open();
+markStep(); load(); $('city-pick').value = city; render(); resize(); open();
 if (mine.length) $('hint').classList.add('off');
 new ResizeObserver(resize).observe($('stage'));
 requestAnimationFrame(t => { before = t; frame(t); });

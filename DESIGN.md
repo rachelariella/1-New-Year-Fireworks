@@ -90,7 +90,9 @@ One family: **Geist Mono**, served from `fonts/`.
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
-| City picker | A white 40px menu button with a hairline border, to the right of the title. |
+| City picker | A white menu button with a hairline border, to the right of the title. 40px high with a mouse, 44px with touch. |
+| Step links | Phones only. Text links in muted ink. The current step is ink with a navy underline. |
+| Timeline tiles | 32px with a mouse, 40px with touch. |
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
@@ -106,7 +108,8 @@ One family: **Geist Mono**, served from `fonts/`.
 | Width | Layout |
 |---|---|
 | 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. Its steps scroll and its footer stays. |
-| Under 760px | Sky on top (42%), the same panel below it, in the same order. |
+| Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" leaves only the footer, so the sky fills the screen. |
+| Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
 During the finale the panel leaves and the sky fills the screen. Only one small bar stays at the bottom.
 

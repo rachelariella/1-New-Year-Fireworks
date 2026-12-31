@@ -8,7 +8,8 @@
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;overflow:hidden;background:var(--sky-top);color:var(--ink);color-scheme:light;font:400 14px/1.45 "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 h1,h2,h3,p{margin:0}
 h1{font-size:20px;font-weight:400;letter-spacing:-.03em;line-height:1.2}
@@ -24,6 +25,8 @@ button:disabled{color:#9a9fa9;cursor:default}
 #launch:focus-visible{outline:2px solid #fff;outline-offset:-6px}
 #hint{position:absolute;left:0;right:0;top:44%;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
 #hint.off{opacity:0}
+#menu{display:none;position:absolute;right:12px;top:12px;min-height:44px;padding:0 16px;border-radius:var(--r-in);background:var(--card);color:var(--ink)}
+#jump{display:none}
 
 .card{background:var(--card);border-radius:var(--r-card);padding:var(--pad)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -120,17 +123,50 @@ body:not([data-mode=make]) :is(#hint,#launch){display:none}
 body:not([data-mode=gift]) #gift,body:not([data-mode=play],[data-mode=end]) #bar{display:none}
 body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
-/* From 760px the sky has the space beside the panel to itself. */
-@media(min-width:760px){body[data-mode=make] #stage{left:var(--panel)}}
+/* Beside the sky: wide screens, and phones on their side. */
+@media(min-width:760px),(max-height:500px) and (orientation:landscape){body[data-mode=make] #stage{left:var(--panel)}}
+@media(max-height:500px) and (orientation:landscape){
+  :root{--panel:min(380px,48vw)}
+  #preview{height:64px}
+  #cards footer{padding-block:8px}
+  #bar{bottom:10px}
+}
 
-/* Below 760px the sky sits above the panel. */
-@media(max-width:759px){
+/* Under the sky: phones and narrow windows. */
+@media(max-width:759px) and (min-height:501px),(max-width:759px) and (orientation:portrait){
   body[data-mode=make] #stage{bottom:auto;height:42dvh}
   #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
   #preview{display:none}
   #steps{padding-top:14px}
-  #city-pick{height:44px;font-size:16px}
   #cards footer{gap:14px;padding:10px var(--pad) max(10px,env(safe-area-inset-bottom))}
   #bar{gap:16px;padding:0 16px}
+  /* With the menu hidden, only the footer stays, and the sky gets the rest. */
+  body[data-menu=closed] #steps{display:none}
+  body[data-menu=closed] #cards{top:auto}
+  body[data-menu=closed] #cards footer{border:0}
+  body[data-mode=make][data-menu=closed] #stage{height:calc(100dvh - 68px)}
+  body[data-mode=make] #menu{display:block}
+  #jump{position:sticky;top:-14px;z-index:1;display:flex;justify-content:space-between;margin:8px calc(var(--pad)*-1) 0;padding:0 var(--pad);background:var(--card);border-block:1px solid var(--line)}
+  #jump button{min-height:44px;color:var(--muted)}
+  #jump [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:6px}
+  #jump+section{border:0!important;margin-top:0!important}
 }
+
+/* Fingers need more room than a mouse. */
+@media(pointer:coarse){
+  .second,#city-pick{min-height:44px}
+  #city-pick{font-size:16px}
+  #track button{width:40px;height:40px}
+  #track .drones{height:40px;line-height:40px}
+}
+
+/* A narrow panel, on any device. */
+#steps{container-type:inline-size}
+@container(max-width:334px){
+  #sparks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  h1{font-size:15px;white-space:nowrap}
+  #city-pick{flex:none;padding:0 26px 0 10px;background-position:right 9px center}
+  #jump{font-size:13px}
+}
+@media(max-width:359px){#bar{gap:12px;padding:0 12px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

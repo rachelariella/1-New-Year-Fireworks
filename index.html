@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#04070f">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-mode="make">
+<body data-mode="make" data-menu="open">
 
 <div id="stage">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -17,12 +17,19 @@
   <canvas id="city" aria-hidden="true"></canvas>
   <canvas id="water" aria-hidden="true"></canvas>
   <button id="launch" type="button" aria-label="Launch a firework in the sky"></button>
+  <button type="button" id="menu" aria-expanded="true" aria-controls="steps">Hide menu</button>
   <p id="hint">Tap the sky to launch</p>
 </div>
 
 <main id="cards" class="card">
   <div id="steps">
     <div class="row" id="top"><h1>Fireworks maker</h1><select id="city-pick" aria-label="Skyline"></select></div>
+    <nav id="jump" aria-label="Steps">
+      <button type="button" data-to="design">Design</button>
+      <button type="button" data-to="show">Show <span id="jump-n"></span></button>
+      <button type="button" data-to="write">Message</button>
+      <button type="button" data-to="save">Save</button>
+    </nav>
     <section id="design" aria-labelledby="title">
       <h2><i>1</i> <span id="title">Design a firework</span></h2>
       <canvas id="preview" aria-hidden="true"></canvas>
@@ -65,11 +72,11 @@
       <div class="row" id="timing"><h3 id="l-wait">Timing</h3><div id="waits" class="options" role="group" aria-labelledby="l-wait"></div></div>
     </div>
     </section>
-    <section>
+    <section id="write">
       <div class="row"><h2><i>3</i> <label for="message">Drone message</label></h2><span id="left">0/72</span></div>
       <textarea id="message" rows="2" maxlength="72" placeholder="Happy New Year 2027"></textarea>
     </section>
-    <section aria-labelledby="l-save">
+    <section id="save" aria-labelledby="l-save">
       <div class="row"><h2 id="l-save"><i>4</i> Save and share</h2><div id="shapes" class="options" role="group" aria-label="Shape of the video or GIF"></div></div>
       <div id="saves">
         <button type="button" id="make-video" class="second">Video</button>
