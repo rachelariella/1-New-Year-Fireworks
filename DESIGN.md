@@ -102,7 +102,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Timeline marks | A navy bar joins fireworks that start together. |
 | Timeline line | A thin ink line that goes from tile to tile during a preview. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
-| Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
+| Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. Cancel is plain text, with no box. |
 | Selected tile | Navy outline and a red ×. Drag it to move it; with a mouse, any tile can be dragged. The arrow keys move it too. Together, Next and Done show in the bar as white buttons. The chosen timing has a navy border. On phones they take the place of Preview and Reset, and Undo stays. |
 | Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |

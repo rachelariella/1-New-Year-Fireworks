@@ -462,14 +462,16 @@ const Sound = {
     const where = b => b.x / field.w * 2 - 1;
     field.onlaunch = b => this.on && this.lift(b, where(b)); field.onburst = b => this.on && this.burst(b, where(b));
   },
+  // `at` is set only while a video file is being made.
+  now() { return this.at ?? this.ctx.currentTime; },
   lift(b, where) {
-    const t = this.ctx.currentTime + .02, vol = .2 + b.f.size * .07;
+    const t = this.now() + .02, vol = .2 + b.f.size * .07;
     this.play(this.thump, t, vol * b.k ** .5, where * .5, { rate: rnd(1.12, .9) });
     this.play(this.hiss, t + .05, .035, where, { shape: ['bandpass', 800, rnd(2300, 1700), b.rise], fade: b.rise });
   },
   burst(b, where) {
     // Light arrives before sound, so the boom is a little late.
-    const { size, spark } = b.f, t = this.ctx.currentTime + rnd(.13, .08), big = [.6, .8, 1][size] * b.k ** .6;
+    const { size, spark } = b.f, t = this.now() + rnd(.13, .08), big = [.6, .8, 1][size] * b.k ** .6;
     const boom = (at, vol, rate) => this.play(this.booms[Math.floor(Math.random() * 3)], at, vol, where, { rate: rate * rnd(1.08, .93) });
     boom(t, big, (/willow|palm/.test(spark) ? .85 : 1) * (1.5 - big * .55));
     if (/ring|heart/.test(spark)) for (const n of [1, 2]) boom(t + STAGGER * n, big * (.5 - n * .1), 1.5 + n * .2);

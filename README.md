@@ -9,6 +9,7 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 - `js/engine.js`: fireworks, launch sequences, drones, sky and sound.
 - `js/city.js`: the 3D skylines (Singapore, Tokyo, New York, Sydney, Abu Dhabi, Jakarta) and the water.
 - `js/export.js`: saves a show as a video or a GIF, in the browser.
+- `js/mp4.js`: builds the MP4 file. The browser's own recorder is only the backup, because it can get stuck in Safari.
 - `js/app.js`: controls, the show editor, the finale, saving and share links.
 
 A share link holds the whole show, with the message and the sender's name if there is one, so anyone with the link can read them. The visitor's own show is saved only in their browser.

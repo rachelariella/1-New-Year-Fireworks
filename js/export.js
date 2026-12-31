@@ -31,16 +31,19 @@ class Reel {
 const VIDEO_TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 
 // Records in real time, because the browser stamps each frame with the clock.
-function recordVideo(reel, job) {
+async function recordVideo(reel, job) {
   const type = self.MediaRecorder && reel.canvas.captureStream && VIDEO_TYPES.find(t => MediaRecorder.isTypeSupported(t));
-  if (!type) return Promise.reject(new Error('This browser cannot record video. Try a GIF.'));
+  if (!type) throw new Error('This browser cannot record video. Try a GIF.');
+  // A sound track from a sleeping audio system would hold up the whole recording.
+  if (Sound.on && Sound.ctx.state !== 'running') await Promise.race([Sound.ctx.resume(), new Promise(r => setTimeout(r, 600))]);
+  const loud = Sound.on && Sound.ctx.state === 'running';
   return new Promise((resolve, reject) => {
-    const stream = reel.canvas.captureStream(30), parts = []; let tap = null;
-    if (Sound.on) { tap = Sound.ctx.createMediaStreamDestination(); Sound.out.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]); Sound.follow(reel.field); }
+    const stream = reel.canvas.captureStream(30), parts = []; let tap = null, over = false;
+    if (loud) { tap = Sound.ctx.createMediaStreamDestination(); Sound.out.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]); Sound.follow(reel.field); }
     const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 });
     // A hidden tab draws no frames, so the recording waits for the visitor to come back.
     const watch = () => { if (rec.state !== 'inactive') document.hidden ? rec.pause() : rec.resume(); };
-    const end = () => { document.removeEventListener('visibilitychange', watch); if (tap) Sound.out.disconnect(tap); stream.getTracks().forEach(t => t.stop()); };
+    const end = () => { if (over) return; over = true; document.removeEventListener('visibilitychange', watch); if (tap) Sound.out.disconnect(tap); stream.getTracks().forEach(t => t.stop()); };
     rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
     rec.onerror = () => { end(); reject(new Error('The recording stopped. Try again, or try a GIF.')); };
     rec.onstop = () => { end(); job.cancelled ? resolve(null) : resolve(new Blob(parts, { type: type.split(';')[0] })); };
@@ -49,7 +52,10 @@ function recordVideo(reel, job) {
     let before = performance.now();
     const tick = now => {
       reel.step(clamp((now - before) / 1000, 0, .1)); before = now; job.progress(reel.t / reel.total, reel.total - reel.t);
-      reel.done || job.cancelled ? rec.stop() : requestAnimationFrame(tick);
+      if (!reel.done && !job.cancelled) return requestAnimationFrame(tick);
+      if (rec.state !== 'inactive') rec.stop();
+      // Safari sometimes never hands over the file.
+      setTimeout(() => { end(); job.cancelled ? resolve(null) : reject(new Error('The recording stopped. Try again, or try a GIF.')); }, 5000);
     };
     requestAnimationFrame(tick);
   });

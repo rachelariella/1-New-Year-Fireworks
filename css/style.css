@@ -137,6 +137,7 @@ textarea::placeholder,#send input::placeholder{color:#737986}
 #send .text{display:block;width:100%;margin:6px 0 -10px}
 #export{width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;color:var(--ink)}
 #export::backdrop{background:#04070fcc}
+#export h2:focus{outline:0}
 #export h2{font-size:20px;letter-spacing:-.03em}
 #export-view{display:grid;place-items:center;margin-top:14px;border-radius:var(--r-in);overflow:hidden;background:var(--sky-top)}
 #export-view>*{display:block;max-width:100%;max-height:52dvh}

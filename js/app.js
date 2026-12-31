@@ -409,22 +409,22 @@ $('shapes').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 async function make(kind) {
   if (run) stop();
   const show = mine.slice(), [, a, b] = SHAPES[shape], long = kind === 'GIF' ? 480 : 1280, w = a > b ? long : long * 9 / 16, h = a > b ? long * 9 / 16 : long;
-  const reel = new Reel({ show, text: text(), city }, schedule(show), w, h), box = $('export'), mine2 = job = { cancelled: false, progress(q, left) {
+  const act2 = { show, text: text(), city }, fresh = () => { const reel = new Reel(act2, schedule(show), w, h); $('export-view').replaceChildren(reel.canvas); return reel; }, box = $('export'), mine2 = job = { cancelled: false, progress(q, left) {
     $('bar-fill').style.width = `${Math.min(100, q * 100)}%`;
-    if (left !== undefined) $('export-note').textContent = `About ${Math.ceil(Math.max(0, left))} seconds left. Keep this page open.`;
+    if (left !== undefined) $('export-note').textContent = left > 0 ? `About ${Math.ceil(left)} seconds left. Keep this page open.` : 'Almost done. Keep this page open.';
   } };
   file = null; $('export-title').textContent = `Making your ${kind === 'GIF' ? 'GIF' : 'video'}`; $('export-note').textContent = 'Keep this page open.';
   $('bar-fill').style.width = 0; $('bar-track').hidden = false; $('export-save').hidden = true; $('export-close').textContent = 'Cancel';
-  $('export-view').replaceChildren(reel.canvas); box.showModal();
+  box.showModal();
   try {
-    const blob = await (kind === 'GIF' ? recordGif : recordVideo)(reel, mine2);
+    const blob = await (kind === 'GIF' ? recordGif(fresh(), mine2) : makeVideo(fresh, mine2));
     if (!blob || mine2.cancelled) return;
     file = { blob, name: `fireworks-show.${blob.type.split('/')[1]}` };
     const view = document.createElement(kind === 'GIF' ? 'img' : 'video'); view.src = URL.createObjectURL(blob);
     if (kind === 'GIF') view.alt = 'Your fireworks show'; else { view.controls = view.loop = view.autoplay = view.playsInline = true; view.muted = !Sound.on; }
     $('export-view').replaceChildren(view); $('export-title').textContent = `Your ${kind === 'GIF' ? 'GIF' : 'video'} is ready`;
-    $('export-note').textContent = `${(blob.size / 1e6).toFixed(1)} MB, ${file.name.split('.').pop().toUpperCase()}`;
-    $('export-save').textContent = kind === 'GIF' ? 'Save GIF' : 'Save video'; $('export-save').hidden = false; $('export-save').focus();
+    $('export-note').textContent = `${(blob.size / 1e6).toFixed(1)} MB, ${file.name.split('.').pop().toUpperCase()}${mine2.silent ? '. This browser could not add the sound.' : ''}`;
+    $('export-save').textContent = kind === 'GIF' ? 'Save GIF' : 'Save video'; $('export-save').hidden = false;
   } catch (e) { $('export-title').textContent = 'That did not work'; $('export-note').textContent = e.message; }
   $('bar-track').hidden = true; $('export-close').textContent = 'Close';
 }
