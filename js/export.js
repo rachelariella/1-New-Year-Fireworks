@@ -5,7 +5,7 @@ class Reel {
   constructor(act, plan, w, h) {
     const make = (h2 = h) => { const c = document.createElement('canvas'); c.fixed = { w, h: h2 }; return c; };
     Object.assign(this, { act, w, h, canvas: make(), back: make(), city: make(), water: make(waterHeight(h)), t: 0, drones: null });
-    this.g = fit(this.canvas).g; fit(this.water); paintCity(this.city);
+    this.g = fit(this.canvas).g; fit(this.water); paintCity(this.city, act.city);
     const stars = make(), b = fit(this.back).g, sky = b.createLinearGradient(0, 0, 0, h);
     paintSky(stars); sky.addColorStop(0, '#04070f'); sky.addColorStop(.55, '#081028'); sky.addColorStop(1, '#10204a');
     b.fillStyle = sky; b.fillRect(0, 0, w, h); b.drawImage(stars, 0, 0);

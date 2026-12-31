@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fireworks maker</title>
-<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D Singapore skyline. The show appears on a timeline with a preview, and can be saved as a video or a GIF.">
+<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D skyline of Singapore, Tokyo, New York, Sydney or Abu Dhabi. The show appears on a timeline with a preview, and can be saved as a video or a GIF.">
 <meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04070f">
@@ -22,7 +22,7 @@
 
 <main id="cards" class="card">
   <div id="steps">
-    <h1>Fireworks maker</h1>
+    <div class="row" id="top"><h1>Fireworks maker</h1><select id="city-pick" aria-label="Skyline"></select></div>
     <section id="design" aria-labelledby="title">
       <h2><i>1</i> <span id="title">Design a firework</span></h2>
       <canvas id="preview" aria-hidden="true"></canvas>

@@ -5,6 +5,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 let design = { spark: 'peony', c: [8, 5], size: 1, seq: 0 };   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
+let city = 0;           // The visitor's skyline: a place in CITIES.
 let sel = null;         // The place in `mine` of the firework that the design card edits.
 let past = [];          // Earlier copies of `mine`, for Undo.
 const WAITS = ['Together', 'Next', 'Pause'];
@@ -15,13 +16,14 @@ let run = null;         // While a show plays: { start, rehearsal }.
 const field = new Field($('fx')), preview = new Field($('preview'));
 field.onburst = b => Sound.burst(b.f);
 
-/* Share codes hold only letters, digits and hyphens: show-3-<text as hex>-<six characters per launch>.
+/* Share codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
+   Versions 1 to 3 had no city, and always show Singapore.
    Version 1 had no sequence or timing. Versions 1 and 2 had two colors from a list of eight, and x left a margin
    at each side. Links in those forms must still open. */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', NO_COLOR = 15;
-function encode(show, text) {
+function encode(show, text, city) {
   const hex = Array.from(new TextEncoder().encode(text), b => b.toString(16).padStart(2, '0')).join('');
-  return `show-3-${hex}-` + show.map(f => {
+  return `show-4-${city}-${hex}-` + show.map(f => {
     let n = SPARKS.indexOf(f.spark);
     const c = i => [f.c[i] ?? NO_COLOR, 16];
     for (const [v, base] of [[f.seq, 6], [f.wait, 3], c(0), c(1), c(2), [f.size, 3], [Math.round(f.x * 63), 64], [Math.round(f.y * 63), 64]]) n = n * base + v;
@@ -30,10 +32,10 @@ function encode(show, text) {
   }).join('');
 }
 function decode(code) {
-  const m = /^show-([123])-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +m[1], length = version + 3;
-  if (!m || m[3].length % length) return null;
-  const text = tidy(new TextDecoder().decode(Uint8Array.from(m[2].match(/../g) || [], h => parseInt(h, 16))));
-  const show = (m[3].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, MAX_SHOW).map(s => {
+  const m = /^show-(?:([123])|4-(\d))-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +(m[1] || 4), length = Math.min(6, version + 3);
+  if (!m || m[4].length % length) return null;
+  const text = tidy(new TextDecoder().decode(Uint8Array.from(m[3].match(/../g) || [], h => parseInt(h, 16))));
+  const show = (m[4].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, MAX_SHOW).map(s => {
     let n = 0; for (const c of s) n = n * 62 + B62.indexOf(c);
     const take = base => { const v = n % base; n = Math.floor(n / base); return v; };
     const y = take(64) / 63; let x = take(64) / 63; const size = take(3); let c;
@@ -42,12 +44,12 @@ function decode(code) {
     const wait = version === 1 ? 1 : take(3), seq = version === 1 ? 0 : take(6);
     return { spark: SPARKS[n], c, size, seq, wait, x, y };
   });
-  return show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i])) ? { show, text } : null;
+  return show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i])) ? { show, text, city: CITIES[m[2]] ? +m[2] : 0 } : null;
 }
 const tidy = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
 const text = () => tidy($('message').value) || DEFAULT_TEXT;
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ design, code: encode(mine, $('message').value) })); } catch {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ design, code: encode(mine, $('message').value, city) })); } catch {} }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
@@ -56,7 +58,7 @@ function load() {
     // The visitor's own palms become crossettes. Shared links keep theirs.
     const renew = s => s === 'palm' ? 'crossette' : s;
     if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: renew(d.spark), c, size: d.size, seq: SEQUENCES[d.seq] ? d.seq : 0 };
-    if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; }
+    if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
 
@@ -158,6 +160,9 @@ pick('colors', v => {
 });
 $('message').addEventListener('input', changed);
 
+$('city-pick').innerHTML = CITIES.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+$('city-pick').onchange = e => { city = +e.target.value; if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
+
 /* The show editor */
 function keep() { past.push(JSON.stringify(mine)); if (past.length > 100) past.shift(); }
 function undo() { if (past.length) { mine = JSON.parse(past.pop()); choose(null); } }
@@ -208,7 +213,7 @@ function stop() {
 // A preview plays beside the panel, and a line on the timeline shows the place in the show.
 $('rehearse').onclick = () => {
   if (run) return stop();
-  choose(null); start({ show: mine.slice(), text: text() }, true);
+  choose(null); start({ show: mine.slice(), text: text(), city }, true);
   $('hint').classList.add('off'); $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0;
 };
 function moveHead() {
@@ -226,7 +231,7 @@ function back() {
   if (act?.gift && location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } }
   stop(); act = null; mode('make');
 }
-$('play').onclick = () => play({ show: mine.slice(), text: text() });
+$('play').onclick = () => play({ show: mine.slice(), text: text(), city });
 $('skip').onclick = () => { field.clear(); if (!drones) fly(); else drones.hurry(); };
 $('again').onclick = () => play(act);
 $('edit').onclick = back;
@@ -253,7 +258,7 @@ $('shapes').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 async function make(kind) {
   if (run) stop();
   const show = mine.slice(), [, a, b] = SHAPES[shape], long = kind === 'GIF' ? 480 : 1280, w = a > b ? long : long * 9 / 16, h = a > b ? long * 9 / 16 : long;
-  const reel = new Reel({ show, text: text() }, schedule(show), w, h), box = $('export'), mine2 = job = { cancelled: false, progress(q, left) {
+  const reel = new Reel({ show, text: text(), city }, schedule(show), w, h), box = $('export'), mine2 = job = { cancelled: false, progress(q, left) {
     $('bar-fill').style.width = `${Math.min(100, q * 100)}%`;
     if (left !== undefined) $('export-note').textContent = `About ${Math.ceil(Math.max(0, left))} seconds left. Keep this page open.`;
   } };
@@ -282,15 +287,15 @@ $('export-save').onclick = async () => {
 };
 
 let ownHash = '';
-async function share(show, msg) {
-  ownHash = '#' + encode(show, msg);
+async function share(show, msg, city) {
+  ownHash = '#' + encode(show, msg, city);
   // Inside a preview frame the page cannot see its public address.
   if (self !== top) { location.hash = ownHash; return note('Your show is now in the page address. Copy it from the address bar.'); }
   try { await navigator.clipboard.writeText(location.href.split('#')[0] + ownHash); note('Link copied. It replays your show and message.'); }
   catch { location.hash = ownHash; note('Copy the link from the address bar.'); }
 }
-$('share').onclick = () => share(mine, text());
-$('share2').onclick = () => share(act.show, act.text);
+$('share').onclick = () => share(mine, text(), city);
+$('share2').onclick = () => share(act.show, act.text, act.city);
 function open() {
   if (location.hash === ownHash) return;
   const got = decode(location.hash.slice(1));
@@ -300,7 +305,7 @@ addEventListener('hashchange', open);
 
 /* Frame loop */
 function resize() {
-  field.resize(); preview.resize(); paintSky($('sky')); $('stage').style.setProperty('--water', waterHeight(field.h) + 'px'); fit($('water')); paintCity($('city'));
+  field.resize(); preview.resize(); paintSky($('sky')); $('stage').style.setProperty('--water', waterHeight(field.h) + 'px'); fit($('water')); paintCity($('city'), body.dataset.mode === 'make' ? city : act.city);
   drones?.place(field.w, field.h);
 }
 let before = 0;
@@ -321,7 +326,7 @@ function frame(now) {
 const live = document.createElement('p'); live.setAttribute('role', 'status'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; body.append(live);
 function sayMessage() { live.textContent = ''; live.textContent = 'The drones spell: ' + act.text; }
 
-load(); render(); resize(); open();
+load(); $('city-pick').value = city; render(); resize(); open();
 if (mine.length) $('hint').classList.add('off');
 new ResizeObserver(resize).observe($('stage'));
 requestAnimationFrame(t => { before = t; frame(t); });

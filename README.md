@@ -7,7 +7,7 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 - `index.html`, `css/style.css`: the page and its look. Read [DESIGN.md](DESIGN.md) before you change either.
 - `js/dots.js`: the spark icons and the drone letters.
 - `js/engine.js`: fireworks, launch sequences, drones, sky and sound.
-- `js/city.js`: the 3D Singapore skyline and the bay.
+- `js/city.js`: the 3D skylines (Singapore, Tokyo, New York, Sydney, Abu Dhabi) and the water.
 - `js/export.js`: saves a show as a video or a GIF, in the browser.
 - `js/app.js`: controls, the show editor, the finale, saving and share links.
 

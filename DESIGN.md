@@ -90,6 +90,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
+| City picker | A white 40px menu button with a hairline border, to the right of the title. |
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
@@ -109,13 +110,23 @@ One family: **Geist Mono**, served from `fonts/`.
 
 During the finale the panel leaves and the sky fills the screen. Only one small bar stays at the bottom.
 
-## Skyline
+## Skylines
 
-- The city is Singapore, seen across Marina Bay. From left to right: Supertrees, Marina Bay Sands, ArtScience Museum, business district, Esplanade, Singapore Flyer.
+| City | Landmarks, left to right |
+|---|---|
+| Singapore (default) | Supertrees, Marina Bay Sands, ArtScience Museum, business district, Esplanade, Singapore Flyer |
+| Tokyo | Mount Fuji, a pagoda, Shinjuku, Tokyo Tower, Rainbow Bridge, Skytree |
+| New York | A suspension bridge, Empire State Building, One World Trade Center, Chrysler Building, Statue of Liberty |
+| Sydney | City centre, Sydney Tower, Opera House, Harbour Bridge |
+| Abu Dhabi | Sheikh Zayed Grand Mosque, Aldar building, Capital Gate, city towers, Etihad Towers, Emirates Palace |
+
+- The picker sits beside the title, because the city belongs to the whole show. Share links, videos and GIFs keep it.
+- Every city stands across water, and its tallest point stays in the lower half of the sky.
+- Add a city at the end of `CITIES` in `js/city.js`. Share links store its place in that list.
 - Buildings are solid shapes in real perspective, in `js/city.js`. Sizes there are in metres.
 - Light comes from the left: a bright side, a middle front and a dark side. Far buildings fade toward the sky.
-- Keep the city navy. Only window lights are warm.
-- The bay reflects the city, the fireworks and the drones.
+- Keep every city navy. Only window lights, the Statue of Liberty's torch and Tokyo Tower are warm.
+- The water reflects the city, the fireworks and the drones.
 
 ## Motion
 

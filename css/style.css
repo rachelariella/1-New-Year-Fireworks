@@ -35,6 +35,9 @@ button:disabled{color:#9a9fa9;cursor:default}
 #steps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
 #steps section{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:12px var(--pad) 0}
 #steps section .group{border:0;margin-top:0;padding-top:12px}
+#top{margin-block:-6px}
+#city-pick{height:40px;padding:0 34px 0 14px;border:1px solid var(--line);border-radius:var(--r-in);appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2314275a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;color:var(--ink);font:inherit;cursor:pointer}
+#city-pick:hover{border-color:var(--navy)}
 h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps h3{color:var(--muted)}
 #cards footer{display:flex;align-items:center;gap:16px;padding:12px var(--pad);border-top:1px solid var(--line)}
@@ -124,9 +127,9 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 @media(max-width:759px){
   body[data-mode=make] #stage{bottom:auto;height:42dvh}
   #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
-  #steps h1,#preview{display:none}
-  #steps{padding-top:0}
-  #steps section:first-of-type{border:0;margin-top:0;padding-top:16px}
+  #preview{display:none}
+  #steps{padding-top:14px}
+  #city-pick{height:44px;font-size:16px}
   #cards footer{gap:14px;padding:10px var(--pad) max(10px,env(safe-area-inset-bottom))}
   #bar{gap:16px;padding:0 16px}
 }
