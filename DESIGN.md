@@ -146,7 +146,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - The letters are complete five seconds after takeoff.
 - A Fan opens almost at once. With hearts, they open one by one from the middle outward.
 - A Sweep is random: its sizes, heights, gaps and timing all differ, and it can start on either side. The bursts of an Echo open at uneven heights. The place of the tap decides the pattern, so the finale and shared links repeat it.
-- A show holds up to 25 fireworks. The count shows it, as in 5/25.
+- A show holds up to 25 fireworks. The count shows it, as in 5/25. At 25 the count turns red, and a tap on the sky shows a red error in place of a firework.
 - Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
@@ -159,7 +159,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 ## Sound
 
 - Sound is on from the first click, until the visitor turns it off. It is made in the browser, with no audio files.
-- Each firework has a launch thump, a rising hiss, then a crack and a deep boom that comes just after the light. Echoes from the buildings follow.
+- Each firework has a launch thump, a rising hiss, then a soft pop and a warm boom that comes just after the light. Faint echoes from the buildings follow.
+- Keep it soft, as if heard from across the water: no sharp clicks, few high tones, and a long gentle tail.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
 - Sparks add their own sound: Crackle snaps, Willow sizzles, Crosses crack again when they split, and Heart pops once for each layer.
 

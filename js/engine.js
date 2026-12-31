@@ -311,6 +311,7 @@ function paintSky(canvas) {
     g.globalAlpha = .15 + s * .5; g.fillStyle = '#cfdcff'; g.beginPath(); g.arc(x, y, .4 + s * .8, 0, TAU); g.fill();
   }
 }
+const LOUD = .75;
 const Sound = {
   on: false, ctx: null,
   toggle() {
@@ -322,7 +323,7 @@ const Sound = {
     }
     if (!this.ctx) return;
     if (this.on) this.ctx.resume();
-    this.bus.gain.setTargetAtTime(this.on ? .75 : 0, this.ctx.currentTime, .04);
+    this.bus.gain.setTargetAtTime(this.on ? LOUD : 0, this.ctx.currentTime, .04);
   },
 
   // Every sound is made here once and then replayed, so a busy show stays light on a phone.
@@ -336,34 +337,41 @@ const Sound = {
     // A low-pass filter whose cutoff can change with time.
     const low = () => { let y = 0; return (x, hz) => y += (x - y) * (1 - Math.exp(-TAU * hz / rate)); };
     this.ctx = c;
-    // A shell that opens: a crack, a chest-deep thud, then a rumble that rolls away.
+    // A shell that opens, heard from across the water: a soft pop, a warm thud, then a rumble that rolls away.
+    // The first few milliseconds fade in, so that no burst starts with a click.
     this.booms = [0, 1, 2].map(n => make(3, () => {
       const a = low(), b = low(), r1 = low(), r2 = low(), roll = low(); let phase = 0;
       return t => {
         phase += TAU * (44 + n * 5 + 95 * Math.exp(-t / .045)) / rate;
-        const x = noise(), crack = a(x, 6500) * Math.exp(-t / .011) * 1.5, body = b(x, 160 + 1500 * Math.exp(-t / .07)) * Math.exp(-t / .16) * 2.4;
-        const rumble = r2(r1(noise(), 170), 170) * (1 - Math.exp(-t / .06)) * Math.exp(-t / .62) * (3.4 + 60 * roll(noise(), 5));
-        return Math.tanh((crack + body + Math.sin(phase) * Math.exp(-t / .24) * 1.1 + rumble) * 1.3) * .8 * Math.min(1, (3 - t) * 4);
+        const x = noise(), crack = a(x, 3000) * Math.exp(-t / .028) * .9, body = b(x, 170 + 1100 * Math.exp(-t / .11)) * Math.exp(-t / .22) * 2.5;
+        const rumble = r2(r1(noise(), 170), 170) * (1 - Math.exp(-t / .06)) * Math.exp(-t / .62) * (3 + 44 * roll(noise(), 4));
+        return Math.tanh((crack + body + Math.sin(phase) * Math.exp(-t / .3) * .9 + rumble) * .85) * .9 * Math.min(1, t / .009) * Math.min(1, (3 - t) * 2);
       };
     }));
     // The mortar: a hollow thump from the ground.
-    this.thump = make(.5, () => { const f = low(); let phase = 0; return t => { phase += TAU * (62 + 90 * Math.exp(-t / .03)) / rate; return (Math.sin(phase) * Math.exp(-t / .07) + f(noise(), 500) * Math.exp(-t / .05) * 1.6) * .8; }; });
+    this.thump = make(.5, () => { const f = low(); let phase = 0; return t => { phase += TAU * (62 + 90 * Math.exp(-t / .03)) / rate; return (Math.sin(phase) * Math.exp(-t / .07) + f(noise(), 320) * Math.exp(-t / .06) * 1.2) * .7 * Math.min(1, t / .006); }; });
     this.hiss = make(2, () => noise);
     // Hundreds of tiny snaps, thick at first and then thinner.
     const snaps = (secs, perSecond, decay) => () => { let v = 0, f = .5; const h = low(); return t => { if (Math.random() < perSecond * Math.exp(-t / secs * 2.2) / rate) { v = .25 + Math.random() ** 3 * .75; f = decay * (.5 + Math.random()); } v *= Math.exp(-1 / (rate * f)); const x = noise() * v; return x - h(x, 1400); }; };
     this.crackle = make(2, snaps(2, 95, .0035)); this.sizzle = make(2.8, snaps(2.8, 420, .0012));
 
-    this.bus = c.createGain(); this.bus.gain.value = .75; this.out = c.createDynamicsCompressor();
-    Object.entries({ threshold: -12, knee: 10, ratio: 6, attack: .002, release: .22 }).forEach(([k, v]) => this.out[k].value = v);
-    // The echo of a city: a few clear slaps from the buildings, inside a soft tail.
-    const room = c.createConvolver(), wet = c.createGain(), slaps = [[.13, .5], [.24, .38], [.41, .3], [.68, .2]];
+    this.bus = c.createGain(); this.bus.gain.value = LOUD; this.out = c.createWaveShaper();
+    const press = c.createDynamicsCompressor(), half = c.createGain();
+    Object.entries({ threshold: -20, knee: 24, ratio: 3.5, attack: .006, release: .35 }).forEach(([k, v]) => press[k].value = v);
+    // Many bursts at once bend softly toward the top level, and never clip. The curve takes levels up to 2, so they are halved first.
+    this.out.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2, a = Math.abs(x); return Math.sign(x) * (a < .6 ? a : .6 + .36 * Math.tanh((a - .6) / .36)); });
+    half.gain.value = .5; press.connect(half).connect(this.out);
+    // The echo of a city: a few faint returns from the buildings, inside a long soft tail.
+    const room = c.createConvolver(), wet = c.createGain(), slaps = [[.15, .2], [.29, .16], [.48, .12], [.76, .08]], air = c.createBiquadFilter();
     room.buffer = make(2.6, side => { const f = low(); return t => {
-      let a = .16 * Math.exp(-t / .6) * Math.min(1, t / .05);
-      for (const [at, v] of slaps) { const d = t - at - side * .017; if (d > 0) a += v * Math.exp(-d / .012); }
-      return f(noise() * a, 2600 * Math.exp(-t / .9) + 250);
+      let a = .16 * Math.exp(-t / .75) * Math.min(1, t / .08);
+      for (const [at, v] of slaps) { const d = t - at - side * .017; if (d > 0) a += v * Math.min(1, d / .006) * Math.exp(-d / .035); }
+      return f(noise() * a, 1700 * Math.exp(-t / .9) + 220);
     }; }, 2);
     wet.gain.value = .5;
-    this.bus.connect(this.out); this.bus.connect(room).connect(wet).connect(this.out); this.out.connect(c.destination);
+    // Distance takes the sharp edge off everything.
+    air.type = 'highshelf'; air.frequency.value = 2600; air.gain.value = -5;
+    this.bus.connect(air); air.connect(press); air.connect(room).connect(wet).connect(press); this.out.connect(c.destination);
   },
 
   // Plays one sound. where: -1 left to 1 right. shape: a filter as [type, from, to, seconds].
@@ -382,9 +390,9 @@ const Sound = {
     field.onlaunch = b => this.on && this.lift(b, where(b)); field.onburst = b => this.on && this.burst(b, where(b));
   },
   lift(b, where) {
-    const t = this.ctx.currentTime + .02, vol = .3 + b.f.size * .1;
+    const t = this.ctx.currentTime + .02, vol = .2 + b.f.size * .07;
     this.play(this.thump, t, vol * b.k ** .5, where * .5, { rate: rnd(1.12, .9) });
-    this.play(this.hiss, t + .05, .05, where, { shape: ['bandpass', 1100, rnd(3400, 2400), b.rise], fade: b.rise });
+    this.play(this.hiss, t + .05, .035, where, { shape: ['bandpass', 800, rnd(2300, 1700), b.rise], fade: b.rise });
   },
   burst(b, where) {
     // Light arrives before sound, so the boom is a little late.
@@ -393,7 +401,7 @@ const Sound = {
     boom(t, big, (/willow|palm/.test(spark) ? .85 : 1) * (1.5 - big * .55));
     if (/ring|heart/.test(spark)) for (const n of [1, 2]) boom(t + STAGGER * n, big * (.5 - n * .1), 1.5 + n * .2);
     if (spark === 'crossette') for (let i = 0; i < 4; i++) boom(t + .85 + i * rnd(.035, .015), big * .24, 2.1);
-    if (spark === 'crackle') this.play(this.crackle, t + .6, .85 * b.k ** .5, where, { rate: rnd(1.1, .9) });
-    else this.play(this.sizzle, t + .15, (/willow|palm|crossette/.test(spark) ? .3 : .1) * b.k ** .5, where, { rate: /willow|palm/.test(spark) ? .9 : 1.3 });
+    if (spark === 'crackle') this.play(this.crackle, t + .6, .6 * b.k ** .5, where, { rate: rnd(1.1, .9) });
+    else this.play(this.sizzle, t + .15, (/willow|palm|crossette/.test(spark) ? .24 : .08) * b.k ** .5, where, { rate: /willow|palm/.test(spark) ? .9 : 1.3 });
   },
 };

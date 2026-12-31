@@ -81,6 +81,7 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps .group.row{padding-top:0;margin-bottom:-8px}
 #show>.row:first-child{margin-block:-10px -4px}
 #count{color:var(--muted)}
+#count.full,#count.full #n{color:var(--red)}
 #n{font-size:36px;font-weight:300;letter-spacing:-.05em;line-height:1.1;color:var(--ink)}
 .second{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff}
 .second:hover:enabled{border-color:var(--navy)}
@@ -133,6 +134,7 @@ textarea::placeholder{color:#737986}
 #gift .text{margin:6px 0 -10px}
 #bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:20px;padding:0 20px;border-radius:16px;white-space:nowrap}
 #note{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;overflow-wrap:anywhere;z-index:2}
+#note.error{color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 
 /* One mode shows at a time. */
 body:not([data-mode=make]) #cards{opacity:0;visibility:hidden}
@@ -144,7 +146,11 @@ body[data-mode=play]:not([data-bar]) #bar{opacity:0;visibility:hidden;transition
 body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Beside the sky: wide screens, and phones on their side. */
-@media(min-width:760px),(max-height:500px) and (orientation:landscape){body[data-mode=make] #stage{left:var(--panel)}}
+@media(min-width:760px),(max-height:500px) and (orientation:landscape){
+  body[data-mode=make] #stage{left:var(--panel)}
+  /* Over the middle of the sky, clear of the panel. */
+  body[data-mode=make] #note{left:calc(50% + var(--panel)/2);width:max-content;max-width:calc(100% - var(--panel) - 32px)}
+}
 @media(max-height:500px) and (orientation:landscape){
   :root{--panel:min(380px,48vw)}
   #preview{height:64px}

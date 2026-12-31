@@ -88,7 +88,8 @@ function render() {
   $('color-reset').textContent = design.c.length ? 'Clear' : 'Reset';
   $('color-reset').setAttribute('aria-label', design.c.length ? 'Clear the colors' : 'Reset to yellow and blue');
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
-  $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`;
+  $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`; $('count').classList.toggle('full', mine.length >= MAX_SHOW);
+  if (mine.length < MAX_SHOW && $('note').classList.contains('error')) $('note').hidden = true;
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   showHint();
   $('undo').disabled = !past.length; $('clear').disabled = !mine.length;
@@ -238,9 +239,10 @@ $('reset').onclick = () => {
 $('launch').addEventListener('click', e => {
   const box = $('stage').getBoundingClientRect(), keyboard = e.detail === 0;
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
+  // A full show takes no more taps: nothing goes off, and a preview that is playing goes on.
+  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`, null, true);
   if (run) stop();
   field.fire({ ...design }, px, py);
-  if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`);
   keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
 });
 
@@ -323,8 +325,8 @@ for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
 
 /* Sharing */
 let noteTimer;
-function note(msg, action) {
-  const n = $('note'); n.textContent = msg; n.hidden = false;
+function note(msg, action, error = false) {
+  const n = $('note'); n.textContent = msg; n.classList.toggle('error', error); n.hidden = false;
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.style.cssText = 'margin-left:14px;text-decoration:underline'; b.onclick = () => { action.run(); n.hidden = true; }; n.append(b); }
   clearTimeout(noteTimer); noteTimer = setTimeout(() => n.hidden = true, 6000);
 }
