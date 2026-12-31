@@ -137,6 +137,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
+- The letters are complete five seconds after takeoff.
+- The bursts of a Sweep or an Echo open at uneven heights.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
 - The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.

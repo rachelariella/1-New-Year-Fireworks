@@ -11,7 +11,7 @@ class Reel {
     b.fillStyle = sky; b.fillRect(0, 0, w, h); b.drawImage(stars, 0, 0);
     this.field = new Field(make());
     this.queue = act.show.map((f, i) => ({ f, at: .5 + plan.starts[i] }));
-    this.dronesAt = .5 + plan.drones; this.total = this.dronesAt + (calm.matches ? 4 : 11.5);
+    this.dronesAt = .5 + plan.drones; this.total = this.dronesAt + (calm.matches ? 4 : 8.5);
   }
   get done() { return this.t >= this.total; }
   step(dt) {

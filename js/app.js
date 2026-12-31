@@ -353,7 +353,7 @@ function frame(now) {
     drones.step(field.g, dt);
     if (drones.settled && body.dataset.mode === 'play') { body.dataset.mode = 'end'; $('again').focus({ preventScroll: true }); sayMessage(); }
   }
-  if (run?.rehearsal) { moveHead(); if (drones && drones.t > (calm.matches ? 5 : 12)) stop(); }
+  if (run?.rehearsal) { moveHead(); if (drones && drones.t > (calm.matches ? 5 : 9)) stop(); }
   reflect($('water'), field, field.items.length || drones);
   if (body.dataset.mode === 'make' && preview.w) { if (preview.t >= nextDemo) demo(); preview.step(dt); }
   requestAnimationFrame(frame);

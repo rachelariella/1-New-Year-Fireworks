@@ -32,14 +32,16 @@ const FEEL = {
 };
 
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
-function shells(seq, R) {
+function shells(seq, R, seed = 1) {
   // A burst of size k is up to 1.15 k wide on each side, so GAP keeps neighbours apart.
   const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
-  if (seq === 1) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: 0, k, at: i * .22, turn: i }));
+  // Sweep and Echo open at uneven heights, up or down.
+  const r = seeded(seed), uneven = () => (r() < .5 ? -1 : 1) * (.14 + r() * .3) * R;
+  if (seq === 1) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: uneven(), k, at: i * .22, turn: i }));
   if (seq === 2) return five.map(n => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
-  // An echo: one large burst, then smaller ones that spread out to both sides.
-  if (seq === 4) return [[0, .58, 0], [-1.17, .36, 1], [1.17, .36, 1], [-1.88, .22, 2], [1.88, .22, 2]].map(([dx, k, n]) => ({ dx: dx * R, dy: 0, k, at: n * .5, turn: n, bloom: n > 0 }));
+  // An echo: one large burst, then smaller ones that spread out to both sides at uneven heights.
+  if (seq === 4) return [[0, .58, 0], [-1.17, .36, 1], [1.17, .36, 1], [-1.88, .22, 2], [1.88, .22, 2]].map(([dx, k, n]) => ({ dx: dx * R, dy: n ? uneven() : 0, k, at: n * .5, turn: n, bloom: n > 0 }));
   return [{ dx: 0, dy: 0, k: 1, at: 0 }];
 }
 
@@ -101,10 +103,12 @@ class Field {
 
   // Launches each shell of a firework. x and y are pixels. left and right keep a wide sequence in view.
   fire(f, x, y, { rise = .85, unit = Math.min(this.w, this.h * 1.1), left = 0, right = this.w } = {}) {
-    let R = SIZES[f.size][1] * unit, list = shells(f.seq, R);
+    // The seed comes from the place of the tap, so the finale and a shared link repeat the same heights.
+    const seed = 7919 * (1 + Math.round(x / this.w * 63) * 64 + Math.round(y / this.h * 63));
+    let R = SIZES[f.size][1] * unit, list = shells(f.seq, R, seed);
     const wide = () => Math.max(...list.map(s => s.dx + s.k * R * 1.15)), room = (right - left) / 2;
     // A wide sequence shrinks to fit a narrow sky, and its gaps shrink with it.
-    if (f.seq && wide() > room) { const fit = room / wide(); R *= fit; unit *= fit; list = shells(f.seq, R); }
+    if (f.seq && wide() > room) { const fit = room / wide(); R *= fit; unit *= fit; list = shells(f.seq, R, seed); }
     const reach = wide();
     const low = Math.max(...list.map(s => s.dy));
     if (/[124]/.test(f.seq)) x = clamp(x, left + reach, Math.max(left + reach, right - reach));
@@ -250,11 +254,11 @@ class Drones {
         x: p.x, y: p.y,
         sx: side ? w * (.5 + side * .54) : w * (r() * 1.1 - .05), sy: side ? h * (.25 + r() * .6) : h * 1.03,
         gx: w * (.05 + r() * .9), gy: h * (.07 + r() * .62),
-        late: r() * 1.9, join: r() * 1.4, a: r() * TAU, b: r() * TAU, v: .5 + r() * .7, reach: .02 + r() * .035,
+        late: r() * 1, join: r() * .8, a: r() * TAU, b: r() * TAU, v: .5 + r() * .7, reach: .02 + r() * .035,
       };
     });
   }
-  get settled() { return this.t > (calm.matches ? 1.2 : 8); }
+  get settled() { return this.t > (calm.matches ? 1.2 : 5); }
   hurry() { this.rate = 3; }
   step(g, dt) {
     const still = calm.matches;
@@ -262,17 +266,17 @@ class Drones {
     // This curve starts and ends with no speed and no acceleration.
     const ease = q => { q = clamp(q, 0, 1); return q * q * q * (q * (q * 6 - 15) + 10); };
     const t = this.t, size = clamp(this.cell * 2.5, 6, 30), near = this.w * .13;
-    const band = ((t - 9) * .22 % 1.7) * this.w * 1.2 - this.w * .2;
+    const band = ((t - 6) * .22 % 1.7) * this.w * 1.2 - this.w * .2;
     g.globalCompositeOperation = 'lighter';
     for (const d of this.list) {
-      const up = still ? 1 : ease((t - d.late) / 3), go = still ? 1 : ease((t - 3 - d.join) / 3.4);
+      const up = still ? 1 : ease((t - d.late) / 2), go = still ? 1 : ease((t - 1.6 - d.join) / 2.4);
       const fx = d.gx + Math.sin(t * d.v + d.a) * this.w * d.reach, fy = d.gy + Math.cos(t * d.v * .8 + d.b) * this.h * d.reach;
       const x0 = d.sx + (fx - d.sx) * up, y0 = d.sy + (fy - d.sy) * up;
       // The finished message floats as one sheet, so its letters keep their shape.
       const float = still ? 0 : Math.sin(t * .9 + d.x / this.w * 2.5) * this.cell * .35;
       const x = x0 + (d.x - x0) * go, y = y0 + (d.y + float - y0) * go;
       const light = still ? clamp(t, 0, 1) : ease(up * 1.6) * (.5 + .5 * go);
-      const glint = still || t < 9 ? 0 : ease(1 - Math.abs(d.x - band) / near);
+      const glint = still || t < 6 ? 0 : ease(1 - Math.abs(d.x - band) / near);
       g.globalAlpha = light * (1 - glint * .75); g.drawImage(this.ice, x - size / 2, y - size / 2, size, size);
       if (glint > .01) { g.globalAlpha = light * glint; g.drawImage(this.glint, x - size / 2, y - size / 2, size, size); }
     }
