@@ -6,8 +6,8 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 
 - `index.html`, `css/style.css`: the page and its look. Read [DESIGN.md](DESIGN.md) before you change either.
 - `js/dots.js`: the spark icons and the drone letters.
-- `js/engine.js`: fireworks, drones, sky, city and sound.
-- `js/app.js`: controls, the finale, saving and share links.
+- `js/engine.js`: fireworks, launch sequences, drones, sky, city and sound.
+- `js/app.js`: controls, the show editor, the finale, saving and share links.
 
 A share link holds the whole show, message included, so anyone with the link can read the message. The visitor's own show is saved only in their browser.
 

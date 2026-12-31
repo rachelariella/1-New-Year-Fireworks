@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Fireworks maker</title>
-<meta name="claude:search" content="A fireworks generator. Pick a spark style, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. Light, minimal control cards with dot-matrix charts over a dark navy sky and city skyline.">
+<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix charts over a dark navy sky and city skyline.">
 <meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04070f">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-mode="make" data-tab="design">
+<body data-mode="make">
 
 <div id="stage">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -19,49 +19,61 @@
   <p id="hint">Tap the sky to launch</p>
 </div>
 
-<main id="cards">
-  <nav id="tabs" aria-label="Controls">
-    <button type="button" id="tab-design" data-tab="design" aria-pressed="true">Design</button>
-    <button type="button" id="tab-show" data-tab="show" aria-pressed="false">Your show</button>
-  </nav>
-
-  <section class="card" id="design" aria-labelledby="title">
-    <h1 id="title">Fireworks maker</h1>
-    <canvas id="preview" aria-hidden="true"></canvas>
-    <div class="group">
-      <h2 id="l-spark">Spark</h2>
+<main id="cards" class="card">
+  <div id="steps">
+    <h1>Fireworks maker</h1>
+    <section id="design" aria-labelledby="title">
+      <h2><i>1</i> <span id="title">Design a firework</span></h2>
+      <canvas id="preview" aria-hidden="true"></canvas>
+      <div class="group">
+      <h3 id="l-spark">Spark</h3>
       <div id="sparks" role="group" aria-labelledby="l-spark"></div>
     </div>
-    <div class="group">
-      <div class="row"><h2 id="l-color">Color, one or two</h2><span id="color-names"></span></div>
+      <div class="group">
+      <h3 id="l-seq">Sequence</h3>
+      <div id="sequences" role="group" aria-labelledby="l-seq"></div>
+    </div>
+      <div class="group">
+      <div class="row"><h3 id="l-color">Color, one or two</h3><span id="color-names"></span></div>
       <div id="colors" role="group" aria-labelledby="l-color"></div>
     </div>
-    <div class="group row">
-      <h2 id="l-size">Size</h2>
+      <div class="group row">
+      <h3 id="l-size">Size</h3>
       <div id="sizes" class="options" role="group" aria-labelledby="l-size"></div>
     </div>
-  </section>
-
-  <section class="card" id="show" aria-labelledby="l-show">
-    <div class="row">
-      <h2 id="l-show">Your show</h2>
-      <div class="options">
-        <button type="button" id="undo">Undo</button>
-        <button type="button" id="clear">Clear</button>
+    </section>
+    <section id="show" aria-labelledby="l-show">
+      <div class="row">
+        <h2 id="l-show"><i>2</i> Your show</h2>
+        <div class="options">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
       </div>
+      <p id="count"><b id="n">0</b> <span id="unit">fireworks</span></p>
+      <div id="strip" role="group" aria-label="Fireworks in order"></div>
+      <p id="pick" hidden>Tap a column to edit or reorder it</p>
+      <div id="edit-box" hidden>
+      <div class="row"><h3 id="edit-name"></h3><button type="button" id="done" class="text">Done</button></div>
+      <p>Change its spark, sequence, color or size in step 1.</p>
+      <div class="options">
+        <button type="button" id="earlier">Earlier</button>
+        <button type="button" id="later">Later</button>
+        <button type="button" id="remove">Remove</button>
+      </div>
+      <div class="row" id="timing"><h3 id="l-wait">Timing</h3><div id="waits" class="options" role="group" aria-labelledby="l-wait"></div></div>
     </div>
-    <p id="count"><b id="n">0</b> <span id="unit">fireworks</span></p>
-    <svg id="chart" viewBox="0 0 240 70" aria-hidden="true"></svg>
-    <div class="group">
-      <div class="row"><label for="message">Drone message</label><span id="left">0/72</span></div>
-      <textarea id="message" rows="3" maxlength="72" placeholder="Happy New Year 2027"></textarea>
-    </div>
+    </section>
+    <section>
+      <div class="row"><h2><i>3</i> <label for="message">Drone message</label></h2><span id="left">0/72</span></div>
+      <textarea id="message" rows="2" maxlength="72" placeholder="Happy New Year 2027"></textarea>
+    </section>
+  </div>
+  <footer>
     <button type="button" id="play" class="primary">Play the finale</button>
-    <div class="row foot">
-      <button type="button" id="share" class="text">Copy link</button>
-      <button type="button" id="sound" class="text" aria-pressed="false">Sound off</button>
-    </div>
-  </section>
+    <button type="button" id="share" class="text">Copy link</button>
+    <button type="button" id="sound" class="text" aria-pressed="false">Sound off</button>
+  </footer>
 </main>
 
 <section class="card" id="gift" aria-labelledby="l-gift">

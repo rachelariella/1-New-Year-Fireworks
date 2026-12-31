@@ -5,6 +5,8 @@ const COLORS = [
 ];
 const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm'];
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
+// Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
+const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -18,6 +20,16 @@ const FEEL = {
   crackle: { k: 2.3, g: .3, life: 2.6, tail: .12, w: 1.6 },
   palm: { k: 1.9, g: .5, life: 2.6, tail: .6, w: 3.6 },
 };
+
+// The shells of one sequence. dx, dy: offset. k: size. at: delay. swap: trade the two colors.
+function shells(seq, R) {
+  const five = [-2, -1, 0, 1, 2];
+  if (seq === 1) return five.map((n, i) => ({ dx: n * R * .52, dy: 0, k: .55, at: i * .22, swap: i % 2 }));
+  if (seq === 2) return five.map(n => ({ dx: n * R * .55, dy: n * n * R * .13, k: .55, at: Math.abs(n) * .08, swap: n % 2, from: 0 }));
+  if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, swap: i % 2 }));
+  if (seq === 4) return [1, .68, .4].map((k, i) => ({ dx: 0, dy: 0, k, at: i * .5, swap: i % 2, bloom: i > 0 }));
+  return [{ dx: 0, dy: 0, k: 1, at: 0 }];
+}
 
 // Start speeds as unit vectors. `two` marks the sparks that take the second color.
 function sparksOf(style) {
@@ -58,10 +70,22 @@ class Field {
   resize() { Object.assign(this, fit(this.canvas)); }
   clear() { this.items = []; }
 
-  // x and y are pixels. A rise of 0 bursts at once.
-  launch(f, x, y, rise = .85, unit = Math.min(this.w, this.h * 1.1)) {
+  // Launches each shell of a firework. x and y are pixels. left and right keep a wide sequence in view.
+  fire(f, x, y, { rise = .85, unit = Math.min(this.w, this.h * 1.1), left = 0, right = this.w } = {}) {
+    const R = SIZES[f.size][1] * unit, list = shells(f.seq, R), reach = Math.max(...list.map(s => s.dx)) + (f.seq ? R * .3 : 0);
+    const low = Math.max(...list.map(s => s.dy));
+    if (f.seq === 1 || f.seq === 2) x = right - left > reach * 2 ? clamp(x, left + reach, right - reach) : (left + right) / 2;
+    if (f.seq === 3) y = Math.max(this.h * .12, Math.min(y, this.h * .8 - low));
+    for (const s of list) {
+      const g = s.swap && f.b !== null ? { ...f, a: f.b, b: f.a } : f;
+      this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x);
+    }
+  }
+
+  // Launches one shell. A rise of 0 bursts at once.
+  launch(f, x, y, rise, unit, delay = 0, from = x + rnd(30, -30)) {
     if (calm.matches) rise = 0;
-    this.items.push({ f, x, y, from: x + rnd(30, -30), t0: this.t, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark), hit: false });
+    this.items.push({ f, x, y, from, t0: this.t + delay, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark), hit: false });
   }
 
   step(dt) {
@@ -75,6 +99,7 @@ class Field {
 
   draw(b, age) {
     const { g } = this, c1 = COLORS[b.f.a][1], c2 = COLORS[b.f.b ?? b.f.a][1];
+    if (age < 0) return true;
     if (age < b.rise) {
       const at = q => { const e = 1 - (1 - q) ** 2; return [b.from + (b.x - b.from) * e, this.h + (b.y - this.h) * e]; };
       const q = age / b.rise;
@@ -137,35 +162,45 @@ function sprite(color) {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
 }
 
-// The drones lift off as a flat grid, then fly to their places in the message.
+// The drones lift off in a wave, fly as a ribbon, then turn into the message.
+// Each stage starts before the last one ends, so no drone stops on the way.
 class Drones {
-  constructor(text, tint) { this.text = text; this.t = 0; this.ice = sprite('#a9c8ff'); this.tint = sprite(tint); }
+  constructor(text, tint) { this.text = text; this.t = 0; this.rate = 1; this.ice = sprite('#a9c8ff'); this.glint = sprite(tint); }
   place(w, h) {
     const m = Math.max(18, w * .07), box = { x: m, y: h * .1, w: w - m * 2, h: h * .6 };
     const { pts, cell } = Letters.layout(this.text, box);
-    this.w = w; this.cell = cell;
-    const cols = Math.ceil(Math.sqrt(pts.length * 3.2)), gap = Math.min((w - m * 2) / cols, 16), rows = Math.ceil(pts.length / cols);
-    // Sort by column so that near drones get near places and few paths cross.
+    this.w = w; this.h = h; this.cell = cell;
+    const rows = clamp(Math.round(Math.sqrt(pts.length / 9)), 3, 12), cols = Math.ceil(pts.length / rows);
+    const wide = Math.min(w - m * 2, cols * 20), gap = Math.min(16, h * .3 / rows);
+    // Neighbours in the ribbon stay neighbours in the message, so few paths cross.
     pts.sort((a, b) => a.x - b.x);
-    this.list = pts.map((p, i) => {
-      const c = i / rows | 0, r = i % rows;
-      return { x: p.x, y: p.y, gx: w / 2 + (c - (Math.ceil(pts.length / rows) - 1) / 2) * gap, gy: h * .62 - r * gap,
-        sy: h * .98, d1: rnd(.7), d2: p.x / w * .9 + rnd(.35), ph: rnd(TAU) };
+    this.list = [];
+    for (let c = 0; c < cols; c++) pts.slice(c * rows, (c + 1) * rows).sort((a, b) => a.y - b.y).forEach((p, r) => {
+      const u = cols > 1 ? c / (cols - 1) : .5;
+      this.list.push({ x: p.x, y: p.y, u, gx: w / 2 + (u - .5) * wide, gy: h * .4 + (r - (rows - 1) / 2) * gap, sx: w / 2 + (u - .5) * wide * .7, lag: r * .035 });
     });
   }
-  get settled() { return this.t > (calm.matches ? 1.2 : 6.2); }
+  get settled() { return this.t > (calm.matches ? 1.2 : 8); }
+  hurry() { this.rate = 3; }
   step(g, dt) {
-    this.t += dt;
-    const ease = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); }, t = this.t, still = calm.matches;
-    const size = clamp(this.cell * 2.5, 6, 30), band = ((t - 7) * .32 % 2.2) * this.w * 1.2 - this.w * .1;
+    const still = calm.matches;
+    this.t += this.settled ? dt : dt * this.rate;
+    // This curve starts and ends with no speed and no acceleration.
+    const ease = q => { q = clamp(q, 0, 1); return q * q * q * (q * (q * 6 - 15) + 10); };
+    const t = this.t, size = clamp(this.cell * 2.5, 6, 30), sway = this.h * .055, near = this.w * .13;
+    const band = ((t - 9) * .22 % 1.7) * this.w * 1.2 - this.w * .2;
     g.globalCompositeOperation = 'lighter';
     for (const d of this.list) {
-      const up = still ? 1 : ease((t - d.d1) / 2), go = still ? 1 : ease((t - 2.7 - d.d2) / 2.2);
-      const arc = Math.sin(go * Math.PI) * 26 * Math.sin(d.ph), bob = still ? 0 : Math.sin(t * 1.4 + d.ph) * this.cell * .07;
-      const x = d.gx + (d.x - d.gx) * go + arc, y0 = d.sy + (d.gy - d.sy) * up, y = y0 + (d.y - y0) * go + bob;
-      g.globalAlpha = still ? clamp(t, 0, 1) : clamp(up * 2, 0, 1) * (.45 + .55 * go);
-      const img = !still && t > 7 && Math.abs(x - band) < this.w * .09 ? this.tint : this.ice;
-      g.drawImage(img, x - size / 2, y - size / 2, size, size);
+      const up = still ? 1 : ease((t - d.u * 1.1 - d.lag) / 3.2), go = still ? 1 : ease((t - 2.9 - d.u * 1.1 - d.lag) / 3.4);
+      const wave = Math.sin(d.u * 7 - t * 1.25), fx = d.gx + Math.cos(d.u * 7 - t * 1.25) * sway * .3, fy = d.gy + wave * sway;
+      const x0 = d.sx + (fx - d.sx) * up, y0 = this.h * 1.02 + (fy - this.h * 1.02) * up;
+      // The finished message floats as one sheet, so its letters keep their shape.
+      const float = still ? 0 : Math.sin(t * .9 + d.x / this.w * 2.5) * this.cell * .35;
+      const x = x0 + (d.x - x0) * go, y = y0 + (d.y + float - y0) * go;
+      const light = still ? clamp(t, 0, 1) : ease(up * 1.6) * (.5 + .5 * go);
+      const glint = still || t < 9 ? 0 : ease(1 - Math.abs(d.x - band) / near);
+      g.globalAlpha = light * (1 - glint * .75); g.drawImage(this.ice, x - size / 2, y - size / 2, size, size);
+      if (glint > .01) { g.globalAlpha = light * glint; g.drawImage(this.glint, x - size / 2, y - size / 2, size, size); }
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
