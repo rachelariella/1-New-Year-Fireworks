@@ -33,12 +33,14 @@ button:disabled{color:#9a9fa9;cursor:default}
 .row>span{color:var(--muted);font-size:13px;text-align:right}
 .group{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:14px var(--pad) 0}
 
-/* One panel, read from top to bottom. The steps scroll, and a slim row of buttons stays below them. */
-#cards{position:fixed;left:0;top:0;bottom:0;width:var(--panel);padding:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;transition:opacity .4s}
-#steps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
+/* One panel, read from top to bottom. The steps scroll between the title row and the row of buttons. */
+#cards{position:fixed;left:0;top:0;bottom:0;width:var(--panel);padding:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;transition:opacity .4s;container-type:inline-size}
+#steps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
 #steps section{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:12px var(--pad) 0}
 #steps section .group{border:0;margin-top:0;padding-top:12px}
-#top{margin-block:-6px}
+#steps #design{border:0;margin-top:0}
+#top{flex:none;display:flex;align-items:center;gap:4px;padding:10px var(--pad);border-bottom:1px solid var(--line)}
+#top h1{flex:1;white-space:nowrap}
 /* The menu itself is see-through and sits on top of the name. Its text stays at 16px, because iPhones zoom in on smaller text. */
 #city-box{position:relative;flex:none;height:40px;padding:0 34px 0 14px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2314275a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;line-height:38px}
 #city-box:hover{border-color:var(--navy)}
@@ -50,7 +52,7 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 /* One slim row that stays in view under the steps. */
 #cards footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px var(--pad) max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #cards footer .primary{flex:1;margin:0;min-height:40px}
-#sound{width:44px;padding:0;display:grid;place-items:center;color:var(--muted)}
+#sound{flex:none;width:44px;height:44px;margin:-2px -12px -2px 0;display:grid;place-items:center;color:var(--muted)}
 #sound[aria-pressed=true]{color:var(--navy)}
 #sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .waves{display:none}
 
@@ -154,7 +156,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   body[data-mode=make] #stage{bottom:auto;height:42dvh}
   #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
   #preview{display:none}
-  #steps{padding-top:14px}
+  #top{padding-block:4px}
   #bar{gap:16px;padding:0 16px}
   /* With the menu hidden, the sky gets the whole screen. */
   body[data-menu=closed] #cards{display:none}
@@ -162,10 +164,9 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   body[data-mode=make] #menu{display:block}
   /* Below the menu button. */
   body[data-mode=make] #note{top:66px;width:max-content;max-width:calc(100vw - 24px)}
-  #jump{position:sticky;top:-14px;z-index:2;display:flex;justify-content:space-between;margin:8px calc(var(--pad)*-1) 0;padding:0 var(--pad);background:var(--card);border-block:1px solid var(--line)}
+  #jump{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);background:var(--card);border-bottom:1px solid var(--line)}
   #jump button{min-height:44px;color:var(--muted)}
   #jump [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:6px}
-  #jump+section{border:0!important;margin-top:0!important}
 }
 
 /* Fingers need more room than a mouse. */
@@ -180,14 +181,12 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 @media(pointer:coarse),(max-width:759px){
   #city-box{height:30px;padding:0 24px 0 10px;border-radius:10px;background-position:right 9px center;background-size:8px;line-height:28px}
   #top #city-name{font-size:13px}
-  #top{margin-block:0 2px}
   #city-pick{inset:-8px -6px;width:calc(100% + 12px);height:44px}
 }
 
 /* A narrow panel, on any device. */
-#steps{container-type:inline-size}
 @container(max-width:334px){
-  h1{font-size:15px;white-space:nowrap}
+  h1{font-size:14px}
   #jump{font-size:13px}
   #colors{column-gap:0}
   #color-reset{padding:0 9px}

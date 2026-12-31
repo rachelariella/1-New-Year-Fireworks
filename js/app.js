@@ -91,7 +91,7 @@ function render() {
   $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`;
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   $('hint').classList.toggle('off', mine.length > 0);
-  $('undo').disabled = !past.length; $('rehearse').disabled = !mine.length && !run; $('clear').disabled = !mine.length;
+  $('undo').disabled = !past.length; $('clear').disabled = !mine.length;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
 }
@@ -265,7 +265,7 @@ function showBar() {
 addEventListener('pointerup', showBar);
 function stop() {
   run = null; drones = null; queue = []; dronesAt = Infinity; field.clear();
-  $('head').hidden = true; $('rehearse').textContent = 'Play here'; $('rehearse').disabled = !mine.length;
+  $('head').hidden = true; $('rehearse').textContent = 'Preview';
 }
 // A preview plays beside the panel, and a line on the timeline shows the place in the show.
 $('rehearse').onclick = () => {
@@ -298,10 +298,23 @@ addEventListener('keydown', e => {
   if (body.dataset.mode === 'play' && !body.dataset.bar) { showBar(); $('skip').focus({ preventScroll: true }); e.preventDefault(); } else showBar();
 });
 
+// Sound is on unless the visitor turned it off. Browsers allow no sound before a first click, so it starts then.
+const QUIET = KEY + '-quiet';
+let wantSound = true;
+try { wantSound = !localStorage.getItem(QUIET); } catch {}
+function showSound() {
+  $('sound').title = $('gift-sound').textContent = wantSound ? 'Sound on' : 'Sound off';
+  for (const b of [$('sound'), $('gift-sound')]) b.setAttribute('aria-pressed', wantSound);
+}
+showSound();
+addEventListener('click', e => {
+  if (wantSound && !Sound.on && !e.target.closest?.('#sound,#gift-sound')) Sound.toggle();
+}, true);
 for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
-  Sound.toggle();
-  $('sound').title = $('gift-sound').textContent = Sound.on ? 'Sound on' : 'Sound off';
-  for (const b of [$('sound'), $('gift-sound')]) b.setAttribute('aria-pressed', Sound.on);
+  wantSound = !wantSound;
+  if (Sound.on !== wantSound) Sound.toggle();
+  try { wantSound ? localStorage.removeItem(QUIET) : localStorage.setItem(QUIET, '1'); } catch {}
+  showSound();
 };
 
 /* Sharing */

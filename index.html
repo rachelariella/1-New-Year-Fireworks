@@ -22,8 +22,8 @@
 </div>
 
 <main id="cards" class="card">
+  <header id="top"><h1>Fireworks maker</h1><span id="city-box"><span id="city-name" aria-hidden="true"></span><select id="city-pick" aria-label="Skyline"></select></span><button type="button" id="sound" aria-label="Sound" title="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
   <div id="steps">
-    <div class="row" id="top"><h1>Fireworks maker</h1><span id="city-box"><span id="city-name" aria-hidden="true"></span><select id="city-pick" aria-label="Skyline"></select></span></div>
     <nav id="jump" aria-label="Steps">
       <button type="button" data-to="design">Design</button>
       <button type="button" data-to="show">Show <span id="jump-n"></span></button>
@@ -58,7 +58,7 @@
           <button type="button" id="clear">Clear</button>
         </div>
       </div>
-      <div class="row"><p id="count"><b id="n">0</b><span id="unit">/25 fireworks</span></p><button type="button" id="rehearse" class="second">Play here</button></div>
+      <div class="row"><p id="count"><b id="n">0</b><span id="unit">/25 fireworks</span></p><button type="button" id="play" class="second">Full screen</button></div>
       <div id="strip" role="group" aria-label="Timeline of the show" tabindex="-1"><div id="track"></div><div id="head" hidden></div></div>
       <p id="pick" hidden>Tap a firework to edit or move it</p>
       <div id="edit-box" hidden>
@@ -86,11 +86,8 @@
     </section>
   </div>
   <footer>
-    <button type="button" id="play" class="primary">Preview</button>
+    <button type="button" id="rehearse" class="primary">Preview</button>
     <button type="button" id="reset" class="second" aria-label="Reset everything">Reset</button>
-    <button type="button" id="sound" class="second" aria-label="Sound" title="Sound off" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-    </button>
   </footer>
 </main>
 
@@ -98,7 +95,7 @@
   <h2 id="l-gift">Someone made you a fireworks show</h2>
   <p>It ends with a message in the sky.</p>
   <button type="button" id="gift-play" class="primary">Play the show</button>
-  <button type="button" id="gift-sound" class="text" aria-pressed="false">Sound off</button>
+  <button type="button" id="gift-sound" class="text" aria-pressed="true">Sound on</button>
 </section>
 
 <div class="card" id="bar">

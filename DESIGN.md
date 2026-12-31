@@ -97,19 +97,21 @@ One family: **Geist Mono**, served from `fonts/`.
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
-| Play here | In step 2. A white button with a hairline border. It plays the show beside the panel, and a thin ink line moves along the timeline. |
+| Full screen | In step 2. A white button with a hairline border. It plays the show without the panel. |
+| Timeline line | A thin ink line that moves along the timeline during a preview. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
-| Panel bar | Always in view under the steps, in one slim row: Preview (navy), Reset, and a sound icon. 40px buttons with a mouse, 44px with touch. Preview plays the whole show on the full screen. Reset always offers Undo. |
+| Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
+| Panel bar | Always in view under the steps, in one slim row: Preview (navy) and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Reset always offers Undo. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
 ## Layout
 
 | Width | Layout |
 |---|---|
-| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The steps scroll, and the panel bar stays. |
+| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The steps scroll between the title row and the panel bar, which both stay. |
 | Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
@@ -152,14 +154,14 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 ## Sound
 
-- Sound is off until the visitor turns it on. It is made in the browser, with no audio files.
+- Sound is on from the first click, until the visitor turns it off. It is made in the browser, with no audio files.
 - Each firework has a launch thump, a rising hiss, then a crack and a deep boom that comes just after the light. Echoes from the buildings follow.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
 - Sparks add their own sound: Crackle snaps, Willow sizzles, Crosses crack again when they split, and Heart pops once for each layer.
 
 ## Words
 
-- Short, plain and friendly. Name the action: "Play here", "Copy link".
+- Short, plain and friendly. Name the action: "Full screen", "Copy link".
 - Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
 - Sequence names are one word: Single, Sweep, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
