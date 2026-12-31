@@ -112,7 +112,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
-During the finale the panel leaves and the sky fills the screen. Only one small bar stays at the bottom.
+During the finale the panel leaves and the sky fills the screen. Nothing covers it while it plays. A tap or a key shows one small bar for four seconds, and the bar returns when the message is complete.
 
 ## Skylines
 

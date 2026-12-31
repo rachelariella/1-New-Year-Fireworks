@@ -227,8 +227,16 @@ function start(next, rehearsal) {
 function play(next) {
   start(next, false);
   $('edit').textContent = act.gift ? 'Make your own' : 'Edit show';
-  $('skip').focus({ preventScroll: true });
+  delete body.dataset.bar;
 }
+// A tap or a key during the finale shows the bar for a few seconds.
+let barTimer;
+function showBar() {
+  if (body.dataset.mode !== 'play') return;
+  body.dataset.bar = 'on'; clearTimeout(barTimer);
+  barTimer = setTimeout(() => { delete body.dataset.bar; }, 4000);
+}
+addEventListener('pointerup', showBar);
 function stop() {
   run = null; drones = null; queue = []; dronesAt = Infinity; field.clear();
   $('head').hidden = true; $('rehearse').textContent = 'Preview'; $('rehearse').disabled = !mine.length;
@@ -259,7 +267,10 @@ $('skip').onclick = () => { field.clear(); if (!drones) fly(); else drones.hurry
 $('again').onclick = () => play(act);
 $('edit').onclick = back;
 $('gift-play').onclick = () => play(act);
-addEventListener('keydown', e => { if (e.key === 'Escape' && /play|end/.test(body.dataset.mode)) back(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && /play|end/.test(body.dataset.mode)) return back();
+  if (body.dataset.mode === 'play' && !body.dataset.bar) { showBar(); $('skip').focus({ preventScroll: true }); e.preventDefault(); } else showBar();
+});
 
 for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
   Sound.toggle();

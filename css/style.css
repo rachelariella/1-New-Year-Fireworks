@@ -125,6 +125,9 @@ textarea::placeholder{color:#737986}
 body:not([data-mode=make]) #cards{opacity:0;visibility:hidden}
 body:not([data-mode=make]) :is(#hint,#launch){display:none}
 body:not([data-mode=gift]) #gift,body:not([data-mode=play],[data-mode=end]) #bar{display:none}
+/* While the finale plays, the bar stays away until a tap or a key. */
+#bar{transition:opacity .3s}
+body[data-mode=play]:not([data-bar]) #bar{opacity:0;visibility:hidden;transition:none}
 body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Beside the sky: wide screens, and phones on their side. */
