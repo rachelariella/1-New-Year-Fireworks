@@ -49,8 +49,11 @@ button:disabled{color:#9a9fa9;cursor:default}
 #city-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;font-size:16px;cursor:pointer}
 h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps h3{color:var(--muted)}
-/* One slim row that stays in view under the steps. */
-#cards footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px var(--pad) max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+/* The show: its timeline, then one slim row of buttons. It stays in view under the steps. */
+#cards footer{flex:none;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#deck{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:5px var(--pad) 0}
+#deck #count{margin-right:4px;white-space:nowrap}
+#deck #timing{flex:0 0 100%;margin-top:-8px}
 #cards footer .primary{flex:1;margin:0;min-height:40px}
 #sound{flex:none;width:44px;height:44px;margin:-2px -12px -2px 0;display:grid;place-items:center;color:var(--muted)}
 #sound[aria-pressed=true]{color:var(--navy)}
@@ -79,34 +82,36 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 .options button:hover:enabled,.options [aria-pressed=true]{color:var(--ink)}
 .options [aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:6px}
 #steps .group.row{padding-top:0;margin-bottom:-8px}
-#show>.row:first-child{margin-block:-10px -4px}
 #count{color:var(--muted)}
 #count.full,#count.full #n{color:var(--red)}
-#n{font-size:36px;font-weight:300;letter-spacing:-.05em;line-height:1.1;color:var(--ink)}
+#n{font-weight:400;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .second{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff}
 .second:hover:enabled{border-color:var(--navy)}
-/* The timeline: x is time. Fireworks that start together stack up. */
-#strip{position:relative;margin:0 calc(var(--pad)*-1);padding-top:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
-#track{position:relative;margin:0 var(--pad);background:radial-gradient(circle,var(--dot) 1.3px,transparent 1.6px) -4px 0/11px 11px}
-#track>*{position:absolute}
-#track button{width:32px;height:32px;border-radius:8px;background:#0a1430}
-#track button svg{display:block;margin:auto}
-#track [aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px}
-#track #cut{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:20px;z-index:1}
-#cut::after{content:"";position:absolute;inset:-7px}
-#remove{margin:4px 0 8px auto;padding:0 12px;color:var(--red)}
-#remove:hover{border-color:var(--red)}
-#track .long{height:2px;border-radius:1px;background:var(--navy)}
-#track .tick{bottom:0;color:var(--muted);font-size:13px;line-height:18px;background:var(--card);padding-right:4px}
+/* The timeline: the fireworks in playing order. */
+#strip{position:relative;padding:10px 0 5px;overflow-x:auto;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#track{position:relative;height:32px;margin:0 var(--pad)}
+#track>*{position:absolute;top:0}
+#track button{width:32px;height:32px;border-radius:8px;background:#0a1430;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#track button svg{display:block;margin:auto;pointer-events:none}
+#track [aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px;cursor:grab;touch-action:none}
+#track.drag button{transition:transform .15s}
+#track.drag .held{z-index:2;cursor:grabbing;transition:none;box-shadow:0 6px 14px #04070f55}
+#track.drag :is(#cut,.link,.rest){opacity:0}
+#track #cut{top:-9px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:20px;z-index:1}
+/* The tap area grows up and to the right only, so that the tile stays free to drag. */
+#cut::after{content:"";position:absolute;inset:-9px -7px 0 0}
+/* A bar joins fireworks that start together. Two dots stand for a pause. */
+#track .link{top:calc(50% - 2px);width:8px;height:4px;background:var(--navy)}
+#track .rest{top:calc(50% - 2px);width:12px;height:4px;background:radial-gradient(circle,var(--muted) 1.5px,transparent 2px) 0 0/6px 4px}
 #track .drones{height:32px;padding:0 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;line-height:32px}
-#track .empty{left:0;right:0;top:20px;text-align:center;color:var(--muted)}
-#track .empty span{background:var(--card);padding:2px 8px}
-#head{position:absolute;left:var(--pad);top:0;bottom:18px;width:2px;margin-left:-1px;background:var(--ink)}
-#pick,#edit-box p{color:var(--muted);font-size:13px}
-#pick{margin-top:6px}
-#edit-box{margin-top:12px;padding:4px 12px 2px;border-radius:var(--r-in);background:#fff}
-#timing{border-top:1px solid var(--line);gap:8px}
+#track .empty{left:0;right:0;line-height:32px;text-align:center;color:var(--muted);white-space:nowrap}
+#head{position:absolute;left:var(--pad);top:6px;bottom:1px;width:2px;margin-left:-1px;background:var(--ink)}
+#timing{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#timing[hidden]{display:none}
 #timing .options{gap:12px}
+#timing p{color:var(--muted)}
 textarea{display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
 textarea::placeholder{color:#737986}
 .primary{display:block;width:100%;min-height:48px;margin-top:16px;border-radius:var(--r-in);background:var(--navy);color:#fff}
@@ -133,7 +138,9 @@ textarea::placeholder{color:#737986}
 #gift p{margin-top:8px;color:var(--muted)}
 #gift .text{margin:6px 0 -10px}
 #bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:20px;padding:0 20px;border-radius:16px;white-space:nowrap}
-#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;overflow-wrap:anywhere;z-index:2}
+#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;overflow-wrap:anywhere;z-index:2;pointer-events:none}
+/* A tap on a note goes to the sky behind it. Only its button takes taps. */
+#note button{pointer-events:auto}
 #note.error{color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
 
 /* One mode shows at a time. */
@@ -159,9 +166,13 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Under the sky: phones and narrow windows. */
 @media(max-width:759px) and (min-height:501px),(max-width:759px) and (orientation:portrait){
-  body[data-mode=make] #stage{bottom:auto;height:42dvh}
-  #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
+  body[data-mode=make] #stage{bottom:auto;height:38dvh}
+  #cards{inset:38dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
   #preview{display:none}
+  /* No room for a third row: while a firework is selected, its timing takes the place of the other buttons. */
+  #deck{flex-wrap:nowrap}
+  #deck #timing{flex:1;margin:0;order:1}
+  #deck.editing :is(#count,#rehearse,#reset){display:none}
   #top{padding-block:4px}
   #bar{gap:16px;padding:0 16px}
   /* With the menu hidden, the sky gets the whole screen. */
@@ -181,6 +192,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   #track button{width:40px;height:40px}
   #track #cut{width:24px;height:24px;line-height:24px}
   #track .drones{height:40px;line-height:40px}
+  #track{height:40px}
 }
 
 /* A smaller city menu on phones. The part that takes the tap stays 44px high. */
@@ -196,6 +208,9 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   #jump{font-size:13px}
   #colors{column-gap:0}
   #color-reset{padding:0 9px}
+  .second{padding-inline:12px}
+  #timing .options{gap:9px}
+  #timing button{font-size:13px}
   #saves button{padding-inline:0;font-size:13px;white-space:nowrap}
 }
 @media(max-width:359px){#bar{gap:12px;padding:0 12px;font-size:13px}}

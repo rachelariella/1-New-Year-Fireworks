@@ -95,23 +95,23 @@ One family: **Geist Mono**, served from `fonts/`.
 | Step links | Phones only. Text links in muted ink. The current step is ink with a navy underline. |
 | Timeline tiles | 32px with a mouse, 40px with touch. |
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
-| Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
-| Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
-| Timeline line | A thin ink line that moves along the timeline during a preview. |
+| Timeline | In the panel bar, always in view: one row of tiles in playing order, then the navy "Drones" block. Each tile is sky-colored, with the firework's dot icon in its own colors. A larger firework has a larger icon. The row scrolls sideways. |
+| Timeline marks | A navy bar joins fireworks that start together. Two dots stand for a pause. |
+| Timeline line | A thin ink line that goes from tile to tile during a preview. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
-| Edit box | A white box under the timeline, shown only while a firework is selected. |
-| Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
+| Selected tile | Navy outline and a red ×. Drag it to move it; with a mouse, any tile can be dragged. The arrow keys move it too. Its timing (Together, Next, Pause) and Done show in the bar. On phones they take the place of Preview and Reset, and Undo stays. |
+| Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
-| Panel bar | Always in view under the steps, in one slim row: Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
-| Note | A small card at the top center that leaves after 6 seconds. |
+| Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/15), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
+| Note | A small card at the top center that leaves after 6 seconds. Taps go through it to the sky, except on its button. |
 
 ## Layout
 
 | Width | Layout |
 |---|---|
 | 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The steps scroll between the title row and the panel bar, which both stay. |
-| Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
+| Under 760px, upright | Sky on top (38%), the same panel below it, in the same order. Step links (Design, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
 During the finale the panel leaves and the sky fills the screen. Nothing covers it while it plays. A tap or a key shows one small bar for four seconds, and the bar returns when the message is complete.

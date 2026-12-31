@@ -88,9 +88,8 @@ function render() {
   $('color-reset').textContent = design.c.length ? 'Clear' : 'Reset';
   $('color-reset').setAttribute('aria-label', design.c.length ? 'Clear the colors' : 'Reset to yellow and blue');
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
-  $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? ' fireworks' : `/${MAX_SHOW} fireworks`; $('count').classList.toggle('full', mine.length >= MAX_SHOW);
+  $('n').textContent = mine.length; $('unit').textContent = mine.length > MAX_SHOW ? '' : `/${MAX_SHOW}`; $('count').classList.toggle('full', mine.length >= MAX_SHOW);
   if (mine.length < MAX_SHOW && $('note').classList.contains('error')) $('note').hidden = true;
-  $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   showHint();
   $('undo').disabled = !past.length && !beforeReset;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
@@ -105,13 +104,13 @@ function showHint() { $('hint').classList.toggle('off', mine.length > 0 || !!run
 function schedule(show) {
   const shines = f => lasts(f) + FEEL[f.spark].life * .8 + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
   const time = pace => {
-    let at = 0, clear = 0, end = 0, gap = 1.6;
+    let at = 0, clear = 0, end = 0;
     const starts = show.map((f, i) => {
-      if (i && f.wait) { const next = Math.max(at + .4, clear) + (f.wait === 2 ? 1.8 : 0); gap = Math.min(gap, next - at); at = next; }
+      if (i && f.wait) at = Math.max(at + .4, clear) + (f.wait === 2 ? 1.8 : 0);
       clear = Math.max(f.wait || !i ? 0 : clear, at + shines(f) * pace); end = Math.max(end, at + lasts(f));
       return at;
     });
-    return { starts, gap, drones: show.length ? end + 3.2 : 0 };
+    return { starts, drones: show.length ? end + 3.2 : 0 };
   };
   // A very long show closes up, so that it takes about a minute.
   const plan = time(1), last = plan.starts.at(-1) || 0;
@@ -128,40 +127,31 @@ function badge(f) {
   }).join('')).join('') + '</svg>';
 }
 
-// Tiles are larger where people use a finger.
-const TILE = matchMedia('(pointer:coarse)').matches ? 40 : 32, LANE = TILE + 8;
-let perSecond = 34;
+// The timeline is one row of tiles in playing order. Tiles are larger where people use a finger.
+const TILE = matchMedia('(pointer:coarse)').matches ? 40 : 32, GAPS = [8, 10, 24];
+let spots = [];         // The x of each tile, then the x of the drones.
 function renderStrip() {
-  const had = document.activeElement?.closest?.('#track') && document.activeElement.id, { starts, gap, drones: last } = schedule(mine);
-  perSecond = (TILE + 4) / gap;
-  const lanes = []; starts.forEach((t, i) => lanes.push(i && t === starts[i - 1] ? lanes[i - 1] + 1 : 0));
-  const high = Math.max(2, ...lanes.map(l => l + 1)) * LANE, wide = Math.max(last * perSecond + 70, 0);
-  let s = '';
+  const had = document.activeElement?.closest?.('#track') && document.activeElement.id, { starts } = schedule(mine);
+  let s = '', x = 0; spots = [];
   mine.forEach((f, i) => {
-    const x = starts[i] * perSecond, y = lanes[i] * LANE + 2, long = lasts(f) * perSecond;
-    if (long) s += `<i class="long" style="left:${x}px;top:${y + TILE + 2}px;width:${Math.max(long, 14)}px"></i>`;
-    s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px;top:${y}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}">${badge(f)}</button>`;
-    if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 12}px;top:${y - 9}px" aria-label="Remove firework ${i + 1}">×</button>`;
+    if (i) { const gap = GAPS[f.wait]; if (f.wait !== 1) s += `<i class="${f.wait ? 'rest' : 'link'}" style="left:${x + (f.wait ? 6 : 0)}px"></i>`; x += gap; }
+    spots.push(x);
+    s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}${i === sel ? '. The arrow keys move it.' : ''}">${badge(f)}</button>`;
+    if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 10}px" aria-label="Remove firework ${i + 1}">×</button>`;
+    x += TILE;
   });
-  if (mine.length) {
-    const step = gap < .6 ? 1 : 2;
-    for (let t = 0; t <= last - 1; t += step) s += `<span class="tick" style="left:${t * perSecond}px">${t}s</span>`;
-    s += `<span class="tick" style="left:${last * perSecond}px">${Math.round(last)}s</span><span class="drones" style="left:${last * perSecond}px;top:2px">Drones</span>`;
-  } else s = '<p class="empty"><span>Tap the sky to add fireworks</span></p>';
-  $('track').innerHTML = s; $('track').style.cssText = `height:${high + 20}px;width:${mine.length ? `max(100% - 2 * var(--pad), ${wide}px)` : 'auto'}`;
+  if (mine.length) { spots.push(x += 10); s += `<span class="drones" style="left:${x}px">Drones</span>`; } else s = '<p class="empty">Tap the sky to add fireworks</p>';
+  $('track').innerHTML = s; $('track').style.width = mine.length ? `${x + 68}px` : 'auto';
   if (had) $(had)?.focus({ preventScroll: true });
 }
 const describe = f => [SEQUENCES[f.seq][0], sparkName(f.spark), SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
 
 function renderEdit() {
   const on = sel !== null;
-  $('edit-box').hidden = !on; $('pick').hidden = on || !mine.length;
   $('title').textContent = on ? `Editing firework ${sel + 1}` : 'Choose a firework';
-  if (!on) return;
-  $('edit-name').textContent = `Firework ${sel + 1}`;
-  $('earlier').disabled = sel === 0; $('later').disabled = sel === mine.length - 1;
-  $('timing').hidden = sel === 0;
-  for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
+  $('timing').hidden = !on; $('deck').classList.toggle('editing', on);
+  $('waits').hidden = sel === 0; $('first').hidden = sel !== 0;
+  if (on) for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
 function changed() { if (run?.rehearsal) stop(); render(); save(); }
 function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + lasts(design); }
@@ -223,16 +213,67 @@ function choose(i) {
   }
   changed();
 }
-function move(by) { const to = sel + by; keep(); [mine[sel], mine[to]] = [mine[to], mine[sel]]; sel = to; changed(); $('fw-' + sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-$('strip').onclick = e => { const b = e.target.closest('button'); if (b?.id === 'cut') remove(); else if (b) choose(+b.dataset.i === sel ? null : +b.dataset.i); };
-$('earlier').onclick = () => move(-1);
-$('later').onclick = () => move(1);
+// Puts firework `from` at place `to`. The selected firework stays selected.
+function move(from, to) {
+  const chosen = mine[sel]; keep(); mine.splice(to, 0, ...mine.splice(from, 1));
+  sel = chosen ? mine.indexOf(chosen) : null; changed(); live.textContent = `Firework moved to place ${to + 1} of ${mine.length}`;
+}
+let told = false;
+$('strip').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'cut') return remove();
+  choose(+b.dataset.i === sel ? null : +b.dataset.i);
+  if (sel !== null && !told) { told = true; note('Drag to move. Tap × to remove.'); }
+};
 function remove() {
-  const n = sel + 1; keep(); mine.splice(sel, 1); choose(mine.length ? Math.min(sel, mine.length - 1) : null);
+  const n = sel + 1; keep(); mine.splice(sel, 1); choose(null);
   note(`Firework ${n} removed.`, { label: 'Undo', run: undo });
 }
-$('remove').onclick = remove;
-addEventListener('keydown', e => { if (/^(Delete|Backspace)$/.test(e.key) && sel !== null && body.dataset.mode === 'make' && !e.target.closest('textarea,select,dialog')) { e.preventDefault(); remove(); } });
+addEventListener('keydown', e => {
+  if (sel === null || body.dataset.mode !== 'make' || e.target.closest('textarea,select,dialog')) return;
+  if (/^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); remove(); }
+  const to = sel + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft');
+  if (to !== sel && e.target.id === 'fw-' + sel) { e.preventDefault(); if (mine[to]) { move(sel, to); $('fw-' + sel).focus(); } }
+});
+
+/* Dragging a tile. A mouse can drag any tile. A finger drags the selected one, because a swipe on the others scrolls the row. */
+let drag = null;
+$('track').addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-i]'); if (!el || e.button || drag) return;
+  if (e.pointerType !== 'mouse' && +el.dataset.i !== sel) return;
+  drag = { el, id: e.pointerId, from: +el.dataset.i, to: +el.dataset.i, x: e.clientX, now: e.clientX, scroll: $('strip').scrollLeft, on: false };
+});
+function dragTo() {
+  const { el, from } = drag, last = spots[mine.length - 1], x = clamp(spots[from] + drag.now - drag.x + $('strip').scrollLeft - drag.scroll, 0, last);
+  el.style.transform = `translateX(${x - spots[from]}px)`;
+  drag.to = spots.slice(0, -1).filter((s, i) => i !== from && (i < from ? s + TILE / 2 < x : s - TILE / 2 < x)).length;
+  mine.forEach((_, i) => { if (i !== from) $('fw-' + i).style.transform = `translateX(${(i > from && i <= drag.to ? -1 : i < from && i >= drag.to ? 1 : 0) * (TILE + 10)}px)`; });
+}
+addEventListener('pointermove', e => {
+  if (e.pointerId !== drag?.id) return;
+  drag.now = e.clientX;
+  if (!drag.on) {
+    if (Math.abs(drag.now - drag.x) < 5) return;
+    if (run) stop();
+    drag.on = true; drag.el.setPointerCapture(drag.id); drag.el.classList.add('held'); $('track').classList.add('drag');
+    // Near an edge the row scrolls by itself.
+    drag.timer = setInterval(() => { const r = $('strip').getBoundingClientRect(), by = drag.now < r.left + 36 ? -6 : drag.now > r.right - 36 ? 6 : 0; if (by) { $('strip').scrollLeft += by; dragTo(); } }, 16);
+  }
+  dragTo();
+});
+function drop(e, done) {
+  if (e.pointerId !== drag?.id) return;
+  const { on, from, to, timer } = drag; drag = null; if (!on) return;
+  clearInterval(timer); $('track').classList.remove('drag');
+  // The click that follows a drag does not select or deselect.
+  addEventListener('click', skip, { capture: true, once: true }); setTimeout(() => removeEventListener('click', skip, true), 0);
+  if (done && from !== to) move(from, to); else renderStrip();
+}
+const skip = e => e.stopPropagation();
+addEventListener('pointerup', e => drop(e, true));
+addEventListener('pointercancel', e => drop(e, false));
+// A mouse wheel moves the row sideways.
+$('strip').addEventListener('wheel', e => { if (!e.deltaX && e.deltaY && $('strip').scrollWidth > $('strip').clientWidth) { e.preventDefault(); $('strip').scrollLeft += e.deltaY; } }, { passive: false });
 $('done').onclick = () => choose(null);
 $('waits').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); mine[sel].wait = +b.dataset.v; changed(); } };
 $('undo').onclick = undo;
@@ -290,11 +331,14 @@ function stop() {
 $('rehearse').onclick = () => {
   if (run) return stop();
   choose(null); start({ show: mine.slice(), text: text(), city }, true);
-  $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0;
+  $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0; marks = timeMarks();
 };
+// The line on the timeline goes from tile to tile, and reaches each one as it starts.
+let marks = [];
+function timeMarks() { const { starts, drones } = schedule(mine); return [...starts, drones].map((t, i) => [t, (spots[i] || 0) + (i < mine.length ? TILE / 2 : 4)]); }
 function moveHead() {
-  const strip = $('strip'), x = Math.max(0, Math.min(field.t - run.start, dronesAt === Infinity ? run.last : dronesAt - run.start)) * perSecond;
-  if (dronesAt !== Infinity) run.last = dronesAt - run.start;
+  const strip = $('strip'), t = drones ? Infinity : field.t - run.start, i = marks.findLastIndex(m => m[0] <= t), a = marks[Math.max(i, 0)], b = marks[i + 1];
+  const x = i < 0 || !b ? a[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
   $('head').style.transform = `translateX(${x}px)`;
   if (x > strip.scrollLeft + strip.clientWidth - 90) strip.scrollLeft = x - 90;
 }
