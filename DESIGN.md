@@ -96,12 +96,12 @@ One family: **Geist Mono**, served from `fonts/`.
 | Step links | Phones only. Text links in muted ink. The current step is ink with a navy underline. |
 | Timeline tiles | 32px with a mouse, 40px with touch. |
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
-| Timeline | In the panel bar, always in view: one row of tiles in playing order, then the navy "Drones" block. Each tile is sky-colored, with the firework's dot icon in its own colors. A larger firework has a larger icon. The row scrolls sideways. |
-| Timeline marks | A navy bar joins fireworks that start together. Two dots stand for a pause. |
+| Timeline | In the panel bar, always in view: one row of tiles in playing order, then the word "Drones" as plain muted text, because it is not a button. Each tile is sky-colored, with the firework's dot icon in its own colors. A larger firework has a larger icon. The row scrolls sideways. |
+| Timeline marks | A navy bar joins fireworks that start together. |
 | Timeline line | A thin ink line that goes from tile to tile during a preview. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
-| Selected tile | Navy outline and a red ×. Drag it to move it; with a mouse, any tile can be dragged. The arrow keys move it too. Its timing (Together, Next, Pause) and Done show in the bar. On phones they take the place of Preview and Reset, and Undo stays. |
+| Selected tile | Navy outline and a red ×. Drag it to move it; with a mouse, any tile can be dragged. The arrow keys move it too. Together, Next and Done show in the bar as white buttons. The chosen timing has a navy border. On phones they take the place of Preview and Reset, and Undo stays. |
 | Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
 | Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/10), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
@@ -149,8 +149,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
-- A Fan opens one burst at a time, 0.16 seconds apart, from the middle outward. Hearts take 0.26 seconds.
-- An Echo is random too: one large burst, then four smaller ones around it at random sizes, places and times.
+- A Fan is random: five bursts close together in an arch, with uneven sizes, heights and gaps. They open one at a time, about 0.16 seconds apart, from the middle outward. Hearts take about 0.26 seconds.
+- An Echo is random too: one large burst, then four smaller ones close around it at random sizes, places and times.
 - Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side.
 - The place of the tap decides a random pattern, so the finale and shared links repeat it.
 - A show holds up to 10 fireworks. The count shows it, as in 5/10. At 10 the count turns red, and a tap on the sky shows a red error in place of a firework.
@@ -177,6 +177,6 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 - Short, plain and friendly. Name the action: "Preview", "Copy link".
 - Spark names are one word: Peony, Willow, Heart, Crackle, Bees.
-- Sequence names are one word: Single, Fan, Echo. Timing is Together, Next, Pause.
+- Sequence names are one word: Single, Fan, Echo. Timing is Together or Next. An older link can still hold a pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.

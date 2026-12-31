@@ -11,7 +11,8 @@ let mine = [];          // The visitor's own launches: a design with x and y fro
 let city = 0;           // The visitor's skyline: a place in CITIES.
 let sel = null;         // The place in `mine` of the firework that the design card edits.
 let past = [];          // Earlier copies of `mine`, for Undo.
-const WAITS = ['Together', 'Next', 'Pause'];
+// The value of `wait` is the place here. An older link can also hold 2: the same as Next, after a pause.
+const WAITS = ['Together', 'Next'];
 let act = null;         // The show that plays now: { show, text, name, gift }.
 let queue = [], dronesAt = Infinity, drones = null;
 let run = null;         // While a show plays: { start, rehearsal }.
@@ -62,10 +63,10 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
     const d = s.design, was = decode(s.code);
-    // The visitor's own palms and crosses become bees. Shared links keep theirs.
+    // The visitor's own palms and crosses become bees, and pauses go. Shared links keep theirs.
     const renew = s => /palm|crossette/.test(s) ? 'bees' : s;
     if (SIZES[d.size]) design = { spark: null, c: FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
-    if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
+    if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark), wait: Math.min(f.wait, 1) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
 
@@ -136,13 +137,13 @@ function badge(f) {
 }
 
 // The timeline is one row of tiles in playing order. Tiles are larger where people use a finger.
-const TILE = matchMedia('(pointer:coarse)').matches ? 40 : 32, GAPS = [8, 10, 24];
+const TILE = matchMedia('(pointer:coarse)').matches ? 40 : 32, GAPS = [8, 10];
 let spots = [];         // The x of each tile, then the x of the drones.
 function renderStrip() {
   const had = document.activeElement?.closest?.('#track') && document.activeElement.id, { starts } = schedule(mine);
   let s = '', x = 0; spots = [];
   mine.forEach((f, i) => {
-    if (i) { const gap = GAPS[f.wait]; if (f.wait !== 1) s += `<i class="${f.wait ? 'rest' : 'link'}" style="left:${x + (f.wait ? 6 : 0)}px"></i>`; x += gap; }
+    if (i) { const gap = GAPS[f.wait]; if (!f.wait) s += `<i class="link" style="left:${x}px"></i>`; x += gap; }
     spots.push(x);
     s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}${i === sel ? '. The arrow keys move it.' : ''}">${badge(f)}</button>`;
     if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 10}px" aria-label="Remove firework ${i + 1}">×</button>`;

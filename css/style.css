@@ -53,7 +53,7 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #cards footer{flex:none;padding-bottom:max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #deck{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:5px var(--pad) 0}
 #deck #count{margin-right:4px;white-space:nowrap}
-#deck #timing{flex:0 0 100%;margin-top:-8px}
+#deck #timing{flex:0 0 100%;margin:2px 0 8px}
 #cards footer .primary{flex:1;margin:0;min-height:40px}
 #sound{flex:none;width:44px;height:44px;margin:-2px -12px -2px 0;display:grid;place-items:center;color:var(--muted)}
 #sound[aria-pressed=true]{color:var(--navy)}
@@ -100,19 +100,21 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #track [aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px;cursor:grab;touch-action:none}
 #track.drag button{transition:transform .15s}
 #track.drag .held{z-index:2;cursor:grabbing;transition:none;box-shadow:0 6px 14px #04070f55}
-#track.drag :is(#cut,.link,.rest){opacity:0}
+#track.drag :is(#cut,.link){opacity:0}
 #track #cut{top:-9px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:20px;z-index:1}
 /* The tap area grows up and to the right only, so that the tile stays free to drag. */
 #cut::after{content:"";position:absolute;inset:-9px -7px 0 0}
-/* A bar joins fireworks that start together. Two dots stand for a pause. */
+/* A bar joins fireworks that start together. */
 #track .link{top:calc(50% - 2px);width:8px;height:4px;background:var(--navy)}
-#track .rest{top:calc(50% - 2px);width:12px;height:4px;background:radial-gradient(circle,var(--muted) 1.5px,transparent 2px) 0 0/6px 4px}
-#track .drones{height:32px;padding:0 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;line-height:32px}
+#track .drones{height:32px;color:var(--muted);font-size:13px;line-height:32px}
 #track .empty{left:0;right:0;line-height:32px;text-align:center;color:var(--muted);white-space:nowrap}
 #head{position:absolute;left:var(--pad);top:6px;bottom:1px;width:2px;margin-left:-1px;background:var(--ink)}
 #timing{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #timing[hidden]{display:none}
-#timing .options{gap:12px}
+#timing .options{gap:8px}
+#timing button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);text-decoration:none}
+#timing button:hover{border-color:var(--navy)}
+#timing [aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 #timing p{color:var(--muted)}
 textarea{display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
 textarea::placeholder,#send input::placeholder{color:#737986}
@@ -205,7 +207,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Fingers need more room than a mouse. */
 @media(pointer:coarse){
-  .second,#cards footer .primary{min-height:44px}
+  .second,#timing button,#cards footer .primary{min-height:44px}
   #track button{width:40px;height:40px}
   #track #cut{width:24px;height:24px;line-height:24px}
   #track .drones{height:40px;line-height:40px}
@@ -226,7 +228,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   #colors i{width:22px;height:22px}
   #color-reset{padding:0 9px}
   .second{padding-inline:12px}
-  #timing .options{gap:9px}
+  #timing button{padding:0 9px}
   #timing button{font-size:13px}
   #saves button{padding-inline:0;font-size:13px;white-space:nowrap}
 }

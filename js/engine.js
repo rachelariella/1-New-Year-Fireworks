@@ -16,8 +16,8 @@ const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .64], ['Rise', .9], ['Echo', 1]];
 // Sweep and Rise are no longer on offer, but old links and saved shows still use them.
 const SEQUENCE_PICKS = [0, 2, 4];
-// The bursts of a Fan open one by one, this many seconds apart, from the middle outward. Hearts take longer.
-const FAN = .16, HEARTS = .26, FAN_ORDER = [3, 1, 0, 2, 4];
+// The bursts of a Fan open one by one, about this many seconds apart, from the middle outward. Hearts take longer.
+const FAN = .16, HEARTS = .26;
 // Seconds from the first burst of a sequence to the last one.
 const lasts = f => f.seq === 2 && f.spark === 'heart' ? HEARTS * 4 : SEQUENCES[f.seq][1];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -50,15 +50,25 @@ function sweep(R, r) {
   return list.map(s => ({ dx: (s.dx - mid) * fit * R * way, dy: s.dy * R, k: s.k * fit, at: s.at * LONG / at, turn: s.turn }));
 }
 
-// An Echo is one large burst, then four smaller ones around it. Their sizes, places and timing are all random.
+// A Fan is five bursts side by side in an arch, with uneven sizes, heights, gaps and timing. The outer ones hang lower.
+// It opens from the middle outward, on either side first.
+function fan(R, r, long) {
+  const sizes = Array.from({ length: 5 }, () => .25 + r() * .14), xs = [0], first = r() < .5 ? 1 : -1, order = [2, 2 + first, 2 - first, 2 + first * 2, 2 - first * 2];
+  for (let i = 1; i < 5; i++) xs.push(xs[i - 1] + (sizes[i - 1] + sizes[i]) * 1.15 + .02 + r() * .08);
+  const mid = (xs[0] - sizes[0] * 1.15 + xs[4] + sizes[4] * 1.15) / 2; let at = 0; const ats = [0, 0, 0, 0, 0];
+  order.forEach((i, n) => ats[i] = n ? at += .6 + r() * .8 : 0);
+  return xs.map((x, i) => ({ dx: (x - mid) * R, dy: ((i - 2) ** 2 * .1 + r() * .36 - .18) * R, k: sizes[i], at: ats[i] / at * long, turn: Math.abs(i - 2), from: 0 }));
+}
+
+// An Echo is one large burst, then four smaller ones close around it. Their sizes, places and timing are all random.
 function echo(R, r) {
-  const list = [{ x: r() * .5 - .25, y: r() * .3 - .15, k: .48 + r() * .12, at: 0 }]; let at = 0;
+  const list = [{ x: r() * .5 - .25, y: r() * .3 - .15, k: .44 + r() * .1, at: 0 }]; let at = 0;
   // Two on each side, in a random order, so that the sky stays filled.
   const sides = [-1, -1, 1, 1].map(s => [r(), s]).sort((a, b) => a[0] - b[0]);
   for (const [, side] of sides) {
-    let s, k = .17 + r() * .2, tries = 0;
+    let s, k = .17 + r() * .16, tries = 0;
     // Looks for a free place. A burst that finds none gets smaller.
-    do { s = { x: side * (.35 + r() * 1.5), y: r() * 1.5 - .75, k }; if (++tries % 40 === 0) k *= .85; }
+    do { s = { x: side * (.25 + r() * .85), y: r() * 1.3 - .65, k }; if (++tries % 40 === 0) k *= .85; }
     while (list.some(o => Math.hypot(o.x - s.x, o.y - s.y) < (o.k + s.k) * 1.15 + .06));
     at += .3 + r() * .6; list.push({ ...s, at });
   }
@@ -67,11 +77,10 @@ function echo(R, r) {
 
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
 function shells(seq, R, seed = 1, spark = '') {
-  // A burst of size k is up to 1.15 k wide on each side, so GAP keeps neighbours apart.
-  const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
+  // A burst of size k is up to 1.15 k wide on each side. The random patterns keep neighbours apart.
   const r = seeded(seed);
   if (seq === 1) return sweep(R, r);
-  if (seq === 2) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: FAN_ORDER[i] * (spark === 'heart' ? HEARTS : FAN), turn: Math.abs(n), from: 0 }));
+  if (seq === 2) return fan(R, r, (spark === 'heart' ? HEARTS : FAN) * 4);
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
   if (seq === 4) return echo(R, r);
   return [{ dx: 0, dy: 0, k: 1, at: 0 }];
