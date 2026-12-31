@@ -144,7 +144,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
-- The bursts of a Sweep or an Echo open at uneven heights.
+- A Sweep is random: its sizes, heights, gaps and timing all differ, and it can start on either side. The bursts of an Echo open at uneven heights. The place of the tap decides the pattern, so the finale and shared links repeat it.
 - A show holds up to 25 fireworks. The count shows it, as in 5/25.
 - Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.

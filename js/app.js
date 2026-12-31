@@ -160,7 +160,7 @@ function renderEdit() {
   for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
 function changed() { if (run?.rehearsal) stop(); render(); save(); }
-function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25 }); nextDemo = preview.t + 3.4 + SEQUENCES[design.seq][1]; }
+function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + SEQUENCES[design.seq][1]; }
 let nextDemo = 0;
 
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); });

@@ -31,13 +31,27 @@ const FEEL = {
   crossette: { k: 1.9, g: .3, life: 2.5, tail: .34, w: 2.8 },
 };
 
+// A Sweep crosses the sky from one side to the other. Its sizes, heights, gaps and timing are all uneven.
+function sweep(R, r) {
+  const WIDE = 4.36, LONG = .88, list = []; let x = 0, at = 0, y = 0;
+  for (let i = 0; i < 5; i++) {
+    const k = .2 + r() * .28; let dy;
+    do dy = r() * 1.2 - .6; while (i && Math.abs(dy - y) < .22);
+    if (i) { x += (list[i - 1].k + k) * 1.15 + .04 + r() * .4; at += .1 + r() * .3; }
+    y = dy; list.push({ dx: x, dy, k, at, turn: i });
+  }
+  // Fit the row to the width and the length of every Sweep, and center it. Half of them start on the right.
+  const left = -list[0].k * 1.15, right = x + list[4].k * 1.15, fit = Math.min(1, WIDE / (right - left)), mid = (left + right) / 2, way = r() < .5 ? -1 : 1;
+  return list.map(s => ({ dx: (s.dx - mid) * fit * R * way, dy: s.dy * R, k: s.k * fit, at: s.at * LONG / at, turn: s.turn }));
+}
+
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
 function shells(seq, R, seed = 1) {
   // A burst of size k is up to 1.15 k wide on each side, so GAP keeps neighbours apart.
   const five = [-2, -1, 0, 1, 2], GAP = 2.45, k = .36;
-  // Sweep and Echo open at uneven heights, up or down.
+  // The side bursts of an Echo open at uneven heights, up or down.
   const r = seeded(seed), uneven = () => (r() < .5 ? -1 : 1) * (.14 + r() * .3) * R;
-  if (seq === 1) return five.map((n, i) => ({ dx: n * R * k * GAP, dy: uneven(), k, at: i * .22, turn: i }));
+  if (seq === 1) return sweep(R, r);
   if (seq === 2) return five.map(n => ({ dx: n * R * k * GAP, dy: n * n * R * .11, k, at: Math.abs(n) * .08, turn: Math.abs(n), from: 0 }));
   if (seq === 3) return [.4, .5, .62, .75].map((k, i) => ({ dx: 0, dy: (3 - i) * R * .5, k, at: i * .3, turn: i }));
   // An echo: one large burst, then smaller ones that spread out to both sides at uneven heights.
@@ -102,11 +116,10 @@ class Field {
   clear() { this.items = []; }
 
   // Launches each shell of a firework. x and y are pixels. left and right keep a wide sequence in view.
-  fire(f, x, y, { rise = .85, unit = Math.min(this.w, this.h * 1.1), left = 0, right = this.w } = {}) {
-    // The seed comes from the place of the tap, so the finale and a shared link repeat the same heights.
-    const seed = 7919 * (1 + Math.round(x / this.w * 63) * 64 + Math.round(y / this.h * 63));
+  fire(f, x, y, { rise = .85, unit = Math.min(this.w, this.h * 1.1), left = 0, right = this.w, seed = 7919 * (1 + Math.round(x / this.w * 63) * 64 + Math.round(y / this.h * 63)) } = {}) {
+    // The seed comes from the place of the tap, so the finale and a shared link repeat the same pattern.
     let R = SIZES[f.size][1] * unit, list = shells(f.seq, R, seed);
-    const wide = () => Math.max(...list.map(s => s.dx + s.k * R * 1.15)), room = (right - left) / 2;
+    const wide = () => Math.max(...list.map(s => Math.abs(s.dx) + s.k * R * 1.15)), room = (right - left) / 2;
     // A wide sequence shrinks to fit a narrow sky, and its gaps shrink with it.
     if (f.seq && wide() > room) { const fit = room / wide(); R *= fit; unit *= fit; list = shells(f.seq, R, seed); }
     const reach = wide();
