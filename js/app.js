@@ -83,6 +83,8 @@ function render() {
   if (had?.startsWith('color-')) $(had)?.focus({ preventScroll: true });
   press('sizes', v => +v === design.size);
   $('color-count').textContent = `${design.c.length}/${MAX_COLORS}`;
+  $('color-reset').textContent = design.c.length ? 'Clear' : 'Reset';
+  $('color-reset').setAttribute('aria-label', design.c.length ? 'Clear the colors' : 'Reset to yellow and blue');
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
   $('n').textContent = mine.length; $('unit').textContent = mine.length === 1 ? 'firework' : 'fireworks';
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
@@ -92,16 +94,22 @@ function render() {
   renderStrip(); renderEdit();
 }
 
-// When each firework starts, in seconds from the first one.
-// Together: with the one before. Next: after it. Pause: after it and a quiet moment.
+// When each firework starts, in seconds from the first one. The visitor's own taps are never timed.
+// Together: with the one before. Next: when the one before has nearly faded. Pause: the same, after a quiet moment.
 function schedule(show) {
-  const gap = clamp(20 / (show.length || 1), .36, 1); let at = 0, end = 0;
-  const starts = show.map((f, i) => {
-    if (i && f.wait) at = Math.max(at + gap, end + gap * .5) + (f.wait === 2 ? 1.8 : 0);
-    end = Math.max(end, at + SEQUENCES[f.seq][1]);
-    return at;
-  });
-  return { starts, gap, drones: show.length ? end + 3.2 : 0 };
+  const shines = f => SEQUENCES[f.seq][1] + FEEL[f.spark].life * .8 + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
+  const time = pace => {
+    let at = 0, clear = 0, end = 0, gap = 1.6;
+    const starts = show.map((f, i) => {
+      if (i && f.wait) { const next = Math.max(at + .4, clear) + (f.wait === 2 ? 1.8 : 0); gap = Math.min(gap, next - at); at = next; }
+      clear = Math.max(f.wait || !i ? 0 : clear, at + shines(f) * pace); end = Math.max(end, at + SEQUENCES[f.seq][1]);
+      return at;
+    });
+    return { starts, gap, drones: show.length ? end + 3.2 : 0 };
+  };
+  // A very long show closes up, so that it takes about a minute.
+  const plan = time(1), last = plan.starts.at(-1) || 0;
+  return last > 60 ? time(60 / last) : plan;
 }
 
 // The spark's dot icon in its own colors, from the outside in. A larger firework has a larger icon.
@@ -157,6 +165,8 @@ const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.targ
 pick('sequences', v => design.seq = +v);
 pick('sparks', v => design.spark = v);
 pick('sizes', v => design.size = +v);
+// Clears the chosen colors. With none chosen, it brings the first two back.
+$('color-reset').onclick = () => { if (sel !== null) keep(); design.c = design.c.length ? [] : [8, 5]; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); };
 pick('colors', v => {
   v = +v;
   if (design.c.includes(v)) design.c = design.c.filter(i => i !== v);

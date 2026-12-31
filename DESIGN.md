@@ -88,6 +88,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Text button | Muted text that turns ink on hover. For secondary actions. |
 | Option row | Words side by side. The selected word is ink with a 2px navy underline. |
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
+| Color button | To the right of the swatches. "Clear" removes the chosen colors. With none chosen it says "Reset", and brings yellow and blue back. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
 | City picker | A white menu button with a hairline border, to the right of the title. 40px high on a computer. On phones it looks 30px high with 13px text, but the area that takes the tap is 44px. |
@@ -139,6 +140,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - The letters are complete five seconds after takeoff.
 - The bursts of a Sweep or an Echo open at uneven heights.
+- Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
 - The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.
