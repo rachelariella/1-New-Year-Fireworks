@@ -3,7 +3,8 @@ const $ = id => document.getElementById(id), body = document.body;
 const MAX_COLORS = 3, MAX_SHOW = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-let design = { spark: 'peony', c: [8, 5], size: 1, seq: 0 };   // c: up to three places in COLORS.
+const FIRST = () => ({ spark: 'peony', c: [8, 5], size: 1, seq: 0 });
+let design = FIRST();   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
 let city = 0;           // The visitor's skyline: a place in CITIES.
 let sel = null;         // The place in `mine` of the firework that the design card edits.
@@ -214,6 +215,19 @@ $('done').onclick = () => choose(null);
 $('waits').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); mine[sel].wait = +b.dataset.v; changed(); } };
 $('undo').onclick = undo;
 $('clear').onclick = () => { keep(); mine = []; choose(null); note('Show cleared.', { label: 'Undo', run: undo }); };
+
+// Starts again from nothing: the show, the message, the design and the city.
+$('reset').onclick = () => {
+  const was = { mine, design, city, past: past.slice(), text: $('message').value };
+  const put = s => {
+    stop();
+    ({ mine, design, city } = s); past.splice(0, past.length, ...s.past); $('message').value = s.text;
+    showCity(); paintCity($('city'), city); choose(null); demo();
+  };
+  put({ mine: [], design: FIRST(), city: 0, past: [], text: '' });
+  $('steps').scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  note('Everything is reset.', { label: 'Undo', run: () => put(was) });
+};
 
 /* Launching. x and y are parts of the whole sky, so the finale repeats what the visitor saw. */
 $('launch').addEventListener('click', e => {

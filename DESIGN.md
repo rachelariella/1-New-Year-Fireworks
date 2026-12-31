@@ -102,7 +102,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
-| Panel end | After step 4: the main button, then the sound button, in one row. It scrolls with the steps and is never sticky. |
+| Panel end | After step 4: the main button, then the sound button, in one row. "Reset everything" is below them at full width, and always offers Undo. It scrolls with the steps and is never sticky. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
 ## Layout

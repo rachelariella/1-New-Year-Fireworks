@@ -48,7 +48,9 @@ button:disabled{color:#9a9fa9;cursor:default}
 h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps h3{color:var(--muted)}
 #cards footer{display:flex;align-items:center;gap:16px;margin:16px calc(var(--pad)*-1) 0;padding:16px var(--pad) 0;border-top:1px solid var(--line)}
+#cards footer{flex-wrap:wrap}
 #cards footer .primary{flex:1;margin:0}
+#reset{flex:0 0 100%;margin-top:-4px;min-height:44px}
 
 #preview{display:block;width:100%;height:88px;margin-top:10px;border-radius:var(--r-in);background:linear-gradient(var(--sky-top),var(--sky-low))}
 #sparks,#sequences{display:grid;margin:4px -8px 0}
@@ -157,6 +159,8 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   body[data-menu=closed] #cards{display:none}
   body[data-mode=make][data-menu=closed] #stage{height:100dvh}
   body[data-mode=make] #menu{display:block}
+  /* Below the menu button. */
+  body[data-mode=make] #note{top:66px;width:max-content;max-width:calc(100vw - 24px)}
   #jump{position:sticky;top:-14px;z-index:2;display:flex;justify-content:space-between;margin:8px calc(var(--pad)*-1) 0;padding:0 var(--pad);background:var(--card);border-block:1px solid var(--line)}
   #jump button{min-height:44px;color:var(--muted)}
   #jump [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:6px}
