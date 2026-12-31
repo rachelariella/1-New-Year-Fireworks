@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), body = document.body;
 // Shows made when the limit was OLD_MAX still open whole.
-const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, MAX_NAME = 24, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
+const MAX_COLORS = 3, MAX_SHOW = 25, OLD_MAX = 60, MAX_TEXT = 72, MAX_NAME = 24, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 // No spark is chosen at first, so the visitor picks the first firework. The first color is white.
