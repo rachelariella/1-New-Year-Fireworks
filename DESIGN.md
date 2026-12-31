@@ -90,7 +90,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
-| City picker | A white menu button with a hairline border, to the right of the title. 40px high with a mouse, 44px with touch. |
+| City picker | A white menu button with a hairline border, to the right of the title. 40px high on a computer. On phones it looks 30px high with 13px text, but the area that takes the tap is 44px. |
 | Step links | Phones only. Text links in muted ink. The current step is ink with a navy underline. |
 | Timeline tiles | 32px with a mouse, 40px with touch. |
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |

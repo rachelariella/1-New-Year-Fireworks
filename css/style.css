@@ -39,8 +39,12 @@ button:disabled{color:#9a9fa9;cursor:default}
 #steps section{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:12px var(--pad) 0}
 #steps section .group{border:0;margin-top:0;padding-top:12px}
 #top{margin-block:-6px}
-#city-pick{height:40px;padding:0 34px 0 14px;border:1px solid var(--line);border-radius:var(--r-in);appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2314275a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;color:var(--ink);font:inherit;cursor:pointer}
-#city-pick:hover{border-color:var(--navy)}
+/* The menu itself is see-through and sits on top of the name. Its text stays at 16px, because iPhones zoom in on smaller text. */
+#city-box{position:relative;flex:none;height:40px;padding:0 34px 0 14px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2314275a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;line-height:38px}
+#city-box:hover{border-color:var(--navy)}
+#top #city-box,#top #city-name{color:var(--ink);font-size:14px}
+#city-box:has(:focus-visible){outline:2px solid var(--navy);outline-offset:2px}
+#city-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;font-size:16px;cursor:pointer}
 h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps h3{color:var(--muted)}
 #cards footer{display:flex;align-items:center;gap:16px;margin:16px calc(var(--pad)*-1) 0;padding:16px var(--pad) 0;border-top:1px solid var(--line)}
@@ -158,18 +162,24 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Fingers need more room than a mouse. */
 @media(pointer:coarse){
-  .second,#city-pick{min-height:44px}
-  #city-pick{font-size:16px}
+  .second{min-height:44px}
   #track button{width:40px;height:40px}
   #track #cut{width:24px;height:24px;line-height:24px}
   #track .drones{height:40px;line-height:40px}
+}
+
+/* A smaller city menu on phones. The part that takes the tap stays 44px high. */
+@media(pointer:coarse),(max-width:759px){
+  #city-box{height:30px;padding:0 24px 0 10px;border-radius:10px;background-position:right 9px center;background-size:8px;line-height:28px}
+  #top #city-name{font-size:13px}
+  #top{margin-block:0 2px}
+  #city-pick{inset:-8px -6px;width:calc(100% + 12px);height:44px}
 }
 
 /* A narrow panel, on any device. */
 #steps{container-type:inline-size}
 @container(max-width:334px){
   h1{font-size:15px;white-space:nowrap}
-  #city-pick{flex:none;padding:0 26px 0 10px;background-position:right 9px center}
   #jump{font-size:13px}
   #saves button{padding-inline:0;font-size:13px;white-space:nowrap}
 }

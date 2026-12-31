@@ -166,7 +166,8 @@ pick('colors', v => {
 $('message').addEventListener('input', changed);
 
 $('city-pick').innerHTML = CITIES.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
-$('city-pick').onchange = e => { city = +e.target.value; if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
+const showCity = () => { $('city-pick').value = city; $('city-name').textContent = CITIES[city][0]; };
+$('city-pick').onchange = e => { city = +e.target.value; showCity(); if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
 
 /* On a phone: hide the menu for a larger sky, and jump between the steps. */
 function menu(open) { body.dataset.menu = open ? 'open' : 'closed'; $('menu').textContent = open ? 'Hide menu' : 'Show menu'; $('menu').setAttribute('aria-expanded', open); }
@@ -360,7 +361,7 @@ function frame(now) {
 const live = document.createElement('p'); live.setAttribute('role', 'status'); live.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; body.append(live);
 function sayMessage() { live.textContent = ''; live.textContent = 'The drones spell: ' + act.text; }
 
-markStep(); load(); $('city-pick').value = city; render(); resize(); open();
+markStep(); load(); showCity(); render(); resize(); open();
 new ResizeObserver(resize).observe($('stage'));
 requestAnimationFrame(t => { before = t; frame(t); });
 }
