@@ -177,7 +177,8 @@ pick('colors', v => {
 });
 $('message').addEventListener('input', changed);
 
-$('city-pick').innerHTML = CITIES.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+// The menu is in alphabetical order. Each value is still the city's place in CITIES, because share links use it.
+$('city-pick').innerHTML = CITIES.map(([n], i) => [n, i]).sort((a, b) => a[0].localeCompare(b[0], 'en')).map(([n, i]) => `<option value="${i}">${n}</option>`).join('');
 const showCity = () => { $('city-pick').value = city; $('city-name').textContent = CITIES[city][0]; };
 $('city-pick').onchange = e => { city = +e.target.value; showCity(); if (act && run?.rehearsal) act.city = city; save(); paintCity($('city'), city); };
 
