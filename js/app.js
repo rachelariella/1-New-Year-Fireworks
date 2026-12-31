@@ -57,7 +57,7 @@ function load() {
     const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
     // The visitor's own palms become crossettes. Shared links keep theirs.
     const renew = s => s === 'palm' ? 'crossette' : s;
-    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: renew(d.spark), c, size: d.size, seq: SEQUENCES[d.seq] ? d.seq : 0 };
+    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: renew(d.spark), c, size: d.size, seq: d.seq < SEQUENCE_PICKS ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
@@ -67,7 +67,7 @@ const tile = (id, icon, v) => `<button type="button" id="${id}" data-v="${v}"><s
   ICONS[icon].split(' ').map((row, y) => Array.from(row, (c, x) => `<circle cx="${x + .5}" cy="${y + .5}" r=".34"${c === '#' ? ' class="on"' : ''}/>`).join('')).join('')
 }</svg>${cap(icon)}</button>`;
 $('sparks').innerHTML = SPARK_PICKS.map(s => tile('spark-' + s, s, s)).join('');
-$('sequences').innerHTML = SEQUENCES.map(([n], i) => tile('seq-' + i, n, i)).join('');
+$('sequences').innerHTML = SEQUENCES.slice(0, SEQUENCE_PICKS).map(([n], i) => tile('seq-' + i, n, i)).join('');
 $('waits').innerHTML = WAITS.map((n, i) => `<button type="button" id="wait-${i}" data-v="${i}">${n}</button>`).join('');
 
 $('sizes').innerHTML = SIZES.map(([n], i) => `<button type="button" id="size-${i}" data-v="${i}">${n}</button>`).join('');

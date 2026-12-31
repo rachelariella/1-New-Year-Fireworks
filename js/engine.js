@@ -13,6 +13,8 @@ const SPARK_PICKS = SPARKS.filter(s => s !== 'palm');
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
+// Echo is no longer on offer, but old links and saved shows still use it.
+const SEQUENCE_PICKS = 4;
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

@@ -2,6 +2,8 @@
 // Sizes are close to metres, but very tall towers are shortened so that every city fits under the fireworks.
 const waterHeight = h => clamp(h * .09, 24, 78);
 
+// How bright the city lights are, from 0 to 1. Low, so that the fireworks stand out.
+const GLOW = .45;
 function paintCity(canvas, city = 0) {
   const { g, w, h } = fit(canvas), r = seeded(41 + city * 7), water = waterHeight(h), base = h - water;
   const S = Math.min(h * .29 / 290, w / 1180), D = 1150, CAM = 135, FAR = 760;
@@ -9,7 +11,8 @@ function paintCity(canvas, city = 0) {
   const scene = [], put = (z, draw) => scene.push([z, draw]);
   const mix = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const poly = (pts, fill, line) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = .7; g.stroke(); } };
-  const dot = (p, size, color, a = 1) => { g.globalAlpha = a; g.fillStyle = color; g.beginPath(); g.arc(p[0], p[1], size, 0, TAU); g.fill(); g.globalAlpha = 1; };
+  const disc = (p, size, color, a = 1) => { g.globalAlpha = a; g.fillStyle = color; g.beginPath(); g.arc(p[0], p[1], size, 0, TAU); g.fill(); g.globalAlpha = 1; };
+  const dot = (p, size, color, a = 1) => disc(p, size, color, a * GLOW);
 
   /* Footprints: lists of [x, z]. A smaller z is nearer. */
   const turn = (pts, cx, cz, a) => pts.map(([x, z]) => [cx + x * Math.cos(a) - z * Math.sin(a), cz + x * Math.sin(a) + z * Math.cos(a)]);
@@ -71,7 +74,7 @@ function paintCity(canvas, city = 0) {
   // Plain buildings from x0 to x1.
   const block = (x0, x1, gap, z0, z1, low, high, lit = .24) => { for (let x = x0; x < x1; x += gap * (.7 + r() * .6)) tower(x, z0 + r() * (z1 - z0), 26 + r() * 26, 28, low + r() ** 1.6 * (high - low), r() * .5 + .3, { lit }); };
   const edge = w / 2 / S * 1.7;
-  CITIES[city][1]({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, solid, tower, spire, stack, dome, bridge, block, edge });
+  CITIES[city][1]({ g, r, S, P, put, mix, poly, disc, dot, line, turn, rect, round, solid, tower, spire, stack, dome, bridge, block, edge });
 
   /* Draw: land, then the shapes from far to near, then the water */
   const shore = P(0, 0, FAR)[1];
@@ -190,7 +193,7 @@ function tokyo({ g, P, put, poly, dot, line, round, solid, tower, spire, stack, 
 }
 
 // The Empire State Building, One World Trade Center, the Chrysler Building and the Statue of Liberty, with a bridge.
-function newYork({ P, put, poly, dot, line, rect, solid, tower, spire, stack, bridge, block, edge }) {
+function newYork({ P, put, poly, disc, dot, line, rect, solid, tower, spire, stack, bridge, block, edge }) {
   block(-edge, edge, 30, 430, 660, 50, 150, .26); block(-edge, -560, 40, 170, 400, 45, 130); block(560, edge, 40, 170, 400, 45, 130);
   block(-450, 480, 30, 260, 420, 90, 215, .34); block(-440, 470, 34, 90, 220, 45, 130, .36);
   // One World Trade Center: a square that turns into a smaller square, so its sides are triangles.
@@ -212,7 +215,7 @@ function newYork({ P, put, poly, dot, line, rect, solid, tower, spire, stack, br
     const at = (x, y) => P(520 + x, y, 0), body = [[-11, 48], [-9, 78], [-7, 92], [-3.5, 96], [3.5, 96], [6, 90], [9, 74], [11, 48]];
     poly(body.map(p => at(...p)), '#6f8bd0'); poly([[1, 96], [6, 90], [9, 74], [11, 48], [2, 48]].map(p => at(...p)), '#435da3');
     poly([[-7, 88], [-3, 94], [-10, 118], [-14, 117]].map(p => at(...p)), '#88a2e2'); poly([[5, 90], [12, 82], [9, 72], [3, 76]].map(p => at(...p)), '#5a75bd');
-    const head = at(0, 101), size = at(4.6, 101)[0] - head[0]; dot(head, size, '#88a2e2');
+    const head = at(0, 101), size = at(4.6, 101)[0] - head[0]; disc(head, size, '#88a2e2');
     for (let i = -3; i <= 3; i++) line(at(i * .8, 104), at(i * 3, 111 - Math.abs(i)), '#a5bbf0', .8);
     poly([[-15.5, 117], [-8.5, 118], [-10, 122], [-14, 121.5]].map(p => at(...p)), '#a5bbf0'); dot(at(-12, 126), size * 2.2, '#ffdc9e', .25); dot(at(-12, 126), size * .8, '#ffe9bd');
   });

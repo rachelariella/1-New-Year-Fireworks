@@ -128,6 +128,7 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 - Add a city at the end of `CITIES` in `js/city.js`. Share links store its place in that list.
 - Buildings are solid shapes in real perspective, in `js/city.js`. Sizes there are in metres.
 - Light comes from the left: a bright side, a middle front and a dark side. Far buildings fade toward the sky.
+- City lights stay dim (`GLOW` in `js/city.js`, 45%), so that the fireworks and drones are the brightest things on screen.
 - Keep every city navy. Only window lights, the Statue of Liberty's torch and Tokyo Tower are warm.
 - The water reflects the city, the fireworks and the drones.
 
@@ -144,6 +145,6 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 ## Words
 
 - Short, plain and friendly. Name the action: "Play the finale", "Copy link".
-- Sequence names are one word: Single, Sweep, Fan, Rise, Echo. Timing is Together, Next, Pause.
+- Sequence names are one word: Single, Sweep, Fan, Rise. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.
