@@ -39,11 +39,11 @@ function paintCity(canvas, city = 0) {
         // The light comes from the left, so each tower has a bright side, a middle front and a dark side.
         const k = (.5 + .5 * (nx * -.92 + nz * -.39) / len) ** 1.7 * .95, down = g.createLinearGradient(0, face[2][1], 0, face[1][1]);
         down.addColorStop(0, shade(k + .08)); down.addColorStop(1, mix(shade(k * low), '#060b1b', foot));
-        poly(face, down, n < 9 ? shade(k + .2) : null);
-        const cols = Math.floor(Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]) / 4.4), rows = Math.floor(Math.hypot(face[3][0] - face[0][0], face[3][1] - face[0][1]) / 5);
-        for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) if (r() < lit) {
+        poly(face, down, down);
+        const cols = Math.floor(Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]) / 7.5), rows = Math.floor(Math.hypot(face[3][0] - face[0][0], face[3][1] - face[0][1]) / 9);
+        for (let c = 0; c < cols; c++) for (let q = 0; q < rows; q++) if (r() < lit * .8) {
           const u = (c + .5) / cols, v = (q + .5) / rows, at = m => (face[0][m] * (1 - u) + face[1][m] * u) * (1 - v) + (face[3][m] * (1 - u) + face[2][m] * u) * v;
-          dot([at(0), at(1)], .95, r() < .72 ? '#ffdc9e' : '#a6c3ff', (.35 + r() * .6) * (1 - far * .6));
+          dot([at(0), at(1)], 1.05, r() < .72 ? '#ffdc9e' : '#a6c3ff', (.35 + r() * .6) * (1 - far * .6));
         }
       }
     });
@@ -55,7 +55,7 @@ function paintCity(canvas, city = 0) {
   const fill = () => later.forEach(([x, z, a, b, height, yaw, o]) => {
     for (let i = 0; i < 7; i++, z += 26) {
       const [x0, x1, z0, z1] = reach(rect(x, z, a, b, yaw));
-      if (taken.every(k => x1 < k[0] + 2 || x0 > k[1] - 2 || z1 < k[2] || z0 > k[3])) return tower(x, z, a, b, height, yaw, o);
+      if (taken.every(k => x1 < k[0] + 2 || x0 > k[1] - 2 || z1 < k[2] || z0 > k[3])) return tower(x, z, a, b, height, yaw, { ...o, lit: z > 300 ? 0 : o.lit });
     }
   });
 
@@ -71,22 +71,22 @@ function paintCity(canvas, city = 0) {
     const arc = Array.from({ length: 25 }, (_, i) => { const t = i / 24 * Math.PI; return P(X - Math.cos(t) * a, y0 + Math.sin(t) * high, Z); });
     const [lx, ly] = P(X - a * .4, y0 + high * .8, Z), gr = g.createRadialGradient(lx, ly, 0, lx, ly, Math.max(a, high) * 1.7 * S);
     gr.addColorStop(0, from); gr.addColorStop(1, to); poly(arc, gr);
-    if (lights) for (let lat = .12; lat < 1.5; lat += .2) for (let lon = .12; lon < Math.PI; lon += .2) dot(P(X - Math.cos(lon) * Math.cos(lat) * a, y0 + Math.sin(lat) * high, Z - Math.sin(lon) * Math.cos(lat) * a), .75, '#ffe6b8', .75);
+    if (lights) for (let lat = .12; lat < 1.5; lat += .34) for (let lon = .12; lon < Math.PI; lon += .32) dot(P(X - Math.cos(lon) * Math.cos(lat) * a, y0 + Math.sin(lat) * high, Z - Math.sin(lon) * Math.cos(lat) * a), .75, '#ffe6b8', .75);
   });
   // A suspension bridge along the shore. ends and legs are x positions.
   const bridge = (Z, ends, legs, deck, high) => {
     for (const x of legs) stack(x, Z, [[0, 15, 26], [high, 9, 20]], 4, { lit: 0, tone: .22 });
     put(Z - 4, () => {
       for (const side of [-9, 9]) {
-        const cable = (x0, y0, x1, y1, low) => { let p = null; for (let i = 0; i <= 24; i++) { const u = i / 24, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - low * 4 * u * (1 - u), q = P(x, y, Z + side); if (p) line(p, q, '#7f97d6', .9); if (side < 0 && i % 2) { line(q, P(x, deck, Z + side), '#5f78b866', .5); dot(q, .8, '#e6eeff', .85); } p = q; } };
+        const cable = (x0, y0, x1, y1, low) => { let p = null; for (let i = 0; i <= 24; i++) { const u = i / 24, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - low * 4 * u * (1 - u), q = P(x, y, Z + side); if (p) line(p, q, '#7f97d6', .9); if (side < 0 && i % 4 === 2) { line(q, P(x, deck, Z + side), '#5f78b866', .5); dot(q, .8, '#e6eeff', .85); } p = q; } };
         cable(ends[0], deck, legs[0], high, 8); cable(legs[0], high, legs[1], high, high - deck - 6); cable(legs[1], high, ends[1], deck, 8);
       }
       poly([P(ends[0], deck, Z - 9), P(ends[1], deck, Z - 9), P(ends[1], deck - 5, Z - 9), P(ends[0], deck - 5, Z - 9)], '#263c7a');
-      for (let x = ends[0]; x < ends[1]; x += 11) dot(P(x, deck, Z - 9), .8, '#ffdc9e', .85);
+      for (let x = ends[0]; x < ends[1]; x += 22) dot(P(x, deck, Z - 9), .8, '#ffdc9e', .85);
     });
   };
   // Plain buildings from x0 to x1.
-  const block = (x0, x1, gap, z0, z1, low, high, lit = .24) => { for (let x = x0; x < x1; x += gap * (.7 + r() * .6)) plain(x, z0 + r() * (z1 - z0), 26 + r() * 26, 28, low + r() ** 1.6 * (high - low), r() * .5 + .3, { lit }); };
+  const block = (x0, x1, gap, z0, z1, low, high, lit = .24) => { for (let x = x0; x < x1; x += gap * (1.2 + r() * .8)) plain(x, z0 + r() * (z1 - z0), 36 + r() * 26, 30, low + r() ** 1.6 * (high - low), r() * .2 + .35, { lit }); };
   const edge = w / 2 / S * 1.7;
   CITIES[city][1]({ g, r, S, P, put, mix, poly, disc, dot, line, turn, rect, round, solid, tower, plain, spire, stack, dome, bridge, block, edge });
   fill();
@@ -110,8 +110,8 @@ function paintCity(canvas, city = 0) {
 // Left to right: Gardens by the Bay, Marina Bay Sands, ArtScience Museum, the business district, Esplanade, the Flyer.
 function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, solid, tower, plain, dome, edge }) {
   /* Homes and offices behind the bay, out to both edges */
-  for (let x = -edge; x < edge; x += 34 + r() * 26) plain(x, 520 + r() * 180, 26 + r() * 30, 24, 45 + r() * 75, r() * .5 - .25, { lit: .2 });
-  for (let x = 640; x < edge; x += 48 + r() * 34) for (const s of [-1, 1]) plain(s * (x + 10), 150 + r() * 260, 30 + r() * 26, 28, 45 + r() * 95, r() * .5 + .3, { lit: .26 });
+  for (let x = -edge; x < edge; x += 56 + r() * 40) plain(x, 520 + r() * 180, 40 + r() * 30, 24, 45 + r() * 75, r() * .2 + .35, { lit: .2 });
+  for (let x = 640; x < edge; x += 80 + r() * 50) for (const s of [-1, 1]) plain(s * (x + 10), 150 + r() * 260, 38 + r() * 26, 28, 45 + r() * 95, r() * .2 + .35, { lit: .26 });
 
   /* Marina Bay Sands: three towers that lean in as they rise, under one long deck */
   const MX = -262, MZ = 60, yaw = .14;
@@ -119,7 +119,7 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
   for (const o of [-122, -8, 106]) solid(sands(o, 72, 62), sands(o, 64, 28), 0, 194, { lit: .5, tone: .12 });
   const deck = k => turn(Array.from({ length: 36 }, (_, i) => { const t = i / 36 * TAU, c = Math.cos(t), s = Math.sin(t); return [12 + 186 * k * Math.sign(c) * Math.abs(c) ** .55, 21 * k * Math.sign(s) * Math.abs(s) ** .8]; }), MX, MZ, yaw);
   solid(deck(.93), deck(1), 195, 209, { lit: 0, tone: .34, order: -90 });
-  put(MZ - 95, () => { for (let i = 0; i <= 48; i++) { const [p] = turn([[-168 + i * 7.5, -20]], MX, MZ, yaw); dot(P(p[0], 197, p[1]), .9, '#dfe9ff', .9); } });
+  put(MZ - 95, () => { for (let i = 0; i <= 24; i++) { const [p] = turn([[-168 + i * 15, -20]], MX, MZ, yaw); dot(P(p[0], 197, p[1]), .9, '#dfe9ff', .9); } });
 
   /* The business district */
   tower(-24, 420, 50, 50, 290, .55, { lit: .34 });
@@ -132,7 +132,7 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
   const wedge = [[290, 380], [338, 366], [326, 412]]; solid(wedge, wedge, 0, 280, { lit: .34 });
   solid(round(234, 215, 62, 30, 14), round(234, 215, 62, 30, 14), 0, 198, { lit: .3, tone: .1 });
   tower(160, 370, 44, 44, 268, .5, { lit: .3 });
-  for (const [x, z, a, height] of [[96, 300, 40, 170], [300, 230, 40, 150], [338, 280, 42, 176], [368, 340, 46, 128], [-60, 330, 44, 150], [-104, 400, 48, 118], [190, 180, 34, 118], [318, 170, 38, 96]]) plain(x, z, a, 34, height, r() * .5 + .35, { lit: .36 });
+  for (const [x, z, a, height] of [[300, 230, 42, 150], [350, 280, 46, 176], [-60, 330, 44, 150], [400, 330, 50, 110]]) plain(x, z, a, 34, height, r() * .5 + .35, { lit: .36 });
   tower(300, 70, 92, 34, 34, -.1, { lit: .55, tone: .18 });
   tower(120, 60, 120, 26, 18, 0, { lit: .5, tone: .1 });
 
@@ -154,16 +154,16 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
     const X = 522, Y = 90, Z = 30, R = 75, a = .55, at = (t, rad, side) => P(X + Math.cos(t) * rad * Math.cos(a) - Math.sin(a) * side, Y + Math.sin(t) * rad, Z + Math.cos(t) * rad * Math.sin(a) + Math.cos(a) * side);
     const hub = at(0, 0, 0);
     for (const side of [-24, 24]) for (const x of [-26, 26]) line(hub, P(X + x, 0, Z + side), '#3a5290', 1.6);
-    for (let i = 0; i < 28; i++) line(hub, at(i / 28 * TAU, R, 0), '#6f8ad066', .5);
+    for (let i = 0; i < 14; i++) line(hub, at(i / 14 * TAU, R, 0), '#6f8ad066', .5);
     for (const side of [6, -6]) poly(Array.from({ length: 72 }, (_, i) => at(i / 72 * TAU, R, side)), null, side > 0 ? '#5470b4' : '#c2d2ff');
-    for (let i = 0; i < 28; i++) dot(at(i / 28 * TAU, R + 4, 0), Math.max(1, 2.6 * S), '#dfe9ff', .95);
+    for (let i = 0; i < 14; i++) dot(at(i / 14 * TAU, R + 4, 0), Math.max(1, 2.6 * S), '#dfe9ff', .95);
   });
 
   /* Gardens by the Bay: Supertrees */
   for (const [X, Z, high, wide] of [[-560, 70, 74, 24], [-526, 25, 58, 20], [-590, 20, 52, 18], [-494, 80, 84, 26], [-468, 15, 50, 17]]) put(Z, () => {
-    for (let i = 0; i < 16; i++) {
-      const t = i / 16 * TAU, c = Math.cos(t), s = Math.sin(t);
-      g.strokeStyle = s > 0 ? '#2c417f' : '#8398e0'; g.lineWidth = .8; g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const t = i / 10 * TAU, c = Math.cos(t), s = Math.sin(t);
+      g.strokeStyle = s > 0 ? '#2c417f' : '#8398e0'; g.lineWidth = 1.1; g.beginPath();
       g.moveTo(...P(X + c * 5, 0, Z + s * 5)); g.quadraticCurveTo(...P(X + c * 4, high * .85, Z + s * 4), ...P(X + c * wide, high, Z + s * wide)); g.stroke();
       dot(P(X + c * wide, high, Z + s * wide), .9, '#c9d3ff', .9);
     }
@@ -171,29 +171,30 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
 }
 
 // Mount Fuji, a pagoda, Shinjuku, Tokyo Tower, the Skytree and the Rainbow Bridge.
-function tokyo({ g, P, put, poly, dot, line, round, solid, tower, spire, stack, bridge, block, edge }) {
+function tokyo({ g, S, P, put, poly, dot, line, round, solid, tower, spire, stack, bridge, block, edge }) {
   put(900, () => {
-    const at = (u, y) => P(-735 + u * 560, y, 720), side = u => 285 * (1 - Math.abs(u)) ** 1.75, pts = [];
-    for (let i = -40; i <= 40; i++) pts.push(at(i / 40, Math.min(side(i / 40), 252)));
+    const at = (u, y) => P(-735 + u * 560, y, 720), side = u => Math.min(285 * (1 - Math.abs(u)) ** 1.75, 252), pts = [];
+    for (let i = -40; i <= 40; i++) pts.push(at(i / 40, side(i / 40)));
     poly(pts, '#16264f');
-    const snow = []; for (let i = -8; i <= 8; i++) snow.push(at(i / 40, Math.min(side(i / 40), 252)));
-    for (let i = 8; i >= -8; i--) snow.push(at(i / 40, side(i / 40) * .93 - (i % 2 ? 24 : 4)));
+    // The snow runs down both slopes to a point, with a soft zigzag below.
+    const snow = []; for (let i = -9; i <= 9; i++) snow.push(at(i / 40, side(i / 40)));
+    for (const [u, y] of [[.13, 196], [.08, 176], [.035, 206], [-.02, 170], [-.075, 204], [-.13, 184]]) snow.push(at(u, y));
     poly(snow, '#5f74ad');
   });
-  block(-edge, edge, 34, 430, 650, 40, 120, .22); block(-edge, -590, 44, 160, 400, 40, 110); block(600, edge, 44, 160, 400, 40, 110);
-  block(-470, 560, 36, 180, 420, 55, 165, .32);
+  block(-edge, edge, 44, 430, 650, 40, 115, .2); block(-edge, -590, 56, 160, 400, 40, 100); block(600, edge, 56, 160, 400, 40, 100);
+  block(-470, 420, 56, 260, 420, 60, 150, .3);
   // Shinjuku: the twin-topped city hall and the Cocoon Tower.
   stack(-330, 230, [[0, 104, 44, .25], [118, 104, 44, .25]], 4, { lit: .42, tone: .06 });
   for (const dx of [-33, 33]) stack(-330 + dx, 228 + dx * .25, [[118, 34, 36, .25], [186, 34, 36, .25], [186.1, 24, 26, .9], [206, 24, 26, .9]], 4, { lit: .42, tone: .1, order: -30 });
   stack(-232, 260, [[0, 40, 40], [50, 52, 50], [110, 54, 52], [165, 44, 42], [200, 26, 26], [218, 8, 8]], 14, { lit: .36, tone: .12 });
-  tower(-160, 240, 44, 42, 205, .5, { lit: .36 }); tower(56, 230, 54, 48, 262, .55, { lit: .4, tone: .06 }); tower(118, 260, 46, 44, 212, .4, { lit: .36 });
-  tower(196, 230, 48, 44, 236, .6, { lit: .34 }); tower(262, 270, 44, 40, 196, .5, { lit: .4 }); tower(320, 240, 50, 40, 172, .4, { lit: .36 });
-  // Tokyo Tower
+  tower(-160, 240, 48, 42, 196, .45, { lit: .36 }); tower(48, 230, 54, 46, 256, .45, { lit: .4, tone: .06 }); tower(122, 250, 48, 44, 196, .45, { lit: .36 });
+  tower(204, 230, 50, 44, 228, .45, { lit: .34 }); tower(286, 250, 52, 42, 172, .45, { lit: .36 });
+  // Tokyo Tower: two curved legs with a few cross bars
   put(70, () => {
-    const X = -52, Z = 80, half = y => 3 + 43 * (1 - Math.min(y, 215) / 215) ** 2.1, warm = '#ffb980';
-    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (let y = 0; y < 210; y += 14) line(P(X + sx * half(y), y, Z + sz * half(y)), P(X + sx * half(y + 14), y + 14, Z + sz * half(y + 14)), sz > 0 ? '#a8683f' : warm, 1.3);
-    for (let y = 14; y < 210; y += 14) { const a = half(y), b = half(y + 14); line(P(X - a, y, Z - a), P(X + a, y, Z - a), warm + 'bb', .7); line(P(X - a, y, Z - a), P(X + b, y + 14, Z - b), warm + '77', .6); line(P(X + a, y, Z - a), P(X - b, y + 14, Z - b), warm + '77', .6); }
-    for (let y = 0; y < 215; y += 9) for (const sx of [-1, 1]) dot(P(X + sx * half(y), y, Z - half(y)), .9, '#ffe2bd', .9);
+    const X = -52, Z = 80, half = y => 3 + 43 * (1 - Math.min(y, 215) / 215) ** 2.1, warm = '#f2a86e', at = (s, y) => P(X + s * half(y), y, Z);
+    for (const s of [-1, 1]) for (let y = 0; y < 212; y += 4) line(at(s, y), at(s, y + 5), warm, Math.max(1.2, (4.6 - y * .012) * S));
+    const bars = [30, 58, 84, 106, 132, 158, 184, 212];
+    bars.forEach((y, i) => { line(at(-1, y), at(1, y), warm, 1.1); if (i) { line(at(-1, bars[i - 1]), at(1, y), warm + '88', .7); line(at(1, bars[i - 1]), at(-1, y), warm + '88', .7); } });
   });
   stack(-52, 80, [[104, 34, 34], [118, 38, 38]], 12, { lit: .8, tone: .4, order: -20 }); stack(-52, 80, [[176, 15, 15], [186, 16, 16]], 10, { lit: .8, tone: .4, order: -20 });
   spire(-52, 80, 210, 262, 1.4, 23);
@@ -209,8 +210,8 @@ function tokyo({ g, P, put, poly, dot, line, round, solid, tower, spire, stack, 
 
 // The Empire State Building, One World Trade Center, the Chrysler Building and the Statue of Liberty, with a bridge.
 function newYork({ P, put, poly, disc, dot, line, rect, solid, tower, spire, stack, bridge, block, edge }) {
-  block(-edge, edge, 30, 430, 660, 50, 150, .26); block(-edge, -560, 40, 170, 400, 45, 130); block(560, edge, 40, 170, 400, 45, 130);
-  block(-450, 480, 30, 260, 420, 90, 215, .34); block(-440, 470, 34, 90, 220, 45, 130, .36);
+  block(-edge, edge, 44, 430, 660, 50, 140, .26); block(-edge, -560, 40, 170, 400, 45, 130); block(560, edge, 40, 170, 400, 45, 130);
+  block(-450, 480, 48, 300, 430, 90, 200, .34); block(-440, 470, 62, 90, 200, 45, 110, .36);
   // One World Trade Center: a square that turns into a smaller square, so its sides are triangles.
   const turned = (corner, middle) => Array.from({ length: 8 }, (_, i) => { const t = i / 8 * Math.PI * 2 + .5, q = i % 2 ? middle : corner; return [-96 + Math.cos(t) * q, 130 + Math.sin(t) * q]; });
   solid(turned(42, 30), turned(42, 30), 0, 40, { lit: .5, tone: .14 }); solid(turned(42, 30), turned(21, 30), 40, 296, { lit: .3, tone: .18, order: -1 }); spire(-96, 130, 296, 372, 2.6, 11);
@@ -220,7 +221,7 @@ function newYork({ P, put, poly, disc, dot, line, rect, solid, tower, spire, sta
   stack(300, 190, [[0, 66, 54, .4], [70, 66, 54, .4], [70.1, 42, 40, .4], [206, 40, 38, .4]], 4, { lit: .4, tone: .08 });
   stack(300, 190, [[206, 40, 38, .4], [222, 34, 32, .4], [238, 25, 24, .4], [252, 14, 14, .4], [262, 5, 5, .4]], 8, { lit: .75, tone: .36, order: -5 }); spire(300, 190, 260, 312, 1.8, 13);
   stack(10, 150, [[0, 56, 44, .35], [104, 56, 44, .35], [104.1, 32, 30, .35], [176, 30, 28, .35], [212, 5, 5, .35]], 4, { lit: .42, tone: .1 });
-  tower(196, 300, 24, 24, 306, .5, { lit: .4, tone: .1 }); stack(118, 320, [[0, 40, 26, .4], [200, 34, 24, .4], [318, 9, 20, .4]], 4, { lit: .34, tone: .14 });
+  stack(118, 320, [[0, 40, 26, .4], [200, 34, 24, .4], [318, 9, 20, .4]], 4, { lit: .34, tone: .14 });
   { const f = rect(-222, 210, 48, 44, .5); solid(f, f, 0, [226, 272, 262, 218], { lit: .36, tone: .12 }); }
   tower(72, 200, 52, 40, 196, .4, { lit: .4 }); tower(236, 210, 74, 28, 190, .35, { lit: .42 }); tower(-164, 180, 44, 42, 214, .55, { lit: .38 }); tower(388, 230, 46, 42, 182, .4, { lit: .36 });
   bridge(16, [-720, -330], [-620, -430], 36, 82);
@@ -239,7 +240,7 @@ function newYork({ P, put, poly, disc, dot, line, rect, solid, tower, spire, sta
 // The city centre and Sydney Tower, the Opera House, and the Harbour Bridge.
 function sydney({ g, P, S, put, poly, dot, line, rect, round, solid, tower, spire, stack, block, edge }) {
   block(-edge, edge, 42, 430, 650, 24, 66, .2); block(-edge, -560, 44, 160, 380, 30, 90); block(560, edge, 44, 160, 380, 26, 80);
-  block(-520, 40, 34, 330, 430, 90, 175, .3); block(-500, 0, 46, 90, 150, 40, 92, .36);
+  block(-520, 40, 34, 330, 430, 90, 175, .3); block(-500, 0, 58, 90, 150, 40, 84, .36);
   // Crown Sydney narrows and turns as it climbs.
   stack(-440, 230, Array.from({ length: 10 }, (_, i) => { const u = i / 9; return [u * 268, 54 - 34 * u ** 1.7, 44 - 27 * u ** 1.7, .3 + u * .5]; }), 12, { lit: .4, tone: .14 });
   tower(-376, 235, 48, 44, 196, .5, { lit: .38 }); tower(-314, 205, 46, 44, 226, .45, { lit: .4, tone: .06 }); tower(-176, 215, 50, 42, 234, .5, { lit: .38, tone: .06 });
@@ -249,13 +250,13 @@ function sydney({ g, P, S, put, poly, dot, line, rect, round, solid, tower, spir
   { const f = rect(-46, 200, 46, 38, .5); solid(f, f, 0, f.map(p => 172 + (p[0] + 46) * .8), { lit: .4, tone: .12 }); } tower(14, 250, 42, 40, 150, .5, { lit: .36 });
   // Sydney Tower: a thin shaft held by cables, a round turret and a mast
   stack(-245, 170, [[0, 9, 9], [208, 8, 8]], 8, { lit: 0, tone: .26, order: -15 });
-  put(130, () => { for (const s of [-1, -.4, .4, 1]) line(P(-245 + s * 5, 60, 170), P(-245 + s * 15, 208, 170), '#7f97d699', .6); });
+  put(130, () => { for (const s of [-1, 1]) line(P(-245 + s * 5, 60, 170), P(-245 + s * 15, 208, 170), '#7f97d699', .6); });
   stack(-245, 170, [[204, 14, 14], [212, 32, 32], [224, 46, 46], [236, 46, 46], [240, 36, 36], [250, 30, 30], [256, 10, 10], [272, 5, 5]], 14, { lit: .7, tone: .32, order: -42 }); spire(-245, 170, 270, 322, 2, 50);
   // The Harbour Bridge: two steel arches with the road hung between stone pylons
   const X0 = 188, X1 = 590, Z = 120, arch = (u, low, high) => low + (high - low) * 4 * u * (1 - u);
   for (const x of [X0 - 12, X1 + 12]) for (const z of [Z - 26, Z + 26]) stack(x, z, [[0, 24, 18, .1], [84, 18, 14, .1]], 4, { lit: 0, tone: .24, order: z < Z ? -40 : 40 });
   for (const side of [20, -20]) put(Z + side, () => {
-    const c = side > 0 ? '#3f5796' : '#93a9e4', N = 28; let was = null;
+    const c = side > 0 ? '#3f5796' : '#93a9e4', N = 16; let was = null;
     for (let i = 0; i <= N; i++) {
       const u = i / N, x = X0 + (X1 - X0) * u, top = P(x, arch(u, 58, 134), Z + side), low = P(x, arch(u, 14, 116), Z + side), road = P(x, 50, Z + side);
       line(top, low, c, .8); if (arch(u, 14, 116) > 50) line(low, road, c + '88', .6);
@@ -263,7 +264,7 @@ function sydney({ g, P, S, put, poly, dot, line, rect, round, solid, tower, spir
       if (side < 0) dot(top, .9, '#e6eeff', .9); was = [top, low];
     }
   });
-  put(Z - 22, () => { poly([P(70, 52, Z - 20), P(720, 52, Z - 20), P(720, 45, Z - 20), P(70, 45, Z - 20)], '#2b427f'); for (let x = 74; x < 720; x += 11) dot(P(x, 53, Z - 20), .85, '#ffdc9e', .9); for (let x = 74; x < X0; x += 24) for (const at of [x, x + X1 - 40]) line(P(at, 45, Z - 20), P(at, 0, Z - 20), '#2b427f', 1.6); });
+  put(Z - 22, () => { poly([P(70, 52, Z - 20), P(720, 52, Z - 20), P(720, 45, Z - 20), P(70, 45, Z - 20)], '#2b427f'); for (let x = 74; x < 720; x += 22) dot(P(x, 53, Z - 20), .85, '#ffdc9e', .9); for (let x = 74; x < X0; x += 24) for (const at of [x, x + X1 - 40]) line(P(at, 45, Z - 20), P(at, 0, Z - 20), '#2b427f', 1.6); });
   // The Opera House
   stack(62, 26, [[0, 226, 74], [12, 214, 66]], 4, { lit: .25, tone: .2 });
   const shell = (x, z, wide, high, dir) => put(z, () => {
@@ -279,7 +280,7 @@ function sydney({ g, P, S, put, poly, dot, line, rect, round, solid, tower, spir
 // The Sheikh Zayed Grand Mosque, the round Aldar building, Capital Gate, the city towers, Etihad Towers and Emirates Palace.
 function abuDhabi({ P, put, poly, dot, line, rect, round, solid, tower, spire, stack, dome, block, edge }) {
   block(-edge, edge, 40, 430, 650, 26, 92, .24); block(-edge, -640, 50, 180, 400, 24, 70); block(620, edge, 46, 170, 400, 30, 110);
-  block(-300, 420, 36, 250, 420, 60, 170, .34);
+  block(-300, 420, 56, 280, 420, 60, 150, .34);
   // The mosque, in pale stone
   const pale = { from: '#eef3ff', to: '#4d66ac' };
   tower(-462, 60, 268, 60, 30, 0, { lit: .3, tone: .42 }); tower(-462, 50, 110, 60, 42, 0, { lit: .3, tone: .46, order: -4 });
@@ -289,8 +290,7 @@ function abuDhabi({ P, put, poly, dot, line, rect, round, solid, tower, spire, s
   put(70, () => {
     const X = -204, R = 56, ring = (z, q) => Array.from({ length: 48 }, (_, i) => { const t = i / 48 * Math.PI * 2; return P(X + Math.cos(t) * q, 54 + Math.sin(t) * q, z); });
     for (let z = 104; z > 72; z -= 4) poly(ring(z, R), '#1a2c5f'); poly(ring(70, R), '#2f4b92', '#a9bdf0');
-    for (let k = -8; k <= 8; k++) for (const lean of [1, -1]) { const at = q => [k * 13 + lean * q * .5, q], pts = []; for (let q = -R; q <= R; q += 4) { const [x, y] = at(q); if (Math.hypot(x, y) < R - 2) pts.push(P(X + x, 54 + y, 69)); } if (pts.length > 1) line(pts[0], pts.at(-1), '#7f97d699', .6); }
-    for (let x = -48; x <= 48; x += 8) for (let y = -48; y <= 48; y += 9) if (Math.hypot(x, y) < R - 6 && (x * 7 + y * 3) % 5) dot(P(X + x, 54 + y, 69), .85, '#ffdc9e', .75);
+    for (let k = -8; k <= 8; k += 2) for (const lean of [1, -1]) { const at = q => [k * 13 + lean * q * .5, q], pts = []; for (let q = -R; q <= R; q += 4) { const [x, y] = at(q); if (Math.hypot(x, y) < R - 2) pts.push(P(X + x, 54 + y, 69)); } if (pts.length > 1) line(pts[0], pts.at(-1), '#7f97d699', .6); }
   });
   // Capital Gate leans.
   stack(-104, 100, [[0, 40, 34], [40, 42, 36, 0, 4], [80, 40, 34, 0, 13], [120, 34, 30, 0, 27], [158, 22, 20, 0, 44]], 14, { lit: .42, tone: .16 });
@@ -308,8 +308,40 @@ function abuDhabi({ P, put, poly, dot, line, rect, round, solid, tower, spire, s
   dome(520, 38, 10, 24, 26, pale); for (const x of [-94, -62, 62, 94]) dome(520 + x, 24, 14, 10, 12, pale); spire(520, 10, 63, 76, 1, 5);
 }
 
+// Istiqlal Mosque, the National Monument (Monas), Wisma 46, the towers of Sudirman and Thamrin, and the main stadium.
+function jakarta({ g, P, put, poly, disc, dot, rect, round, solid, tower, spire, stack, dome, block, edge }) {
+  block(-edge, edge, 46, 430, 650, 36, 105, .22); block(-edge, -600, 58, 160, 400, 34, 90); block(610, edge, 58, 160, 400, 34, 90);
+  block(-330, 440, 58, 300, 420, 70, 150, .32);
+  // Istiqlal Mosque: a wide hall, one great dome and one thin minaret
+  tower(-440, 70, 210, 60, 34, 0, { lit: .3, tone: .4 }); tower(-440, 56, 84, 50, 44, 0, { lit: .2, tone: .44, order: -4 });
+  dome(-440, 44, 40, 38, 40, { from: '#eef3ff', to: '#4d66ac' }); spire(-440, 40, 83, 98, 1, 5);
+  stack(-312, 60, [[0, 12, 12], [112, 9, 9], [112.1, 14, 14], [117, 14, 14], [117.1, 6, 6], [136, 2, 2]], 8, { lit: 0, tone: .5 });
+  // Monas: a cup, a tall white shaft and a golden flame
+  stack(-170, 40, [[0, 30, 30, .4], [12, 30, 30, .4], [12.1, 34, 34, .4], [30, 92, 92, .4], [35, 92, 92, .4]], 4, { lit: 0, tone: .4 });
+  stack(-170, 40, [[35, 22, 22, .4], [70, 13, 13, .4], [168, 8, 8, .4]], 4, { lit: 0, tone: .56, order: -20, low: .9 });
+  stack(-170, 40, [[168, 12, 12, .4], [173, 20, 20, .4], [178, 20, 20, .4]], 4, { lit: 0, tone: .5, order: -24 });
+  put(10, () => {
+    const at = (x, y) => P(-170 + x, y, 40), [cx, cy] = at(0, 188);
+    disc([cx, cy], at(22, 188)[0] - cx, '#ffcf7a', .12);
+    g.beginPath(); g.moveTo(...at(-7, 178)); g.bezierCurveTo(...at(-17, 190), ...at(-3, 196), ...at(2, 208)); g.bezierCurveTo(...at(5, 198), ...at(15, 192), ...at(7, 178)); g.closePath(); g.fillStyle = '#f5c26b'; g.fill();
+  });
+  // Wisma 46 ends like the nib of a pen.
+  tower(-40, 220, 54, 44, 190, .45, { lit: .4, tone: .08 });
+  stack(-40, 220, [[190, 44, 36, .45], [214, 36, 30, .45], [236, 20, 17, .45], [250, 6, 6, .45]], 4, { lit: 0, tone: .34, order: -4 }); spire(-40, 220, 248, 290, 2, 8);
+  tower(38, 240, 48, 42, 204, .45, { lit: .36 });
+  // Autograph Tower, the tallest, narrows near the top.
+  stack(118, 220, [[0, 58, 48, .45], [226, 56, 46, .45], [226.1, 44, 36, .45], [286, 42, 34, .45], [286.1, 28, 22, .45], [312, 26, 20, .45]], 4, { lit: .4, tone: .1 }); spire(118, 220, 312, 330, 1.6, 6);
+  { const f = rect(202, 210, 48, 40, .45); solid(f, f, 0, f.map(p => 214 + (p[0] - 202) * .7), { lit: .38, tone: .1 }); }
+  // Gama Tower: round, with a soft crown
+  stack(284, 230, [[0, 52, 46], [210, 52, 46], [240, 44, 38], [258, 28, 24]], 12, { lit: .36, tone: .14 });
+  tower(362, 240, 48, 42, 166, .45, { lit: .36 });
+  // The Gelora Bung Karno stadium: a wide bowl under a ring roof
+  solid(round(500, 70, 190, 80, 28), round(500, 70, 206, 88, 28), 0, 26, { lit: .5, tone: .2 });
+  solid(round(500, 70, 216, 92, 28), round(500, 70, 176, 72, 28), 26, 42, { lit: 0, tone: .42, order: -3 });
+}
+
 // Share codes store a city by its place here, so only add at the end.
-const CITIES = [['Singapore', singapore], ['Tokyo', tokyo], ['New York', newYork], ['Sydney', sydney], ['Abu Dhabi', abuDhabi]];
+const CITIES = [['Singapore', singapore], ['Tokyo', tokyo], ['New York', newYork], ['Sydney', sydney], ['Abu Dhabi', abuDhabi], ['Jakarta', jakarta]];
 
 // The bursts and drones, upside down on the bay.
 function reflect(canvas, field, active) {

@@ -126,11 +126,13 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 | New York | A suspension bridge, Empire State Building, One World Trade Center, Chrysler Building, Statue of Liberty |
 | Sydney | City centre, Sydney Tower, Opera House, Harbour Bridge |
 | Abu Dhabi | Sheikh Zayed Grand Mosque, Aldar building, Capital Gate, city towers, Etihad Towers, Emirates Palace |
+| Jakarta | Istiqlal Mosque, Monas with its golden flame, Wisma 46, Autograph Tower, Gama Tower, Gelora Bung Karno stadium |
 
 - The picker sits beside the title, because the city belongs to the whole show. Share links, videos and GIFs keep it.
 - Every city stands across water, and its tallest point stays in the lower half of the sky.
 - Add a city at the end of `CITIES` in `js/city.js`. Share links store its place in that list.
 - Buildings are solid shapes in real perspective, in `js/city.js`. Sizes there are in metres.
+- Keep the drawing simple: flat faces with no outlines, few windows, and no windows on the far buildings. Each city has a few clear landmarks and some plain buildings.
 - Light comes from the left: a bright side, a middle front and a dark side. The farther back a building is, the darker it is, so the front row stands out.
 - Buildings never cut into each other. Plain ones use `plain` or `block`, which keep clear of the landmarks.
 - City lights stay dim (`GLOW` in `js/city.js`, 45%), so that the fireworks and drones are the brightest things on screen.
