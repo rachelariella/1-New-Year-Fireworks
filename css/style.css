@@ -3,7 +3,7 @@
 :root{
   --sky-top:#04070f;--sky-low:#10204a;
   --navy:#14275a;--navy-press:#0c1a40;
-  --card:#f5f6f7;--ink:#14161b;--muted:#5f646e;--line:#dfe2e7;--dot:#d3d7de;
+  --card:#f5f6f7;--ink:#14161b;--muted:#5f646e;--line:#dfe2e7;--dot:#d3d7de;--red:#c0263a;
   --r-card:24px;--r-in:12px;--gap:16px;--pad:20px;--panel:380px;
 }
 *{box-sizing:border-box;min-width:0}
@@ -23,7 +23,7 @@ button:disabled{color:#9a9fa9;cursor:default}
 #stage #water{top:auto;height:var(--water)}
 #launch{cursor:crosshair;-webkit-tap-highlight-color:transparent}
 #launch:focus-visible{outline:2px solid #fff;outline-offset:-6px}
-#hint{position:absolute;left:0;right:0;top:44%;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
+#hint{position:absolute;left:0;right:0;top:44%;padding:0 24px;text-wrap:balance;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
 #hint.off{opacity:0}
 #menu{display:none;position:absolute;right:12px;top:12px;min-height:44px;padding:0 16px;border-radius:var(--r-in);background:var(--card);color:var(--ink)}
 #jump{display:none}
@@ -72,12 +72,16 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 .second{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff}
 .second:hover:enabled{border-color:var(--navy)}
 /* The timeline: x is time. Fireworks that start together stack up. */
-#strip{position:relative;margin:10px calc(var(--pad)*-1) 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
+#strip{position:relative;margin:0 calc(var(--pad)*-1);padding-top:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
 #track{position:relative;margin:0 var(--pad);background:radial-gradient(circle,var(--dot) 1.3px,transparent 1.6px) -4px 0/11px 11px}
 #track>*{position:absolute}
 #track button{width:32px;height:32px;border-radius:8px;background:#0a1430}
 #track button svg{display:block;margin:auto}
 #track [aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px}
+#track #cut{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:20px;z-index:1}
+#cut::after{content:"";position:absolute;inset:-7px}
+#remove{margin:4px 0 8px auto;padding:0 12px;color:var(--red)}
+#remove:hover{border-color:var(--red)}
 #track .long{height:2px;border-radius:1px;background:var(--navy)}
 #track .tick{bottom:0;color:var(--muted);font-size:13px;line-height:18px;background:var(--card);padding-right:4px}
 #track .drones{height:32px;padding:0 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;line-height:32px}
@@ -143,7 +147,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   body[data-menu=closed] #cards{display:none}
   body[data-mode=make][data-menu=closed] #stage{height:100dvh}
   body[data-mode=make] #menu{display:block}
-  #jump{position:sticky;top:-14px;z-index:1;display:flex;justify-content:space-between;margin:8px calc(var(--pad)*-1) 0;padding:0 var(--pad);background:var(--card);border-block:1px solid var(--line)}
+  #jump{position:sticky;top:-14px;z-index:2;display:flex;justify-content:space-between;margin:8px calc(var(--pad)*-1) 0;padding:0 var(--pad);background:var(--card);border-block:1px solid var(--line)}
   #jump button{min-height:44px;color:var(--muted)}
   #jump [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--navy);text-decoration-thickness:2px;text-underline-offset:6px}
   #jump+section{border:0!important;margin-top:0!important}
@@ -154,6 +158,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   .second,#city-pick{min-height:44px}
   #city-pick{font-size:16px}
   #track button{width:40px;height:40px}
+  #track #cut{width:24px;height:24px;line-height:24px}
   #track .drones{height:40px;line-height:40px}
 }
 

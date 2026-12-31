@@ -92,7 +92,7 @@ function fit(canvas) {
 }
 
 class Field {
-  constructor(canvas) { this.canvas = canvas; this.t = 0; this.items = []; this.onburst = null; this.resize(); }
+  constructor(canvas) { this.canvas = canvas; this.t = 0; this.items = []; this.onlaunch = this.onburst = null; this.resize(); }
   resize() { Object.assign(this, fit(this.canvas)); }
   clear() { this.items = []; }
 
@@ -104,14 +104,14 @@ class Field {
     if (f.seq === 3) y = Math.max(this.h * .12, Math.min(y, this.h * .8 - low));
     for (const s of list) {
       const n = f.c.length, by = n ? (s.turn || 0) % n : 0, g = { ...f, c: [...f.c.slice(by), ...f.c.slice(0, by)] };
-      this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x);
+      this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x, s.k);
     }
   }
 
   // Launches one shell. A rise of 0 bursts at once.
-  launch(f, x, y, rise, unit, delay = 0, from = x + rnd(30, -30)) {
+  launch(f, x, y, rise, unit, delay = 0, from = x + rnd(30, -30), k = 1) {
     if (calm.matches) rise = 0;
-    this.items.push({ f, x, y, from, t0: this.t + delay, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark, f.c.length), hit: false });
+    this.items.push({ f, x, y, from, k, t0: this.t + delay, rise, R: SIZES[f.size][1] * unit, sparks: sparksOf(f.spark, f.c.length), hit: false });
   }
 
   step(dt) {
@@ -127,6 +127,7 @@ class Field {
     const { g } = this, colors = paints(b.f.c), c1 = colors[0];
     if (age < 0) return true;
     if (age < b.rise) {
+      if (!b.up) { b.up = true; this.onlaunch?.(b); }
       const at = q => { const e = 1 - (1 - q) ** 2; return [b.from + (b.x - b.from) * e, this.h + (b.y - this.h) * e]; };
       const q = age / b.rise;
       g.strokeStyle = '#ffe2b0'; g.lineWidth = 2;
@@ -282,29 +283,85 @@ const Sound = {
   on: false, ctx: null,
   toggle() {
     this.on = !this.on;
-    if (this.on) {
-      if (!this.ctx) {
-        const A = self.AudioContext || self.webkitAudioContext;
-        if (!A) { this.on = false; return; }
-        this.ctx = new A(); const n = this.ctx.sampleRate * 2;
-        this.noise = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
-        const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        this.out = this.ctx.createDynamicsCompressor(); this.out.connect(this.ctx.destination);
-      }
-      this.ctx.resume();
+    if (this.on && !this.ctx) {
+      const A = self.AudioContext || self.webkitAudioContext;
+      if (!A) { this.on = false; return; }
+      this.setup(new A());
     }
+    if (!this.ctx) return;
+    if (this.on) this.ctx.resume();
+    this.bus.gain.setTargetAtTime(this.on ? .75 : 0, this.ctx.currentTime, .04);
   },
-  hit(at, freq, len, vol, type = 'lowpass') {
-    const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain();
-    s.buffer = this.noise; f.type = type; f.frequency.setValueAtTime(freq, at);
-    if (type === 'lowpass') f.frequency.exponentialRampToValueAtTime(50, at + len);
-    v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.0008, at + len);
-    s.connect(f).connect(v).connect(this.out); s.start(at, Math.random()); s.stop(at + len);
+
+  // Every sound is made here once and then replayed, so a busy show stays light on a phone.
+  setup(c) {
+    const rate = c.sampleRate, noise = () => Math.random() * 2 - 1;
+    const make = (secs, fill, channels = 1) => {
+      const b = c.createBuffer(channels, Math.ceil(secs * rate), rate);
+      for (let k = 0; k < channels; k++) { const d = b.getChannelData(k), next = fill(k); for (let i = 0; i < d.length; i++) d[i] = next(i / rate); }
+      return b;
+    };
+    // A low-pass filter whose cutoff can change with time.
+    const low = () => { let y = 0; return (x, hz) => y += (x - y) * (1 - Math.exp(-TAU * hz / rate)); };
+    this.ctx = c;
+    // A shell that opens: a crack, a chest-deep thud, then a rumble that rolls away.
+    this.booms = [0, 1, 2].map(n => make(3, () => {
+      const a = low(), b = low(), r1 = low(), r2 = low(), roll = low(); let phase = 0;
+      return t => {
+        phase += TAU * (44 + n * 5 + 95 * Math.exp(-t / .045)) / rate;
+        const x = noise(), crack = a(x, 6500) * Math.exp(-t / .011) * 1.5, body = b(x, 160 + 1500 * Math.exp(-t / .07)) * Math.exp(-t / .16) * 2.4;
+        const rumble = r2(r1(noise(), 170), 170) * (1 - Math.exp(-t / .06)) * Math.exp(-t / .62) * (3.4 + 60 * roll(noise(), 5));
+        return Math.tanh((crack + body + Math.sin(phase) * Math.exp(-t / .24) * 1.1 + rumble) * 1.3) * .8 * Math.min(1, (3 - t) * 4);
+      };
+    }));
+    // The mortar: a hollow thump from the ground.
+    this.thump = make(.5, () => { const f = low(); let phase = 0; return t => { phase += TAU * (62 + 90 * Math.exp(-t / .03)) / rate; return (Math.sin(phase) * Math.exp(-t / .07) + f(noise(), 500) * Math.exp(-t / .05) * 1.6) * .8; }; });
+    this.hiss = make(2, () => noise);
+    // Hundreds of tiny snaps, thick at first and then thinner.
+    const snaps = (secs, perSecond, decay) => () => { let v = 0, f = .5; const h = low(); return t => { if (Math.random() < perSecond * Math.exp(-t / secs * 2.2) / rate) { v = .25 + Math.random() ** 3 * .75; f = decay * (.5 + Math.random()); } v *= Math.exp(-1 / (rate * f)); const x = noise() * v; return x - h(x, 1400); }; };
+    this.crackle = make(2, snaps(2, 95, .0035)); this.sizzle = make(2.8, snaps(2.8, 420, .0012));
+
+    this.bus = c.createGain(); this.bus.gain.value = .75; this.out = c.createDynamicsCompressor();
+    Object.entries({ threshold: -12, knee: 10, ratio: 6, attack: .002, release: .22 }).forEach(([k, v]) => this.out[k].value = v);
+    // The echo of a city: a few clear slaps from the buildings, inside a soft tail.
+    const room = c.createConvolver(), wet = c.createGain(), slaps = [[.13, .5], [.24, .38], [.41, .3], [.68, .2]];
+    room.buffer = make(2.6, side => { const f = low(); return t => {
+      let a = .16 * Math.exp(-t / .6) * Math.min(1, t / .05);
+      for (const [at, v] of slaps) { const d = t - at - side * .017; if (d > 0) a += v * Math.exp(-d / .012); }
+      return f(noise() * a, 2600 * Math.exp(-t / .9) + 250);
+    }; }, 2);
+    wet.gain.value = .5;
+    this.bus.connect(this.out); this.bus.connect(room).connect(wet).connect(this.out); this.out.connect(c.destination);
   },
-  burst(f) {
-    if (!this.on) return;
-    const t = this.ctx.currentTime + .08;
-    this.hit(t, 420 - f.size * 90, .9 + f.size * .35, .45 + f.size * .15);
-    if (f.spark === 'crackle') for (let i = 0; i < 26; i++) this.hit(t + .75 + Math.random() * 1.3, 3500, .035, .1, 'highpass');
+
+  // Plays one sound. where: -1 left to 1 right. shape: a filter as [type, from, to, seconds].
+  play(buffer, at, vol, where, { rate = 1, shape, fade } = {}) {
+    const c = this.ctx, s = c.createBufferSource(), v = c.createGain(); let end = s;
+    s.buffer = buffer; s.playbackRate.value = rate; v.gain.setValueAtTime(vol, at);
+    if (shape) { const f = c.createBiquadFilter(), [type, a, b, secs] = shape; f.type = type; f.Q.value = 1.2; f.frequency.setValueAtTime(a, at); f.frequency.exponentialRampToValueAtTime(b, at + secs); end = end.connect(f); }
+    if (fade) { v.gain.setValueAtTime(.0001, at); v.gain.exponentialRampToValueAtTime(vol, at + fade * .35); v.gain.exponentialRampToValueAtTime(.0001, at + fade); }
+    end = end.connect(v);
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(where, -1, 1) * .65; end = end.connect(p); }
+    end.connect(this.bus); s.start(at); if (fade) s.stop(at + fade);
+  },
+
+  follow(field) {
+    const where = b => b.x / field.w * 2 - 1;
+    field.onlaunch = b => this.on && this.lift(b, where(b)); field.onburst = b => this.on && this.burst(b, where(b));
+  },
+  lift(b, where) {
+    const t = this.ctx.currentTime + .02, vol = .3 + b.f.size * .1;
+    this.play(this.thump, t, vol * b.k ** .5, where * .5, { rate: rnd(1.12, .9) });
+    this.play(this.hiss, t + .05, .05, where, { shape: ['bandpass', 1100, rnd(3400, 2400), b.rise], fade: b.rise });
+  },
+  burst(b, where) {
+    // Light arrives before sound, so the boom is a little late.
+    const { size, spark } = b.f, t = this.ctx.currentTime + rnd(.13, .08), big = [.6, .8, 1][size] * b.k ** .6;
+    const boom = (at, vol, rate) => this.play(this.booms[Math.floor(Math.random() * 3)], at, vol, where, { rate: rate * rnd(1.08, .93) });
+    boom(t, big, (/willow|palm/.test(spark) ? .85 : 1) * (1.5 - big * .55));
+    if (/ring|heart/.test(spark)) for (const n of [1, 2]) boom(t + STAGGER * n, big * (.5 - n * .1), 1.5 + n * .2);
+    if (spark === 'crossette') for (let i = 0; i < 4; i++) boom(t + .85 + i * rnd(.035, .015), big * .24, 2.1);
+    if (spark === 'crackle') this.play(this.crackle, t + .6, .85 * b.k ** .5, where, { rate: rnd(1.1, .9) });
+    else this.play(this.sizzle, t + .15, (/willow|palm|crossette/.test(spark) ? .3 : .1) * b.k ** .5, where, { rate: /willow|palm/.test(spark) ? .9 : 1.3 });
   },
 };

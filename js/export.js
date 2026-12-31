@@ -36,7 +36,7 @@ function recordVideo(reel, job) {
   if (!type) return Promise.reject(new Error('This browser cannot record video. Try a GIF.'));
   return new Promise((resolve, reject) => {
     const stream = reel.canvas.captureStream(30), parts = []; let tap = null;
-    if (Sound.on) { tap = Sound.ctx.createMediaStreamDestination(); Sound.out.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]); reel.field.onburst = b => Sound.burst(b.f); }
+    if (Sound.on) { tap = Sound.ctx.createMediaStreamDestination(); Sound.out.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]); Sound.follow(reel.field); }
     const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 });
     // A hidden tab draws no frames, so the recording waits for the visitor to come back.
     const watch = () => { if (rec.state !== 'inactive') document.hidden ? rec.pause() : rec.resume(); };

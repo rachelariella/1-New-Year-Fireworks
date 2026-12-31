@@ -100,6 +100,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
+| Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
 | Panel end | After step 4: the main button, then the sound button, in one row. It scrolls with the steps and is never sticky. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
@@ -141,6 +142,13 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 - Rings and hearts open in three layers, one after another from the outside in.
 - A crossette is a set of comets that drop glittering embers, then each split into a cross of four.
 - With reduced motion on, sparks and drones fade in and out in place.
+
+## Sound
+
+- Sound is off until the visitor turns it on. It is made in the browser, with no audio files.
+- Each firework has a launch thump, a rising hiss, then a crack and a deep boom that comes just after the light. Echoes from the buildings follow.
+- Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
+- Sparks add their own sound: Crackle snaps, Willow sizzles, Crossette cracks again when it splits, and Ring and Heart pop once for each layer.
 
 ## Words
 

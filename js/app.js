@@ -14,7 +14,7 @@ let queue = [], dronesAt = Infinity, drones = null;
 let run = null;         // While a show plays: { start, rehearsal }.
 
 const field = new Field($('fx')), preview = new Field($('preview'));
-field.onburst = b => Sound.burst(b.f);
+Sound.follow(field);
 
 /* Share codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
    Versions 1 to 3 had no city, and always show Singapore.
@@ -86,6 +86,7 @@ function render() {
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ') || 'White sparks';
   $('n').textContent = mine.length; $('unit').textContent = mine.length === 1 ? 'firework' : 'fireworks';
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
+  $('hint').classList.toggle('off', mine.length > 0);
   $('undo').disabled = !past.length; $('rehearse').disabled = !mine.length && !run; $('clear').disabled = !mine.length;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
@@ -126,6 +127,7 @@ function renderStrip() {
     const x = starts[i] * perSecond, y = lanes[i] * LANE + 2, long = SEQUENCES[f.seq][1] * perSecond;
     if (long) s += `<i class="long" style="left:${x}px;top:${y + TILE + 2}px;width:${Math.max(long, 14)}px"></i>`;
     s += `<button type="button" id="fw-${i}" data-i="${i}" style="left:${x}px;top:${y}px" aria-pressed="${i === sel}" aria-label="Firework ${i + 1} at ${starts[i].toFixed(1)} seconds: ${describe(f)}">${badge(f)}</button>`;
+    if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 12}px;top:${y - 9}px" aria-label="Remove firework ${i + 1}">×</button>`;
   });
   if (mine.length) {
     const step = gap < .6 ? 1 : 2;
@@ -188,10 +190,15 @@ function choose(i) {
   changed();
 }
 function move(by) { const to = sel + by; keep(); [mine[sel], mine[to]] = [mine[to], mine[sel]]; sel = to; changed(); $('fw-' + sel).scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-$('strip').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i === sel ? null : +b.dataset.i); };
+$('strip').onclick = e => { const b = e.target.closest('button'); if (b?.id === 'cut') remove(); else if (b) choose(+b.dataset.i === sel ? null : +b.dataset.i); };
 $('earlier').onclick = () => move(-1);
 $('later').onclick = () => move(1);
-$('remove').onclick = () => { keep(); mine.splice(sel, 1); choose(mine.length ? Math.min(sel, mine.length - 1) : null); };
+function remove() {
+  const n = sel + 1; keep(); mine.splice(sel, 1); choose(mine.length ? Math.min(sel, mine.length - 1) : null);
+  note(`Firework ${n} removed.`, { label: 'Undo', run: undo });
+}
+$('remove').onclick = remove;
+addEventListener('keydown', e => { if (/^(Delete|Backspace)$/.test(e.key) && sel !== null && body.dataset.mode === 'make' && !e.target.closest('textarea,select,dialog')) { e.preventDefault(); remove(); } });
 $('done').onclick = () => choose(null);
 $('waits').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); mine[sel].wait = +b.dataset.v; changed(); } };
 $('undo').onclick = undo;
@@ -202,7 +209,7 @@ $('launch').addEventListener('click', e => {
   const box = $('stage').getBoundingClientRect(), keyboard = e.detail === 0;
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
   if (run) stop();
-  field.fire({ ...design }, px, py); $('hint').classList.add('off');
+  field.fire({ ...design }, px, py);
   if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove one to add another.`);
   keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
 });
@@ -230,7 +237,7 @@ function stop() {
 $('rehearse').onclick = () => {
   if (run) return stop();
   choose(null); start({ show: mine.slice(), text: text(), city }, true);
-  $('hint').classList.add('off'); $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0;
+  $('rehearse').textContent = 'Stop'; $('head').hidden = false; $('strip').scrollLeft = 0;
 };
 function moveHead() {
   const strip = $('strip'), x = Math.max(0, Math.min(field.t - run.start, dronesAt === Infinity ? run.last : dronesAt - run.start)) * perSecond;
@@ -343,7 +350,6 @@ const live = document.createElement('p'); live.setAttribute('role', 'status'); l
 function sayMessage() { live.textContent = ''; live.textContent = 'The drones spell: ' + act.text; }
 
 markStep(); load(); $('city-pick').value = city; render(); resize(); open();
-if (mine.length) $('hint').classList.add('off');
 new ResizeObserver(resize).observe($('stage'));
 requestAnimationFrame(t => { before = t; frame(t); });
 }
