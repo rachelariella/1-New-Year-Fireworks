@@ -19,16 +19,17 @@ function paintCity(canvas, city = 0) {
   const rect = (cx, cz, a, b, yaw = 0) => turn([[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]], cx, cz, yaw);
   const round = (cx, cz, a, b, n, yaw = 0) => turn(Array.from({ length: n }, (_, i) => [Math.cos((i + .5) / n * TAU) * a / 2, Math.sin((i + .5) / n * TAU) * b / 2]), cx, cz, yaw);
 
+  // near: a landmark that keeps its full light at any distance.
   // A solid from footprint `a` at y0 to footprint `b` at y1. y1 can hold one height for each corner.
   const taken = [], reach = f => [0, 1].flatMap(m => { const v = f.map(p => p[m]); return [Math.min(...v), Math.max(...v)]; });
-  function solid(a, b, y0, y1, { lit = .3, tone = 0, order = 0, low = .45 } = {}) {
+  function solid(a, b, y0, y1, { lit = .3, tone = 0, order = 0, low = .45, near = false } = {}) {
     const n = a.length, cx = a.reduce((s, p) => s + p[0], 0) / n, cz = a.reduce((s, p) => s + p[1], 0) / n;
     if (y0 === 0) taken.push(reach(a));
-    const top = i => Array.isArray(y1) ? y1[i] : y1, far = clamp((cz - 50) / 520, 0, 1) ** .75;
+    const top = i => Array.isArray(y1) ? y1[i] : y1, far = near ? 0 : clamp((cz - 50) / 520, 0, 1) ** .75;
     put(cz + order, () => {
       const shade = k => mix(mix('#060b1c', '#38559c', clamp(k + tone, 0, 1)), '#070e25', far * .82);
       // Buildings behind the shore darken toward the ground, so that they stand on the land.
-      const foot = cz > 70 && y0 === 0 ? .6 : 0;
+      const foot = !near && cz > 70 && y0 === 0 ? .6 : 0;
       if (!Array.isArray(y1) && y1 < CAM) poly(b.map(([x, z]) => P(x, y1, z)), shade(.62));
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, [x1, z1] = a[i], [x2, z2] = a[j], mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
@@ -116,9 +117,9 @@ function singapore({ g, r, S, P, put, mix, poly, dot, line, turn, rect, round, s
   /* Marina Bay Sands: three towers that lean in as they rise, under one long deck */
   const MX = -262, MZ = 60, yaw = .14;
   const sands = (o, a, b) => { const [c] = turn([[o, 0]], MX, MZ, yaw); return rect(c[0], c[1], a, b, yaw); };
-  for (const o of [-122, -8, 106]) solid(sands(o, 72, 62), sands(o, 64, 28), 0, 194, { lit: .5, tone: .12 });
+  for (const o of [-122, -8, 106]) solid(sands(o, 72, 62), sands(o, 64, 28), 0, 194, { lit: .5, tone: .46, low: .8, near: true });
   const deck = k => turn(Array.from({ length: 36 }, (_, i) => { const t = i / 36 * TAU, c = Math.cos(t), s = Math.sin(t); return [12 + 186 * k * Math.sign(c) * Math.abs(c) ** .55, 21 * k * Math.sign(s) * Math.abs(s) ** .8]; }), MX, MZ, yaw);
-  solid(deck(.93), deck(1), 195, 209, { lit: 0, tone: .34, order: -90 });
+  solid(deck(.93), deck(1), 195, 209, { lit: 0, tone: .7, low: .85, near: true, order: -90 });
   put(MZ - 95, () => { for (let i = 0; i <= 24; i++) { const [p] = turn([[-168 + i * 15, -20]], MX, MZ, yaw); dot(P(p[0], 197, p[1]), .9, '#dfe9ff', .9); } });
 
   /* The business district */

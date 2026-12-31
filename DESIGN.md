@@ -133,7 +133,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Add a city at the end of `CITIES` in `js/city.js`. Share links store its place in that list. The menu sorts the names from A to Z by itself. Singapore is the default.
 - Buildings are solid shapes in real perspective, in `js/city.js`. Sizes there are in metres.
 - Keep the drawing simple: flat faces with no outlines, few windows, and no windows on the far buildings. Each city has a few clear landmarks and some plain buildings.
-- Light comes from the left: a bright side, a middle front and a dark side. The farther back a building is, the darker it is, so the front row stands out.
+- Light comes from the left: a bright side, a middle front and a dark side. The farther back a building is, the darker it is, so the front row stands out. Marina Bay Sands keeps its full light, because it leads the Singapore skyline.
 - Buildings never cut into each other. Plain ones use `plain` or `block`, which keep clear of the landmarks.
 - City lights stay dim (`GLOW` in `js/city.js`, 45%), so that the fireworks and drones are the brightest things on screen.
 - Keep every city navy. Only window lights, the Statue of Liberty's torch and Tokyo Tower are warm.
