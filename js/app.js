@@ -53,8 +53,10 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
     const d = s.design, was = decode(s.code);
     const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
-    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: d.spark, c, size: d.size, seq: SEQUENCES[d.seq] ? d.seq : 0 };
-    if (was) { mine = was.show; $('message').value = was.text; }
+    // The visitor's own palms become crossettes. Shared links keep theirs.
+    const renew = s => s === 'palm' ? 'crossette' : s;
+    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: renew(d.spark), c, size: d.size, seq: SEQUENCES[d.seq] ? d.seq : 0 };
+    if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; }
   } catch {}
 }
 
@@ -62,7 +64,7 @@ function load() {
 const tile = (id, icon, v) => `<button type="button" id="${id}" data-v="${v}"><svg viewBox="0 0 9 9" aria-hidden="true">${
   ICONS[icon].split(' ').map((row, y) => Array.from(row, (c, x) => `<circle cx="${x + .5}" cy="${y + .5}" r=".34"${c === '#' ? ' class="on"' : ''}/>`).join('')).join('')
 }</svg>${cap(icon)}</button>`;
-$('sparks').innerHTML = SPARKS.map(s => tile('spark-' + s, s, s)).join('');
+$('sparks').innerHTML = SPARK_PICKS.map(s => tile('spark-' + s, s, s)).join('');
 $('sequences').innerHTML = SEQUENCES.map(([n], i) => tile('seq-' + i, n, i)).join('');
 $('waits').innerHTML = WAITS.map((n, i) => `<button type="button" id="wait-${i}" data-v="${i}">${n}</button>`).join('');
 
@@ -103,7 +105,7 @@ function badge(f) {
   const colors = paints(f.c), n = colors.length, px = [18, 23, 28][f.size];
   return `<svg viewBox="0 0 9 9" width="${px}" height="${px}" aria-hidden="true">` + ICONS[f.spark].split(' ').map((row, y) => Array.from(row, (c, x) => {
     if (c !== '#') return '';
-    const slot = f.spark === 'palm' || f.spark === 'willow' ? x % n : f.spark === 'ring' ? Math.floor(y / 9 * n) : n - 1 - Math.min(n - 1, Math.floor(Math.hypot(x - 4, y - 4) / 5 * n));
+    const slot = /palm|willow|crossette/.test(f.spark) ? x % n : f.spark === 'ring' ? Math.floor(y / 9 * n) : n - 1 - Math.min(n - 1, Math.floor(Math.hypot(x - 4, y - 4) / 5 * n));
     return `<circle cx="${x + .5}" cy="${y + .5}" r=".42" fill="${colors[slot]}"/>`;
   }).join('')).join('') + '</svg>';
 }
@@ -243,6 +245,42 @@ function note(msg, action) {
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.style.cssText = 'margin-left:14px;text-decoration:underline'; b.onclick = () => { action.run(); n.hidden = true; }; n.append(b); }
   clearTimeout(noteTimer); noteTimer = setTimeout(() => n.hidden = true, 6000);
 }
+/* Saving a video or a GIF */
+const SHAPES = [['Wide', 16, 9], ['Tall', 9, 16]];
+let shape = 0, job = null, file = null;
+$('shapes').innerHTML = SHAPES.map(([n], i) => `<button type="button" id="shape-${i}" data-v="${i}" aria-pressed="${i === shape}">${n}</button>`).join('');
+$('shapes').onclick = e => { const b = e.target.closest('button'); if (!b) return; shape = +b.dataset.v; for (const x of $('shapes').children) x.setAttribute('aria-pressed', x === b); };
+async function make(kind) {
+  if (run) stop();
+  const show = mine.slice(), [, a, b] = SHAPES[shape], long = kind === 'GIF' ? 480 : 1280, w = a > b ? long : long * 9 / 16, h = a > b ? long * 9 / 16 : long;
+  const reel = new Reel({ show, text: text() }, schedule(show), w, h), box = $('export'), mine2 = job = { cancelled: false, progress(q, left) {
+    $('bar-fill').style.width = `${Math.min(100, q * 100)}%`;
+    if (left !== undefined) $('export-note').textContent = `About ${Math.ceil(Math.max(0, left))} seconds left. Keep this page open.`;
+  } };
+  file = null; $('export-title').textContent = `Making your ${kind === 'GIF' ? 'GIF' : 'video'}`; $('export-note').textContent = 'Keep this page open.';
+  $('bar-fill').style.width = 0; $('bar-track').hidden = false; $('export-save').hidden = true; $('export-close').textContent = 'Cancel';
+  $('export-view').replaceChildren(reel.canvas); box.showModal();
+  try {
+    const blob = await (kind === 'GIF' ? recordGif : recordVideo)(reel, mine2);
+    if (!blob || mine2.cancelled) return;
+    file = { blob, name: `fireworks-show.${blob.type.split('/')[1]}` };
+    const view = document.createElement(kind === 'GIF' ? 'img' : 'video'); view.src = URL.createObjectURL(blob);
+    if (kind === 'GIF') view.alt = 'Your fireworks show'; else { view.controls = view.loop = view.autoplay = view.playsInline = true; view.muted = !Sound.on; }
+    $('export-view').replaceChildren(view); $('export-title').textContent = `Your ${kind === 'GIF' ? 'GIF' : 'video'} is ready`;
+    $('export-note').textContent = `${(blob.size / 1e6).toFixed(1)} MB, ${file.name.split('.').pop().toUpperCase()}`;
+    $('export-save').textContent = kind === 'GIF' ? 'Save GIF' : 'Save video'; $('export-save').hidden = false; $('export-save').focus();
+  } catch (e) { $('export-title').textContent = 'That did not work'; $('export-note').textContent = e.message; }
+  $('bar-track').hidden = true; $('export-close').textContent = 'Close';
+}
+$('make-video').onclick = () => make('video');
+$('make-gif').onclick = () => make('GIF');
+$('export-close').onclick = () => $('export').close();
+$('export').addEventListener('close', () => { if (job) job.cancelled = true; const v = $('export-view').firstChild; if (v?.src) URL.revokeObjectURL(v.src); $('export-view').replaceChildren(); });
+$('export-save').onclick = async () => {
+  try { await saveFile(file.blob, file.name); }
+  catch (e) { if (e.name !== 'AbortError') $('export-note').textContent = 'The file was not saved. Try again.'; }
+};
+
 let ownHash = '';
 async function share(show, msg) {
   ownHash = '#' + encode(show, msg);

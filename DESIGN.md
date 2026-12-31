@@ -11,7 +11,7 @@ Follow this file for each new screen or control. The values live in `:root` in `
 3. **Bright color means a firework.** Spark colors appear only in the sky, the swatches and the timeline.
 4. **Dots are the motif.** Spark icons, the timeline, city windows and drone letters are all made of round dots. Draw new graphics the same way.
 5. **Leave things out.** One main button and short labels per card. No icons where a word works.
-6. **One panel, one order.** All controls live in one panel, read from top to bottom: design a firework, your show, drone message, play. Do not split it.
+6. **One panel, one order.** All controls live in one panel, read from top to bottom: design a firework, your show, drone message, save and share, play. Do not split it.
 
 ## Color
 
@@ -94,6 +94,8 @@ One family: **Geist Mono**, served from `fonts/`.
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
 | Preview | A white button with a hairline border. It plays the show beside the panel, and a thin ink line moves along the timeline. |
+| Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
+| Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Panel footer | Always visible: the main button, then text buttons, in one row. |
 | Note | A small card at the top center that leaves after 6 seconds. |
@@ -121,7 +123,8 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 - Drones move as one flock. They lift off in a wave, fly as a ribbon, then turn into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
 - Drone paths start and end gently. Never use linear or random movement for a drone.
 - The finished message floats as one sheet, so the letters keep their shape.
-- A ring opens in three layers, one after another from the outside in.
+- Rings and hearts open in three layers, one after another from the outside in.
+- A crossette is a set of comets that drop glittering embers, then each split into a cross of four.
 - With reduced motion on, sparks and drones fade in and out in place.
 
 ## Words

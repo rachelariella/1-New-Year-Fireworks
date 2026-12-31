@@ -8,6 +8,7 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 - `js/dots.js`: the spark icons and the drone letters.
 - `js/engine.js`: fireworks, launch sequences, drones, sky and sound.
 - `js/city.js`: the 3D Singapore skyline and the bay.
+- `js/export.js`: saves a show as a video or a GIF, in the browser.
 - `js/app.js`: controls, the show editor, the finale, saving and share links.
 
 A share link holds the whole show, message included, so anyone with the link can read the message. The visitor's own show is saved only in their browser.

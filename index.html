@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fireworks maker</title>
-<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D Singapore skyline. The show appears on a timeline with a preview.">
+<meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence, colors and size, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D Singapore skyline. The show appears on a timeline with a preview, and can be saved as a video or a GIF.">
 <meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04070f">
@@ -69,10 +69,17 @@
       <div class="row"><h2><i>3</i> <label for="message">Drone message</label></h2><span id="left">0/72</span></div>
       <textarea id="message" rows="2" maxlength="72" placeholder="Happy New Year 2027"></textarea>
     </section>
+    <section aria-labelledby="l-save">
+      <div class="row"><h2 id="l-save"><i>4</i> Save and share</h2><div id="shapes" class="options" role="group" aria-label="Shape of the video or GIF"></div></div>
+      <div id="saves">
+        <button type="button" id="make-video" class="second">Video</button>
+        <button type="button" id="make-gif" class="second">GIF</button>
+        <button type="button" id="share" class="second">Copy link</button>
+      </div>
+    </section>
   </div>
   <footer>
     <button type="button" id="play" class="primary">Play the finale</button>
-    <button type="button" id="share" class="text">Copy link</button>
     <button type="button" id="sound" class="text" aria-pressed="false">Sound off</button>
   </footer>
 </main>
@@ -91,11 +98,20 @@
   <button type="button" id="edit" class="text">Edit show</button>
 </div>
 
+<dialog id="export" class="card" aria-labelledby="export-title">
+  <h2 id="export-title"></h2>
+  <div id="export-view"></div>
+  <div id="bar-track"><i id="bar-fill"></i></div>
+  <p id="export-note" role="status"></p>
+  <div id="export-buttons"><button type="button" id="export-save" class="primary" hidden>Save</button><button type="button" id="export-close" class="text">Cancel</button></div>
+</dialog>
+
 <div id="note" class="card" role="status" hidden></div>
 
 <script src="js/dots.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/city.js"></script>
+<script src="js/export.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

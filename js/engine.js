@@ -7,7 +7,9 @@ const COLORS = [
 ];
 const PICKS = [8, 2, 5, 9, 10];
 const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
-const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm'];
+// Share codes store a spark by its place too. Palm is no longer on offer, but old links still use it.
+const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm', 'crossette'];
+const SPARK_PICKS = SPARKS.filter(s => s !== 'palm');
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
@@ -23,6 +25,7 @@ const FEEL = {
   heart: { k: 2.6, g: .14, life: 2.4, tail: .1, w: 2.4 },
   crackle: { k: 2.3, g: .3, life: 2.6, tail: .12, w: 1.6 },
   palm: { k: 1.9, g: .5, life: 2.6, tail: .6, w: 3.6 },
+  crossette: { k: 1.9, g: .3, life: 2.5, tail: .34, w: 2.8 },
 };
 
 // The shells of one sequence. dx, dy: offset. k: size. at: delay. turn: start from a later color.
@@ -41,9 +44,9 @@ const LAYERS = {
   willow: [[[60, .85], [30, .6]], [[42, .85], [30, .64], [22, .42]]],
   crackle: [[[80, 1], [50, .8]], [[64, 1], [40, .8], [30, .58]]],
   ring: [[[54, 1], [40, .7], [26, .4]], [[54, 1], [40, .7], [26, .4]]],
-  heart: [[[64, 1], [34, .55]], [[64, 1], [44, .69], [24, .38]]],
+  heart: [[[64, 1], [46, .69], [28, .4]], [[64, 1], [46, .69], [28, .4]]],
 };
-// Seconds between the layers of a ring, which open one after another from the outside in.
+// Seconds between the layers of a ring or a heart, which open one after another from the outside in.
 const STAGGER = .34;
 function sparksOf(style, colors) {
   const out = [], add = (x, y, c) => out.push({ x, y, c, b: Math.random() * 3 | 0 });
@@ -51,6 +54,13 @@ function sparksOf(style, colors) {
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * TAU + rnd(.2), r = rnd(1, .75);
       for (let j = 0; j < 3; j++) add(Math.cos(a + rnd(.05, -.05)) * r * (1 - j * .1), Math.sin(a + rnd(.05, -.05)) * r * (1 - j * .1), i % Math.max(1, colors));
+    }
+    return out;
+  }
+  if (style === 'crossette') {
+    for (const [n, r, off] of [[13, 1, 0], [7, .52, .4]]) for (let i = 0; i < n; i++) {
+      const a = (i + off) / n * TAU + rnd(.12, -.12), q = r * rnd(1.05, .88);
+      add(Math.cos(a) * q, Math.sin(a) * q, i % Math.max(1, colors));
     }
     return out;
   }
@@ -70,8 +80,10 @@ function sparksOf(style, colors) {
   return out;
 }
 
+// A canvas that is not on the page has its size in `fixed`.
+const sizeOf = c => c.fixed ? { ...c.fixed, d: 1 } : { w: c.clientWidth, h: c.clientHeight, d: Math.min(devicePixelRatio || 1, 2) };
 function fit(canvas) {
-  const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+  const { w, h, d } = sizeOf(canvas);
   canvas.width = w * d; canvas.height = h * d;
   const g = canvas.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
   return { g, w, h };
@@ -124,7 +136,7 @@ class Field {
     }
     if (!b.hit) { b.hit = true; this.onburst?.(b); }
     const F = FEEL[b.f.spark], real = age - b.rise;
-    const wait = b.f.spark === 'ring' && !calm.matches ? STAGGER : 0;
+    const wait = /ring|heart/.test(b.f.spark) && !calm.matches ? STAGGER : 0;
     if (real > F.life + wait * 2) return false;
     // Reduced motion: hold one open burst and fade it in and out.
     const age0 = calm.matches ? F.life * .4 : real;
@@ -140,6 +152,7 @@ class Field {
     // The path has a closed form, so a tail is the same formula at an earlier time.
     const speed = b.R * F.k, fall = b.R * F.g / F.k, scale = clamp(b.R / 150, .55, 1.3);
     const pos = (s, t) => { const e = (1 - Math.exp(-F.k * t)) / F.k; return [b.x + s.x * speed * e, b.y + s.y * speed * e + fall * (t - e)]; };
+    if (b.f.spark === 'crossette') { this.comets(b, age0, colors, fade, scale, pos); return true; }
     for (let slot = 0; slot < 3; slot++) for (let k = 0; k < 3; k++) {
       const t = age0 - slot * wait;
       if (t <= 0) continue;
@@ -168,6 +181,37 @@ class Field {
       }
     }
     return true;
+  }
+
+  // Comets that drop embers as they fly. Each one then splits into a cross of four.
+  comets(b, t, colors, fade, scale, pos) {
+    const { g } = this, split = .85, step = .045, glowFor = 1.15, drag = 3, F = FEEL.crossette;
+    const path = (at, width, alpha) => { g.globalAlpha = alpha * fade; g.lineWidth = width * scale; g.beginPath(); at.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); };
+    b.sparks.forEach((s, n) => {
+      const own = colors[s.c % colors.length], next = colors[(s.c + 1) % colors.length], noise = i => { const v = Math.sin(n * 71.3 + i * 37.7) * 9301; return v - Math.floor(v); };
+      g.fillStyle = own;
+      for (let i = 0, born = 0; born < Math.min(t, split); i++, born += step) for (const j of [0, 1]) {
+        const old = t - born, q = 1 - old / (glowFor * (.6 + noise(i + j * 50) * .4)); if (q <= 0) continue;
+        const [x, y] = pos(s, born), side = (noise(i + j * 90 + 9) - .5) * b.R * (.035 + old * .05), px = (1 + noise(i + j * 20) * 1.5) * scale;
+        g.globalAlpha = q * fade * (calm.matches ? .7 : rnd(1, .3)); g.fillRect(x + side - px / 2, y + side * .6 + old * old * b.R * .1 - px / 2, px, px);
+      }
+      if (t < split) {
+        const at = [0, .5, 1].map(q => pos(s, Math.max(0, t - F.tail * q)));
+        g.strokeStyle = own; path(at, F.w * 3.4, .13); path(at, F.w * .7, .5); path(at.slice(0, 2), F.w, .95);
+        g.globalAlpha = fade; g.fillStyle = '#fff8ea'; g.beginPath(); g.arc(...at[0], F.w * .85 * scale, 0, TAU); g.fill();
+        return;
+      }
+      const u = t - split, life = 1.2 + s.b * .2, alpha = u < life * .4 ? 1 : (1 - u / life) / .6; if (alpha <= 0) return;
+      const [x, y] = pos(s, split), turn = noise(3) * TAU / 4;
+      g.strokeStyle = next;
+      for (let m = 0; m < 4; m++) {
+        const a = turn + m * TAU / 4, go = v => { const e = (1 - Math.exp(-drag * v)) * b.R * .3; return [x + Math.cos(a) * e, y + Math.sin(a) * e + v * v * b.R * .09]; };
+        const at = [go(u), go(Math.max(0, u - .12)), go(Math.max(0, u - .24))];
+        path(at, F.w * 2.4, alpha * .13); path(at, F.w * .6, alpha * .9);
+        g.globalAlpha = alpha * fade; g.fillStyle = '#fff8ea'; g.beginPath(); g.arc(...at[0], F.w * .5 * scale, 0, TAU); g.fill();
+      }
+      if (u < .14) { g.globalAlpha = (1 - u / .14) * fade; g.beginPath(); g.arc(x, y, F.w * 2.2 * scale, 0, TAU); g.fill(); }
+    });
   }
 }
 

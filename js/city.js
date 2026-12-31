@@ -128,7 +128,7 @@ function paintCity(canvas) {
 
 // The bursts and drones, upside down on the bay.
 function reflect(canvas, field, active) {
-  const g = canvas.getContext('2d'), w = canvas.clientWidth, h = canvas.clientHeight;
+  const g = canvas.getContext('2d'), { w, h } = sizeOf(canvas);
   g.clearRect(0, 0, w, h);
   if (!active || !field.canvas.width) return;
   const sky = (field.h - h) / field.h * field.canvas.height;
