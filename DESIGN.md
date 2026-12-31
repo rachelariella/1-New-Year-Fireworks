@@ -141,8 +141,8 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
 - The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.
 - The finished message floats as one sheet, so the letters keep their shape.
-- Rings and hearts open in three layers, one after another from the outside in.
-- A crossette is a set of comets that drop glittering embers, then each split into a cross of four.
+- Hearts open in three layers, one after another from the outside in.
+- Crosses are comets that drop glittering embers, then each split into a cross of four.
 - With reduced motion on, sparks and drones fade in and out in place.
 
 ## Sound
@@ -150,11 +150,12 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Sound is off until the visitor turns it on. It is made in the browser, with no audio files.
 - Each firework has a launch thump, a rising hiss, then a crack and a deep boom that comes just after the light. Echoes from the buildings follow.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
-- Sparks add their own sound: Crackle snaps, Willow sizzles, Crossette cracks again when it splits, and Ring and Heart pop once for each layer.
+- Sparks add their own sound: Crackle snaps, Willow sizzles, Crosses crack again when they split, and Heart pops once for each layer.
 
 ## Words
 
 - Short, plain and friendly. Name the action: "Play the finale", "Copy link".
+- Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
 - Sequence names are one word: Single, Sweep, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.

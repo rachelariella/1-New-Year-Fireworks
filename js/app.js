@@ -57,16 +57,16 @@ function load() {
     const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
     // The visitor's own palms become crossettes. Shared links keep theirs.
     const renew = s => s === 'palm' ? 'crossette' : s;
-    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: renew(d.spark), c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
+    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: SPARK_PICKS.includes(renew(d.spark)) ? renew(d.spark) : 'peony', c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
 
 /* Controls */
-const tile = (id, icon, v) => `<button type="button" id="${id}" data-v="${v}"><svg viewBox="0 0 9 9" aria-hidden="true">${
+const tile = (id, icon, v, name = icon) => `<button type="button" id="${id}" data-v="${v}"><svg viewBox="0 0 9 9" aria-hidden="true">${
   ICONS[icon].split(' ').map((row, y) => Array.from(row, (c, x) => `<circle cx="${x + .5}" cy="${y + .5}" r=".34"${c === '#' ? ' class="on"' : ''}/>`).join('')).join('')
-}</svg>${cap(icon)}</button>`;
-$('sparks').innerHTML = SPARK_PICKS.map(s => tile('spark-' + s, s, s)).join('');
+}</svg>${cap(name)}</button>`;
+$('sparks').innerHTML = SPARK_PICKS.map(s => tile('spark-' + s, s, s, sparkName(s))).join('');
 $('sequences').innerHTML = SEQUENCE_PICKS.map(i => tile('seq-' + i, SEQUENCES[i][0], i)).join('');
 $('waits').innerHTML = WAITS.map((n, i) => `<button type="button" id="wait-${i}" data-v="${i}">${n}</button>`).join('');
 
@@ -137,7 +137,7 @@ function renderStrip() {
   $('track').innerHTML = s; $('track').style.cssText = `height:${high + 20}px;width:${mine.length ? `max(100% - 2 * var(--pad), ${wide}px)` : 'auto'}`;
   if (had) $(had)?.focus({ preventScroll: true });
 }
-const describe = f => [SEQUENCES[f.seq][0], f.spark, SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
+const describe = f => [SEQUENCES[f.seq][0], sparkName(f.spark), SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
 
 function renderEdit() {
   const on = sel !== null;

@@ -7,9 +7,10 @@ const COLORS = [
 ];
 const PICKS = [8, 2, 5, 9, 10];
 const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
-// Share codes store a spark by its place too. Palm is no longer on offer, but old links still use it.
+// Share codes store a spark by its place too. Ring and palm are no longer on offer, but old links still use them.
 const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm', 'crossette'];
-const SPARK_PICKS = SPARKS.filter(s => s !== 'palm');
+const SPARK_PICKS = SPARKS.filter(s => !/ring|palm/.test(s));
+const sparkName = s => s === 'crossette' ? 'crosses' : s;
 const SIZES = [['Small', .17], ['Medium', .26], ['Large', .37]];
 // Name, and the seconds from the first burst to the last. Share codes store the position, so only add at the end.
 const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .16], ['Rise', .9], ['Echo', 1]];
