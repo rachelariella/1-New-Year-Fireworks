@@ -215,10 +215,11 @@ function restore(s) {
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
   if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c: c.length ? c : FIRST().c, size, seq }; demo(); }
-  // An old firework can have a spark or a sequence that is no longer on offer. New fireworks do not take it over.
+  // An old firework can have a spark, a sequence or a color that is no longer on offer. New fireworks do not take it over.
   else {
     if (!SEQUENCE_PICKS.includes(design.seq)) design.seq = 0;
     if (!SPARK_PICKS.includes(design.spark)) design.spark = null;
+    design.c = design.c.filter(i => PICKS.includes(i)); if (!design.c.length) design.c = FIRST().c;
   }
   changed();
 }

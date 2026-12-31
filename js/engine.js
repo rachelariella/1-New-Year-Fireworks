@@ -5,7 +5,7 @@ const COLORS = [
   ['Violet', '#a98bff'], ['Blue', '#5b9dff'], ['Mint', '#5fe0b5'], ['White', '#fff4e0'],
   ['Yellow', '#ffd43b'], ['Green', '#4ade80'], ['Purple', '#b56bff'],
 ];
-const PICKS = [7, 8, 2, 5, 9, 10];
+const PICKS = [7, 2, 5, 9, 10];
 const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
 // Share codes store a spark by its place too. Ring, palm and crossette are no longer on offer, but old links still use them.
 const SPARKS = ['peony', 'willow', 'ring', 'heart', 'crackle', 'palm', 'crossette', 'bees'];

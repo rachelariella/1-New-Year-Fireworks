@@ -46,14 +46,13 @@ Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled d
 | Name | Value |
 |---|---|
 | White (default) | `#fff4e0` |
-| Yellow | `#ffd43b` |
 | Red | `#ff4560` |
 | Blue | `#5b9dff` |
 | Green | `#4ade80` |
 | Purple | `#b56bff` |
 
 - A firework takes one to three colors. The first color goes on the outside. White is the default, and it comes back when the last color goes.
-- These six are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
+- These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
 - Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
 - After any change to the share code, old versions must still open.
 - Version 5 of the code adds the sender's name. A link with no name stays version 4.
