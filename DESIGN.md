@@ -177,6 +177,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Keep it soft, as if heard from across the water: no sharp clicks, few high tones, and a long gentle tail.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.
 - Sparks add their own sound: Crackle snaps, Willow sizzles, Bees hum as they fly off, and Heart pops once for each layer.
+- A phone that can vibrate gives one short bump (about 20 to 40 ms) with each burst, and Crackle adds a few small ticks. It stops when the sound is off, and with reduced motion. An iPhone does not let a website vibrate.
 
 ## Words
 
