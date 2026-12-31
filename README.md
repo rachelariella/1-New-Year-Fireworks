@@ -11,6 +11,7 @@ Open `index.html` in a browser. There is nothing to install or build, and any st
 - `js/export.js`: saves a show as a video or a GIF, in the browser.
 - `js/mp4.js`: builds the MP4 file. The browser's own recorder is only the backup, because it can get stuck in Safari.
 - `js/count.js`: counts visits and fireworks (see below).
+- `js/aac/`: a sound encoder for videos, for browsers that have none (see its README).
 - `js/app.js`: controls, the show editor, the finale, saving and share links.
 
 A share link holds the whole show, with the message and the sender's name if there is one, so anyone with the link can read them. The visitor's own show is saved only in their browser.

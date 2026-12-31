@@ -58,22 +58,50 @@ function collect(Encoder, config) {
     async finish() { await inTime(encoder.flush(), 20, 'The video did not finish.'); if (fault) throw fault; return { packets, setup }; } };
 }
 
-// The sound of the show, made in one go from the list of launches and bursts.
+// The sound of the show, made in one go from the list of launches and bursts. It works with the site's own sound off too.
 async function encodeSound(events, seconds) {
   const c = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE), mix = Object.create(Sound);
   mix.setup(c); for (const [name, b, where, at] of events) { mix.at = at; mix[name](b, where); }
-  const heard = await inTime(c.startRendering(), 30, 'The sound did not finish.'), out = collect(AudioEncoder, SOUND_CODEC), sides = [heard.getChannelData(0), heard.getChannelData(1)];
+  const heard = await inTime(c.startRendering(), 30, 'The sound did not finish.'), sides = [heard.getChannelData(0), heard.getChannelData(1)];
+  if (await supports(self.AudioEncoder, SOUND_CODEC)) try { return await browserAac(sides); } catch (e) { console.warn(e); }
+  return inTime(ownAac(sides), 60, 'The sound did not finish.');
+}
+
+async function browserAac(sides) {
+  const out = collect(AudioEncoder, SOUND_CODEC), length = sides[0].length;
   try {
-    for (let i = 0; i < heard.length; i += RATE / 2) {
-      const n = Math.min(RATE / 2, heard.length - i), data = new Float32Array(n * 2); sides.forEach((s, k) => data.set(s.subarray(i, i + n), k * n));
+    for (let i = 0; i < length; i += RATE / 2) {
+      const n = Math.min(RATE / 2, length - i), data = new Float32Array(n * 2); sides.forEach((s, k) => data.set(s.subarray(i, i + n), k * n));
       const part = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / RATE * 1e6), data });
       out.encoder.encode(part); part.close(); out.check();
     }
-    const made = await out.finish(); made.setup ||= Uint8Array.of(0x11, 0x90); return made;
+    const made = await out.finish(); if (!made.packets.length) throw new Error('No sound came back.'); made.setup ||= AAC_SETUP; return made;
   } finally { out.close(); }
 }
+const AAC_SETUP = Uint8Array.of(0x11, 0x90);   // AAC-LC, 48 kHz, two channels.
 
-async function encodeVideo(reel, job, loud) {
+// Many iPhones cannot make AAC sound for a web page. This encoder comes with the site. See js/aac/README.md.
+async function ownAac(sides) {
+  const worker = new Worker('js/aac/worker.js'), waiting = new Map(); let id = 0;
+  const fail = message => { for (const [, no] of waiting.values()) no(new Error(message)); waiting.clear(); };
+  worker.onerror = () => fail('The sound encoder did not start.');
+  worker.onmessage = ({ data }) => { const [yes, no] = waiting.get(data.id) || []; waiting.delete(data.id); data.success ? yes?.(data.data) : no?.(data.error); };
+  const ask = (type, data, move = []) => new Promise((yes, no) => { waiting.set(++id, [yes, no]); worker.postMessage({ id, command: { type, data } }, move); });
+  try {
+    const { ctx, frameSize, extradata } = await ask('init', { numberOfChannels: 2, sampleRate: RATE, bitrate: SOUND_CODEC.bitrate }), jobs = [];
+    if (frameSize !== AAC) throw new Error('The sound encoder is not the right one.');
+    for (let at = 0; at < sides[0].length; at += AAC) {
+      const block = new Float32Array(AAC * 2); for (let i = 0; i < AAC; i++) { block[i * 2] = sides[0][at + i] || 0; block[i * 2 + 1] = sides[1][at + i] || 0; }
+      jobs.push(ask('encode', { ctx, audioData: block.buffer, timestamp: at }, [block.buffer]));
+    }
+    jobs.push(ask('flush', { ctx }));
+    const packets = (await Promise.all(jobs)).flatMap(r => r.packets).map(p => ({ data: new Uint8Array(p.encodedData), key: true }));
+    if (!packets.length) throw new Error('No sound came back.');
+    return { packets, setup: new Uint8Array(extradata) };
+  } finally { worker.terminate(); }
+}
+
+async function encodeVideo(reel, job) {
   const { w, h, field } = reel, out = collect(VideoEncoder, VIDEO_CODEC(w, h, reel.total)), events = [], where = b => b.x / field.w * 2 - 1, frames = Math.ceil(reel.total * FPS);
   field.onlaunch = b => events.push(['lift', b, where(b), reel.t]); field.onburst = b => events.push(['burst', b, where(b), reel.t]);
   try {
@@ -86,16 +114,17 @@ async function encodeVideo(reel, job, loud) {
       // Lets the page draw, and lets the encoder catch up.
       const since = performance.now(); do { await new Promise(r => setTimeout(r)); out.check(); if (performance.now() - since > 15000) throw new Error('The video did not finish.'); } while (out.encoder.encodeQueueSize > 4 && !job.cancelled);
     }
-    const video = await out.finish(), sound = loud && events.length ? await encodeSound(events, frames / FPS) : null;
+    const video = await out.finish(), seconds = frames / FPS;
+    // A video without its sound is better than no video.
+    const sound = events.length ? await encodeSound(events, seconds).catch(e => { console.warn(e); job.silent = true; return null; }) : null;
     if (!video.setup || video.packets.length !== frames) throw new Error('The video did not finish.');
     job.progress(1); return job.cancelled ? null : writeMp4(video, sound, w, h);
   } finally { out.close(); }
 }
 
-// Tries the best way first. fresh() gives a new reel for each try.
+// The browser's recorder is only for a browser that cannot make the video itself. fresh() gives a new reel for each try.
 async function makeVideo(fresh, job) {
-  const first = fresh(), sees = await supports(self.VideoEncoder, VIDEO_CODEC(first.w, first.h, first.total)), hears = await supports(self.AudioEncoder, SOUND_CODEC), loud = Sound.on;
-  if (sees && (hears || !loud)) try { return await encodeVideo(first, job, loud); } catch (e) { console.warn(e); }
-  try { return await recordVideo(fresh(), job); }
-  catch (e) { if (!sees || job.cancelled) throw e; console.warn(e); job.silent = loud; return encodeVideo(fresh(), job, false); }
+  const first = fresh(), sees = await supports(self.VideoEncoder, VIDEO_CODEC(first.w, first.h, first.total));
+  if (sees) try { return await encodeVideo(first, job); } catch (e) { console.warn(e); }
+  return recordVideo(fresh(), job);
 }
