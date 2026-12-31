@@ -20,7 +20,8 @@ Follow this file for each new screen or control. The values live in `:root` in `
 | Token | Value | Use |
 |---|---|---|
 | `--card` | `#f5f6f7` | Card background |
-| white | `#ffffff` | Selected tile, text field |
+| white | `#ffffff` | Buttons, text field |
+| `--pick` | `#1f52e0` | Icon and border of the selected spark or sequence, on a `#e3ebff` tile |
 | `--ink` | `#14161b` | Main text, large number, selected option |
 | `--muted` | `#5f646e` | Secondary text, options not selected |
 | `--line` | `#dfe2e7` | Hairlines and field borders |
@@ -28,7 +29,7 @@ Follow this file for each new screen or control. The values live in `:root` in `
 | `--navy` | `#14275a` | Main button, selected marks, focus ring |
 | `--navy-press` | `#0c1a40` | Main button on hover |
 
-Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled dots turn navy when the icon is selected.
+Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled dots turn blue (`--pick`) when the icon is selected.
 
 ### Sky
 
@@ -46,12 +47,13 @@ Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled d
 | Name | Value |
 |---|---|
 | White (default) | `#fff4e0` |
-| Red | `#ff4560` |
-| Blue | `#5b9dff` |
-| Green | `#4ade80` |
-| Purple | `#b56bff` |
+| Red | `#f4707f` |
+| Blue | `#82b1f8` |
+| Green | `#80dba0` |
+| Purple | `#c096f2` |
 
 - A firework takes one to three colors. The first color goes on the outside. White is the default, and it comes back when the last color goes.
+- Every firework has the medium size. There is no size option. Older shows and links keep their sizes.
 - These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
 - Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
 - After any change to the share code, old versions must still open.
@@ -88,7 +90,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Main button | Navy, white text, full width, 48px high. One per card. |
 | Text button | Muted text that turns ink on hover. For secondary actions. |
 | Option row | Words side by side. The selected word is ink with a 2px navy underline. |
-| Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
+| Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: pale blue tile, blue dots and a 2px blue border. |
 | Color button | "Reset", to the right of the swatches. It brings the color back to white only, and is off when that is so. Every visit starts with white. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |

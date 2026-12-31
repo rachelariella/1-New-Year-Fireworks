@@ -5,6 +5,7 @@ const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, MAX_NAME = 24,
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 // No spark is chosen at first, so the visitor picks the first firework. The first color is white.
+// The size is always medium (1). Older shows and links can hold the other sizes.
 const FIRST = () => ({ spark: null, c: [7], size: 1, seq: 0 });
 let design = FIRST();   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
@@ -65,7 +66,7 @@ function load() {
     const d = s.design, was = decode(s.code);
     // The visitor's own palms and crosses become bees, and pauses go. Shared links keep theirs.
     const renew = s => /palm|crossette/.test(s) ? 'bees' : s;
-    if (SIZES[d.size]) design = { spark: null, c: FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
+    design = { ...FIRST(), seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark), wait: Math.min(f.wait, 1) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
@@ -78,7 +79,6 @@ $('sparks').innerHTML = SPARK_PICKS.map(s => tile('spark-' + s, s, s, sparkName(
 $('sequences').innerHTML = SEQUENCE_PICKS.map(i => tile('seq-' + i, SEQUENCES[i][0], i)).join('');
 $('waits').innerHTML = WAITS.map((n, i) => `<button type="button" id="wait-${i}" data-v="${i}">${n}</button>`).join('');
 
-$('sizes').innerHTML = SIZES.map(([n], i) => `<button type="button" id="size-${i}" data-v="${i}">${n}</button>`).join('');
 
 function render() {
   const press = (box, on) => { for (const b of $(box).children) b.setAttribute('aria-pressed', on(b.dataset.v)); };
@@ -91,7 +91,6 @@ function render() {
   $('colors').innerHTML = swatches.map(i => { const [n, hex] = COLORS[i], on = design.c.includes(i);
     return `<button type="button" id="color-${i}" data-v="${i}" aria-label="${n}" title="${n}" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}><i style="--c:${hex}"></i></button>`; }).join('');
   if (had?.startsWith('color-')) $(had)?.focus({ preventScroll: true });
-  press('sizes', v => +v === design.size);
   $('color-count').textContent = `${design.c.length}/${MAX_COLORS}`;
   $('color-reset').disabled = design.c.join() === FIRST().c.join();
   $('color-names').textContent = design.c.map(i => COLORS[i][0]).join(' + ');
@@ -154,7 +153,7 @@ function renderStrip() {
   $('track').innerHTML = s; $('track').style.width = mine.length ? `${x + 68}px` : 'auto';
   if (had) $(had)?.focus({ preventScroll: true });
 }
-const describe = f => [SEQUENCES[f.seq][0], sparkName(f.spark), SIZES[f.size][0]].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
+const describe = f => [SEQUENCES[f.seq][0], sparkName(f.spark)].join(', ').toLowerCase() + ', ' + (f.c.map(c => COLORS[c][0]).join(' and ') || 'white').toLowerCase();
 
 function renderEdit() {
   const on = sel !== null;
@@ -170,7 +169,6 @@ let nextDemo = 0;
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); });
 pick('sequences', v => design.seq = +v);
 pick('sparks', v => design.spark = v);
-pick('sizes', v => design.size = +v);
 // Back to white only.
 $('color-reset').onclick = () => { if (sel !== null) keep(); design.c = FIRST().c; if (sel !== null) mine[sel].c = [...design.c]; changed(); demo(); };
 pick('colors', v => {
@@ -217,11 +215,12 @@ function restore(s) {
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
   if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c: c.length ? c : FIRST().c, size, seq }; demo(); }
-  // An old firework can have a spark, a sequence or a color that is no longer on offer. New fireworks do not take it over.
+  // An old firework can have a spark, a sequence, a color or a size that is no longer on offer. New fireworks do not take it over.
   else {
     if (!SEQUENCE_PICKS.includes(design.seq)) design.seq = 0;
     if (!SPARK_PICKS.includes(design.spark)) design.spark = null;
     design.c = design.c.filter(i => PICKS.includes(i)); if (!design.c.length) design.c = FIRST().c;
+    design.size = FIRST().size;
   }
   changed();
 }

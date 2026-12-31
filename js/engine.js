@@ -1,9 +1,9 @@
 // Canvas drawing: bursts, drones, the sky and the city.
 // Share codes store a color by its place here, so only add at the end. PICKS are the ones on offer.
 const COLORS = [
-  ['Gold', '#ffc65c'], ['Coral', '#ff7a59'], ['Red', '#ff4560'], ['Pink', '#ff8fc7'],
-  ['Violet', '#a98bff'], ['Blue', '#5b9dff'], ['Mint', '#5fe0b5'], ['White', '#fff4e0'],
-  ['Yellow', '#ffd43b'], ['Green', '#4ade80'], ['Purple', '#b56bff'],
+  ['Gold', '#ffc65c'], ['Coral', '#ff7a59'], ['Red', '#f4707f'], ['Pink', '#ff8fc7'],
+  ['Violet', '#a98bff'], ['Blue', '#82b1f8'], ['Mint', '#5fe0b5'], ['White', '#fff4e0'],
+  ['Yellow', '#ffd43b'], ['Green', '#80dba0'], ['Purple', '#c096f2'],
 ];
 const PICKS = [7, 2, 5, 9, 10];
 const paints = c => c.length ? c.map(i => COLORS[i][1]) : [COLORS[7][1]];
