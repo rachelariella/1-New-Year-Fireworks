@@ -17,19 +17,21 @@ Follow this file for each new screen or control. The values live in `:root` in `
 
 ### Interface
 
-| Token | Value | Use |
-|---|---|---|
-| `--card` | `#f5f6f7` | Card background |
-| white | `#ffffff` | Buttons, text field |
-| `--pick` | `#1f52e0` | Icon and border of the selected spark or sequence, on a `#e3ebff` tile |
-| `--ink` | `#14161b` | Main text, large number, selected option |
-| `--muted` | `#5f646e` | Secondary text, options not selected |
-| `--line` | `#dfe2e7` | Hairlines and field borders |
-| `--dot` | `#d3d7de` | Dots behind the timeline |
-| `--navy` | `#14275a` | Main button, selected marks, focus ring |
-| `--navy-press` | `#0c1a40` | Main button on hover |
+The panel has a light and a dark mode, and follows the phone or computer. The sky is always dark. Use the tokens, never a plain color, so that both modes stay right.
 
-Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled dots turn blue (`--pick`) when the icon is selected.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--card` | `#f5f6f7` | `#141a2a` | Card background |
+| `--field` | `#ffffff` | `#1f273b` | Buttons, text field |
+| `--ink` | `#14161b` | `#eef1f8` | Main text, selected option |
+| `--muted` | `#5f646e` | `#a5aec2` | Secondary text, options not selected |
+| `--line` | `#dfe2e7` | `#323c55` | Hairlines and field borders |
+| `--main` | `#14275a` | `#3157c4` | Main button, with white text |
+| `--mark` | `#14275a` | `#9db6ff` | Underlines, small icons, focus ring, selected marks |
+| `--pick` | `#1f52e0` | `#7f9fff` | Icon and border of the selected spark or sequence |
+| `--pick-bg` | `#e3ebff` | `#22315f` | Its tile |
+| `--empty`, `--full` | `#e1e4e9`, `#6b717d` | `#2b3449`, `#98a2b8` | Empty and filled dots of the icons |
+| `--red` | `#c0263a` | `#ff8a98` | Errors and the remove button |
 
 ### Sky
 
