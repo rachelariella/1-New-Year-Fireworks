@@ -104,7 +104,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Selected tile | Navy outline and a red ×. Drag it to move it; with a mouse, any tile can be dragged. The arrow keys move it too. Together, Next and Done show in the bar as white buttons. The chosen timing has a navy border. On phones they take the place of Preview and Reset, and Undo stays. |
 | Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
-| Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/10), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
+| Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/15), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
 | Note | A small card at the top center that slides in, and slides out after 3 seconds. Taps go through it to the sky, except on its button. |
 | End buttons | Three separate cards over the water, 16px apart: Play again, Copy link, Make your own. Each has a navy line icon and ink text, 52px high. On phones they share the width, with the icon above the name. |
 | Copy link window | Asks for a name (optional, 24 characters) and shows what the friend will see. The browser remembers the name. |
@@ -153,7 +153,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - An Echo is random too: one large burst, then four smaller ones close around it at random sizes, places and times.
 - Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side.
 - The place of the tap decides a random pattern, so the finale and shared links repeat it.
-- A show holds up to 10 fireworks. The count shows it, as in 5/10. At 10 the count turns red, and a tap on the sky shows a red error in place of a firework.
+- A show holds up to 15 fireworks. The count shows it, as in 5/15. At 15 the count turns red, and a tap on the sky shows a red error in place of a firework.
 - Fireworks play one after another: each one waits until the one before has nearly faded. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
