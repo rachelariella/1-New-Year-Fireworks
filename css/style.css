@@ -24,7 +24,8 @@ button:disabled{color:#9a9fa9;cursor:default}
 #launch{cursor:crosshair;-webkit-tap-highlight-color:transparent}
 #launch:focus-visible{outline:2px solid #fff;outline-offset:-6px}
 #hint{position:absolute;left:0;right:0;top:44%;padding:0 24px;text-wrap:balance;text-align:center;color:#c3cce2;pointer-events:none;transition:opacity .4s}
-#hint.off{opacity:0}
+/* The note "Choose a firework first" takes the place of the hint. */
+#hint.off,body:has(#note.ask:not([hidden])) #hint{opacity:0}
 #menu{display:none;position:absolute;right:12px;top:12px;min-height:44px;padding:0 16px;border-radius:var(--r-in);background:var(--card);color:var(--ink)}
 #jump{display:none}
 

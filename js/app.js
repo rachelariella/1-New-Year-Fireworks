@@ -83,6 +83,7 @@ $('sizes').innerHTML = SIZES.map(([n], i) => `<button type="button" id="size-${i
 function render() {
   const press = (box, on) => { for (const b of $(box).children) b.setAttribute('aria-pressed', on(b.dataset.v)); };
   $('demo-empty').hidden = !!design.spark;
+  if (design.spark && $('note').classList.contains('ask')) $('note').hidden = true;
   press('sparks', v => v === design.spark);
   press('sequences', v => +v === design.seq);
   // A show from an old link can hold a color that is no longer on offer. Show it while it is in use.
@@ -306,7 +307,8 @@ $('launch').addEventListener('click', e => {
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
   // A full show takes no more taps: nothing goes off, and a preview that is playing goes on.
   if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`, null, true);
-  if (!design.spark) return note('Choose a firework first.');
+  // The next tap on the sky closes this note again.
+  if (!design.spark) { const n = $('note'), open = !n.hidden && n.classList.contains('ask'); if (open) n.hidden = true; else { note('Choose a firework first.'); n.classList.add('ask'); } return; }
   if (run) stop();
   field.fire({ ...design }, px, py);
   keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
@@ -394,7 +396,7 @@ for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
 /* Sharing */
 let noteTimer;
 function note(msg, action, error = false) {
-  const n = $('note'); n.textContent = msg; n.classList.toggle('error', error); n.hidden = false;
+  const n = $('note'); n.textContent = msg; n.classList.toggle('error', error); n.classList.remove('ask'); n.hidden = false;
   // Each note slides in, also when it takes the place of another one. The style sheet slides it out.
   if (!calm.matches) n.animate([{ opacity: 0, translate: '0 -20px' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.style.cssText = 'margin-left:14px;text-decoration:underline'; b.onclick = () => { action.run(); n.hidden = true; }; n.append(b); }

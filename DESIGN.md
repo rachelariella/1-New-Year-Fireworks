@@ -105,7 +105,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
 | Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/15), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
-| Note | A small card at the top center that slides in, and slides out after 3 seconds. Taps go through it to the sky, except on its button. |
+| Note | A small card at the top center that slides in, and slides out after 3 seconds. Taps go through it to the sky, except on its button. "Choose a firework first" replaces the hint in the sky, and closes at the next tap or when a firework is chosen. |
 | End buttons | Three separate cards over the water, 16px apart: Play again, Copy link, Make your own. Each has a navy line icon and ink text, 52px high. On phones they share the width, with the icon above the name. |
 | Copy link window | Asks for a name (optional, 24 characters) and shows what the friend will see. The browser remembers the name. |
 | Gift card | "Sam made you a fireworks show", or "Someone" with no name. Then Play the show, and the sound button with its icon. |
