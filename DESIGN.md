@@ -55,6 +55,7 @@ Spark icons use `#e1e4e9` for empty dots and `#6b717d` for filled dots. Filled d
 - These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
 - Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
 - After any change to the share code, old versions must still open.
+- Version 5 of the code adds the sender's name. A link with no name stays version 4.
 
 ## Type
 
@@ -104,7 +105,11 @@ One family: **Geist Mono**, served from `fonts/`.
 | Remove | Red (`#c0263a`), and only for removing and errors. A round × on the selected timeline tile. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
 | Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/15), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
-| Note | A small card at the top center that leaves after 6 seconds. Taps go through it to the sky, except on its button. |
+| Note | A small card at the top center that slides in, and slides out after 3 seconds. Taps go through it to the sky, except on its button. |
+| End buttons | Three separate cards over the water, 16px apart: Play again, Copy link, Make your own. Each has a navy line icon and ink text, 52px high. On phones they share the width, with the icon above the name. |
+| Copy link window | Asks for a name (optional, 24 characters) and shows what the friend will see. The browser remembers the name. |
+| Gift card | "Sam made you a fireworks show", or "Someone" with no name. Then Play the show, and the sound button with its icon. |
+| No firework chosen | A visit and a reset start with no spark selected. The sky, the small preview and the timeline say to choose one first. |
 
 ## Layout
 
@@ -114,7 +119,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Under 760px, upright | Sky on top (38%), the same panel below it, in the same order. Step links (Design, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
-During the finale the panel leaves and the sky fills the screen. Nothing covers it while it plays. A tap or a key shows one small bar for four seconds, and the bar returns when the message is complete.
+During the finale the panel leaves and the sky fills the screen. Nothing covers it while it plays. A tap or a key shows the skip button for four seconds, and three buttons show when the message is complete.
 
 ## Skylines
 

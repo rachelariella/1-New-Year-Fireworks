@@ -7,7 +7,7 @@
   --r-card:24px;--r-in:12px;--gap:16px;--pad:20px;--panel:380px;
 }
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
+[hidden]:not(#note){display:none!important}
 html,body{height:100%;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;overflow:hidden;background:var(--sky-top);color:var(--ink);color-scheme:light;font:400 14px/1.45 "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -57,9 +57,11 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #cards footer .primary{flex:1;margin:0;min-height:40px}
 #sound{flex:none;width:44px;height:44px;margin:-2px -12px -2px 0;display:grid;place-items:center;color:var(--muted)}
 #sound[aria-pressed=true]{color:var(--navy)}
-#sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .waves{display:none}
+[aria-pressed=true]>svg .mute,[aria-pressed=false]>svg .waves{display:none}
 
-#preview{display:block;width:100%;height:88px;margin-top:10px;border-radius:var(--r-in);background:linear-gradient(var(--sky-top),var(--sky-low))}
+#demo{position:relative;margin-top:10px}
+#demo-empty{position:absolute;inset:0;display:grid;place-items:center;color:#c3cce2}
+#preview{display:block;width:100%;height:88px;border-radius:var(--r-in);background:linear-gradient(var(--sky-top),var(--sky-low))}
 #sparks,#sequences{display:grid;margin:4px -8px 0}
 #sparks{grid-template-columns:repeat(5,minmax(0,1fr))}
 #sequences{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -113,7 +115,7 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #timing .options{gap:12px}
 #timing p{color:var(--muted)}
 textarea{display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
-textarea::placeholder{color:#737986}
+textarea::placeholder,#send input::placeholder{color:#737986}
 .primary{display:block;width:100%;min-height:48px;margin-top:16px;border-radius:var(--r-in);background:var(--navy);color:#fff}
 .primary:hover{background:var(--navy-press)}
 .text{min-height:44px;color:var(--muted)}
@@ -122,6 +124,13 @@ textarea::placeholder{color:#737986}
 #saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 #saves button{min-height:44px;padding:0 8px}
 #steps section[aria-labelledby=l-save] .row{margin-top:-10px}
+#send{width:min(340px,calc(100% - 32px));border:0;color:var(--ink)}
+#send::backdrop{background:#04070fcc}
+#send h2{font-size:20px;letter-spacing:-.03em}
+#send label{display:block;margin-top:14px;color:var(--muted)}
+#send input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font:inherit;font-size:16px}
+#send p{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#send .text{display:block;width:100%;margin:6px 0 -10px}
 #export{width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;color:var(--ink)}
 #export::backdrop{background:#04070fcc}
 #export h2{font-size:20px;letter-spacing:-.03em}
@@ -134,11 +143,17 @@ textarea::placeholder{color:#737986}
 #export-buttons .primary{margin:0;width:auto;padding:0 24px}
 
 #gift{position:fixed;left:50%;top:50%;width:min(340px,calc(100% - 32px));transform:translate(-50%,-50%);text-align:center}
-#gift h2{font-size:20px;letter-spacing:-.03em;line-height:1.25}
-#gift p{margin-top:8px;color:var(--muted)}
-#gift .text{margin:6px 0 -10px}
-#bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:20px;padding:0 20px;border-radius:16px;white-space:nowrap}
-#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;overflow-wrap:anywhere;z-index:2;pointer-events:none}
+#gift h2{font-size:20px;letter-spacing:-.03em;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+#gift .text{display:inline-flex;align-items:center;gap:8px;margin:6px 0 -10px}
+#gift-sound[aria-pressed=true] svg{color:var(--navy)}
+#bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:16px;white-space:nowrap}
+#bar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:16px;background:var(--card);color:var(--ink)}
+#bar button:hover{background:#fff}
+#bar button:focus-visible{outline-color:#fff}
+#bar svg{flex:none;color:var(--navy)}
+#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;overflow-wrap:anywhere;z-index:2;pointer-events:none;transition:opacity .3s,translate .3s cubic-bezier(.2,.8,.3,1),visibility .3s}
+#note[hidden]{opacity:0;visibility:hidden;translate:0 -20px}
+#note[hidden] button{pointer-events:none}
 /* A tap on a note goes to the sky behind it. Only its button takes taps. */
 #note button{pointer-events:auto}
 #note.error{color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
@@ -168,13 +183,15 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 @media(max-width:759px) and (min-height:501px),(max-width:759px) and (orientation:portrait){
   body[data-mode=make] #stage{bottom:auto;height:38dvh}
   #cards{inset:38dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
-  #preview{display:none}
+  #demo{display:none}
   /* No room for a third row: while a firework is selected, its timing takes the place of the other buttons. */
   #deck{flex-wrap:nowrap}
   #deck #timing{flex:1;margin:0;order:1}
   #deck.editing :is(#count,#rehearse,#reset){display:none}
   #top{padding-block:4px}
-  #bar{gap:16px;padding:0 16px}
+  /* Three equal buttons, with the icon above the name. */
+  #bar{gap:12px;width:calc(100% - 32px);justify-content:center}
+  #bar button{flex:1 1 0;max-width:180px;flex-direction:column;gap:4px;min-height:68px;padding:8px 4px;font-size:13px;line-height:1.25;white-space:normal}
   /* With the menu hidden, the sky gets the whole screen. */
   body[data-menu=closed] #cards{display:none}
   body[data-mode=make][data-menu=closed] #stage{height:100dvh}
@@ -213,5 +230,5 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   #timing button{font-size:13px}
   #saves button{padding-inline:0;font-size:13px;white-space:nowrap}
 }
-@media(max-width:359px){#bar{gap:12px;padding:0 12px;font-size:13px}}
+@media(max-width:359px){#bar{gap:8px;width:calc(100% - 24px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

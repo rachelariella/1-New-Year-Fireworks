@@ -18,7 +18,7 @@
   <canvas id="water" aria-hidden="true"></canvas>
   <button id="launch" type="button" aria-label="Launch a firework in the sky"></button>
   <button type="button" id="menu" aria-expanded="true" aria-controls="steps">Hide menu</button>
-  <p id="hint">Tap anywhere on the sky to blast your fireworks</p>
+  <p id="hint"></p>
 </div>
 
 <main id="cards" class="card">
@@ -31,7 +31,7 @@
     </nav>
     <section id="design" aria-labelledby="title">
       <h2><i>1</i> <span id="title">Choose a firework</span></h2>
-      <canvas id="preview" aria-hidden="true"></canvas>
+      <div id="demo"><canvas id="preview" aria-hidden="true"></canvas><p id="demo-empty">Pick a spark</p></div>
       <div class="group">
       <h3 id="l-spark">Spark</h3>
       <div id="sparks" role="group" aria-labelledby="l-spark"></div>
@@ -76,17 +76,27 @@
 
 <section class="card" id="gift" aria-labelledby="l-gift">
   <h2 id="l-gift">Someone made you a fireworks show</h2>
-  <p>It ends with a message in the sky.</p>
   <button type="button" id="gift-play" class="primary">Play the show</button>
-  <button type="button" id="gift-sound" class="text" aria-pressed="true">Sound on</button>
+  <button type="button" id="gift-sound" class="text" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span id="sound-word">Sound on</span></button>
 </section>
 
-<div class="card" id="bar">
-  <button type="button" id="skip" class="text">Skip to message</button>
-  <button type="button" id="again" class="text">Play again</button>
-  <button type="button" id="share2" class="text">Copy link</button>
-  <button type="button" id="edit" class="text">Edit show</button>
+<div id="bar">
+  <button type="button" id="skip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/></svg><span>Skip to message</span></button>
+  <button type="button" id="again"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.8M4.5 4.3v4.5H9"/></svg><span>Play again</span></button>
+  <button type="button" id="share2"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg><span>Copy link</span></button>
+  <button type="button" id="edit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.8 2.8M15.2 15.2L18 18M18 6l-2.8 2.8M8.8 15.2L6 18"/></svg><span>Edit show</span></button>
 </div>
+
+<dialog id="send" class="card" aria-labelledby="send-title">
+  <form method="dialog">
+    <h2 id="send-title">Copy link</h2>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="24" autocomplete="given-name" placeholder="Optional">
+    <p id="send-as"></p>
+    <button type="submit" id="send-copy" class="primary">Copy link</button>
+    <button type="button" id="send-close" class="text">Cancel</button>
+  </form>
+</dialog>
 
 <dialog id="export" class="card" aria-labelledby="export-title">
   <h2 id="export-title"></h2>

@@ -1,17 +1,18 @@
 {
 const $ = id => document.getElementById(id), body = document.body;
 // Shows made when the limit was OLD_MAX still open whole.
-const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
+const MAX_COLORS = 3, MAX_SHOW = 15, OLD_MAX = 60, MAX_TEXT = 72, MAX_NAME = 24, DEFAULT_TEXT = 'Happy New Year 2027', KEY = 'fireworks-maker-1';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-const FIRST = () => ({ spark: 'peony', c: [8, 5], size: 1, seq: 0 });
+// No spark is chosen at first, so the visitor picks the first firework.
+const FIRST = () => ({ spark: null, c: [8, 5], size: 1, seq: 0 });
 let design = FIRST();   // c: up to three places in COLORS.
 let mine = [];          // The visitor's own launches: a design with x and y from 0 to 1, and wait (see WAITS).
 let city = 0;           // The visitor's skyline: a place in CITIES.
 let sel = null;         // The place in `mine` of the firework that the design card edits.
 let past = [];          // Earlier copies of `mine`, for Undo.
 const WAITS = ['Together', 'Next', 'Pause'];
-let act = null;         // The show that plays now: { show, text, gift }.
+let act = null;         // The show that plays now: { show, text, name, gift }.
 let queue = [], dronesAt = Infinity, drones = null;
 let run = null;         // While a show plays: { start, rehearsal }.
 
@@ -19,13 +20,15 @@ const field = new Field($('fx')), preview = new Field($('preview'));
 Sound.follow(field);
 
 /* Share codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
+   Version 5 is version 4 with the sender's name, also as hex, before the launches. It is in use only when there is a name.
    Versions 1 to 3 had no city, and always show Singapore.
    Version 1 had no sequence or timing. Versions 1 and 2 had two colors from a list of eight, and x left a margin
    at each side. Links in those forms must still open. */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', NO_COLOR = 15;
-function encode(show, text, city) {
-  const hex = Array.from(new TextEncoder().encode(text), b => b.toString(16).padStart(2, '0')).join('');
-  return `show-4-${city}-${hex}-` + show.map(f => {
+const toHex = s => Array.from(new TextEncoder().encode(s), b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = s => new TextDecoder().decode(Uint8Array.from(s.match(/../g) || [], h => parseInt(h, 16)));
+function encode(show, text, city, name = '') {
+  return `show-${name ? 5 : 4}-${city}-${toHex(text)}-${name && toHex(name) + '-'}` + show.map(f => {
     let n = SPARKS.indexOf(f.spark);
     const c = i => [f.c[i] ?? NO_COLOR, 16];
     for (const [v, base] of [[f.seq, 6], [f.wait, 3], c(0), c(1), c(2), [f.size, 3], [Math.round(f.x * 63), 64], [Math.round(f.y * 63), 64]]) n = n * base + v;
@@ -34,9 +37,11 @@ function encode(show, text, city) {
   }).join('');
 }
 function decode(code) {
+  const named = /^show-5-(\d-(?:[0-9a-f]{2})*)-((?:[0-9a-f]{2})+)(-[0-9A-Za-z]*)$/.exec(code);
+  if (named) { const got = decode('show-4-' + named[1] + named[3]); return got && { ...got, name: tidyName(fromHex(named[2])) }; }
   const m = /^show-(?:([123])|4-(\d))-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +(m[1] || 4), length = Math.min(6, version + 3);
   if (!m || m[4].length % length) return null;
-  const text = tidy(new TextDecoder().decode(Uint8Array.from(m[3].match(/../g) || [], h => parseInt(h, 16))));
+  const text = tidy(fromHex(m[3]));
   const show = (m[4].match(RegExp(`.{${length}}`, 'g')) || []).slice(0, OLD_MAX).map(s => {
     let n = 0; for (const c of s) n = n * 62 + B62.indexOf(c);
     const take = base => { const v = n % base; n = Math.floor(n / base); return v; };
@@ -49,6 +54,7 @@ function decode(code) {
   return show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i])) ? { show, text, city: CITIES[m[2]] ? +m[2] : 0 } : null;
 }
 const tidy = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+const tidyName = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 const text = () => tidy($('message').value) || DEFAULT_TEXT;
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ design, code: encode(mine, $('message').value, city) })); } catch {} }
@@ -59,7 +65,7 @@ function load() {
     const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
     // The visitor's own palms become crossettes. Shared links keep theirs.
     const renew = s => s === 'palm' ? 'crossette' : s;
-    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: SPARK_PICKS.includes(renew(d.spark)) ? renew(d.spark) : 'peony', c: c.length ? c : FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
+    if (SIZES[d.size]) design = { spark: null, c: c.length ? c : FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
@@ -76,6 +82,7 @@ $('sizes').innerHTML = SIZES.map(([n], i) => `<button type="button" id="size-${i
 
 function render() {
   const press = (box, on) => { for (const b of $(box).children) b.setAttribute('aria-pressed', on(b.dataset.v)); };
+  $('demo-empty').hidden = !!design.spark;
   press('sparks', v => v === design.spark);
   press('sequences', v => +v === design.seq);
   // A show from an old link can hold a color that is no longer on offer. Show it while it is in use.
@@ -97,7 +104,10 @@ function render() {
 }
 
 // The hint shows while the show is empty, but never over a preview.
-function showHint() { $('hint').classList.toggle('off', mine.length > 0 || !!run); }
+function showHint() {
+  $('hint').textContent = design.spark ? 'Tap anywhere on the sky to blast your fireworks' : 'Choose a firework, then tap the sky';
+  $('hint').classList.toggle('off', mine.length > 0 || !!run);
+}
 
 // When each firework starts, in seconds from the first one. The visitor's own taps are never timed.
 // Together: with the one before. Next: when the one before has nearly faded. Pause: the same, after a quiet moment.
@@ -140,7 +150,7 @@ function renderStrip() {
     if (i === sel) s += `<button type="button" id="cut" style="left:${x + TILE - 10}px" aria-label="Remove firework ${i + 1}">×</button>`;
     x += TILE;
   });
-  if (mine.length) { spots.push(x += 10); s += `<span class="drones" style="left:${x}px">Drones</span>`; } else s = '<p class="empty">Tap the sky to add fireworks</p>';
+  if (mine.length) { spots.push(x += 10); s += `<span class="drones" style="left:${x}px">Drones</span>`; } else s = `<p class="empty">${design.spark ? 'Tap the sky to add fireworks' : 'Choose a firework to start'}</p>`;
   $('track').innerHTML = s; $('track').style.width = mine.length ? `${x + 68}px` : 'auto';
   if (had) $(had)?.focus({ preventScroll: true });
 }
@@ -154,7 +164,7 @@ function renderEdit() {
   if (on) for (const b of $('waits').children) b.setAttribute('aria-pressed', +b.dataset.v === mine[sel].wait);
 }
 function changed() { if (run?.rehearsal) stop(); render(); save(); }
-function demo() { preview.clear(); preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + lasts(design); }
+function demo() { preview.clear(); if (!design.spark) { nextDemo = Infinity; return; } preview.fire(design, preview.w / 2, preview.h * (design.seq === 3 ? .28 : .45), { rise: 0, unit: preview.h * 1.25, seed: 1 + Math.floor(Math.random() * 1e6) }); nextDemo = preview.t + 3.4 + lasts(design); }
 let nextDemo = 0;
 
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); if (sel !== null) { keep(); Object.assign(mine[sel], design); } changed(); demo(); });
@@ -209,7 +219,7 @@ function choose(i) {
   // An old firework can have a spark or a sequence that is no longer on offer. New fireworks do not take it over.
   else {
     if (!SEQUENCE_PICKS.includes(design.seq)) design.seq = 0;
-    if (!SPARK_PICKS.includes(design.spark)) design.spark = 'peony';
+    if (!SPARK_PICKS.includes(design.spark)) design.spark = null;
   }
   changed();
 }
@@ -295,6 +305,7 @@ $('launch').addEventListener('click', e => {
   const px = keyboard ? field.w * rnd(.85, .15) : e.clientX - box.left, py = clamp(keyboard ? field.h * rnd(.5, .18) : e.clientY - box.top, field.h * .06, field.h * .76);
   // A full show takes no more taps: nothing goes off, and a preview that is playing goes on.
   if (mine.length >= MAX_SHOW) return note(`Your show is full at ${MAX_SHOW} fireworks. Remove ${mine.length > MAX_SHOW ? 'some' : 'one'} to add another.`, null, true);
+  if (!design.spark) return note('Choose a firework first.');
   if (run) stop();
   field.fire({ ...design }, px, py);
   keep(); mine.push({ ...design, wait: 1, x: clamp(px / field.w, 0, 1), y: py / field.h }); choose(null); $('strip').scrollLeft = 1e5;
@@ -312,7 +323,7 @@ function start(next, rehearsal) {
 }
 function play(next) {
   start(next, false);
-  $('edit').textContent = act.gift ? 'Make your own' : 'Edit show';
+  $('edit').lastElementChild.textContent = act.gift ? 'Make your own' : 'Edit show';
   delete body.dataset.bar;
 }
 // A tap or a key during the finale shows the bar for a few seconds.
@@ -365,7 +376,7 @@ const QUIET = KEY + '-quiet';
 let wantSound = true;
 try { wantSound = !localStorage.getItem(QUIET); } catch {}
 function showSound() {
-  $('sound').title = $('gift-sound').textContent = wantSound ? 'Sound on' : 'Sound off';
+  $('sound').title = $('sound-word').textContent = wantSound ? 'Sound on' : 'Sound off';
   for (const b of [$('sound'), $('gift-sound')]) b.setAttribute('aria-pressed', wantSound);
 }
 showSound();
@@ -383,8 +394,10 @@ for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
 let noteTimer;
 function note(msg, action, error = false) {
   const n = $('note'); n.textContent = msg; n.classList.toggle('error', error); n.hidden = false;
+  // Each note slides in, also when it takes the place of another one. The style sheet slides it out.
+  if (!calm.matches) n.animate([{ opacity: 0, translate: '0 -20px' }, { opacity: 1, translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.style.cssText = 'margin-left:14px;text-decoration:underline'; b.onclick = () => { action.run(); n.hidden = true; }; n.append(b); }
-  clearTimeout(noteTimer); noteTimer = setTimeout(() => n.hidden = true, 6000);
+  clearTimeout(noteTimer); noteTimer = setTimeout(() => n.hidden = true, 3000);
 }
 /* Saving a video or a GIF */
 const SHAPES = [['Wide', 16, 9], ['Tall', 9, 16]];
@@ -423,19 +436,28 @@ $('export-save').onclick = async () => {
 };
 
 let ownHash = '';
-async function share(show, msg, city) {
-  ownHash = '#' + encode(show, msg, city);
+async function share(show, msg, city, name) {
+  ownHash = '#' + encode(show, msg, city, name);
   // Inside a preview frame the page cannot see its public address.
   if (self !== top) { location.hash = ownHash; return note('Your show is now in the page address. Copy it from the address bar.'); }
   try { await navigator.clipboard.writeText(location.href.split('#')[0] + ownHash); note('Link copied. It replays your show and message.'); }
   catch { location.hash = ownHash; note('Copy the link from the address bar.'); }
 }
-$('share').onclick = () => share(mine, text(), city);
-$('share2').onclick = () => share(act.show, act.text, act.city);
+// The name goes into the link, and the card that opens the show says who made it. The browser keeps it for the next link.
+const NAME = KEY + '-name', madeBy = name => `${name || 'Someone'} made you a fireworks show`;
+const showName = () => { $('send-as').textContent = `Your friend sees: “${madeBy(tidyName($('name').value))}”`; };
+$('name').oninput = showName;
+$('share').onclick = () => { try { $('name').value = localStorage.getItem(NAME) || ''; } catch {} showName(); $('send').showModal(); $('name').focus(); };
+$('send-close').onclick = () => $('send').close();
+$('send').querySelector('form').onsubmit = () => {
+  const name = tidyName($('name').value); try { localStorage.setItem(NAME, name); } catch {}
+  share(mine, text(), city, name);
+};
+$('share2').onclick = () => share(act.show, act.text, act.city, act.name);
 function open() {
   if (location.hash === ownHash) return;
   const got = decode(location.hash.slice(1));
-  if (got) { act = { ...got, text: got.text || DEFAULT_TEXT, gift: true }; stop(); mode('gift'); }
+  if (got) { act = { ...got, text: got.text || DEFAULT_TEXT, gift: true }; $('l-gift').textContent = madeBy(act.name); stop(); mode('gift'); }
 }
 addEventListener('hashchange', open);
 
