@@ -136,8 +136,10 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 ## Motion
 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
-- Drones move as one flock. They lift off in a wave, fly as a ribbon, then turn into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
-- Drone paths start and end gently. Never use linear or random movement for a drone.
+- Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
+- Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
+- The drone message takes at most 56% of the width of a wide sky, and 80% on a phone. Its dots are at most 9px apart. Long messages get more room, so that they stay readable.
+- The bursts of one sequence never overlap. On a narrow sky the whole sequence shrinks.
 - The finished message floats as one sheet, so the letters keep their shape.
 - Rings and hearts open in three layers, one after another from the outside in.
 - A crossette is a set of comets that drop glittering embers, then each split into a cross of four.
@@ -153,6 +155,6 @@ During the finale the panel leaves and the sky fills the screen. Only one small 
 ## Words
 
 - Short, plain and friendly. Name the action: "Play the finale", "Copy link".
-- Sequence names are one word: Single, Sweep, Fan, Rise. Timing is Together, Next, Pause.
+- Sequence names are one word: Single, Sweep, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
 - No exclamation marks and no emoji in the interface.

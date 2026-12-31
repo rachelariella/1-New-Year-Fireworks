@@ -79,7 +79,7 @@ const Letters = {
     };
     search(longest);
     if (best.cell < 2.6) search(1);
-    const cell = Math.min(best.cell, 15), pts = [], H = (best.lines.length * (face.h + 3) - 3) * cell;
+    const cell = Math.min(best.cell, box.max || 15), pts = [], H = (best.lines.length * (face.h + 3) - 3) * cell;
     best.lines.forEach((line, r) => {
       const W = (line.length * (face.w + 1) - 1) * cell;
       line.forEach((ch, c) => { for (const [x, y] of face.get(ch)) pts.push({
