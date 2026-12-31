@@ -58,7 +58,7 @@
           <button type="button" id="clear">Clear</button>
         </div>
       </div>
-      <div class="row"><p id="count"><b id="n">0</b><span id="unit">/25 fireworks</span></p><button type="button" id="rehearse" class="second">Preview</button></div>
+      <div class="row"><p id="count"><b id="n">0</b><span id="unit">/25 fireworks</span></p><button type="button" id="rehearse" class="second">Play here</button></div>
       <div id="strip" role="group" aria-label="Timeline of the show" tabindex="-1"><div id="track"></div><div id="head" hidden></div></div>
       <p id="pick" hidden>Tap a firework to edit or move it</p>
       <div id="edit-box" hidden>
@@ -84,12 +84,14 @@
         <button type="button" id="share" class="second">Copy link</button>
       </div>
     </section>
-    <footer>
-      <button type="button" id="play" class="primary">Play the finale</button>
-      <button type="button" id="sound" class="text" aria-pressed="false">Sound off</button>
-      <button type="button" id="reset" class="second">Reset everything</button>
-    </footer>
   </div>
+  <footer>
+    <button type="button" id="play" class="primary">Preview</button>
+    <button type="button" id="reset" class="second" aria-label="Reset everything">Reset</button>
+    <button type="button" id="sound" class="second" aria-label="Sound" title="Sound off" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+  </footer>
 </main>
 
 <section class="card" id="gift" aria-labelledby="l-gift">

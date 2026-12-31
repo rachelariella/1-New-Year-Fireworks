@@ -33,7 +33,7 @@ button:disabled{color:#9a9fa9;cursor:default}
 .row>span{color:var(--muted);font-size:13px;text-align:right}
 .group{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:14px var(--pad) 0}
 
-/* One panel, read from top to bottom. All of it scrolls, the play button too. */
+/* One panel, read from top to bottom. The steps scroll, and a slim row of buttons stays below them. */
 #cards{position:fixed;left:0;top:0;bottom:0;width:var(--panel);padding:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;transition:opacity .4s}
 #steps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px var(--pad) var(--pad);scrollbar-width:thin;scrollbar-color:var(--dot) transparent}
 #steps section{border-top:1px solid var(--line);margin:14px calc(var(--pad)*-1) 0;padding:12px var(--pad) 0}
@@ -47,10 +47,12 @@ button:disabled{color:#9a9fa9;cursor:default}
 #city-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;font-size:16px;cursor:pointer}
 h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #steps h3{color:var(--muted)}
-#cards footer{display:flex;align-items:center;gap:16px;margin:16px calc(var(--pad)*-1) 0;padding:16px var(--pad) 0;border-top:1px solid var(--line)}
-#cards footer{flex-wrap:wrap}
-#cards footer .primary{flex:1;margin:0}
-#reset{flex:0 0 100%;margin-top:-4px;min-height:44px}
+/* One slim row that stays in view under the steps. */
+#cards footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px var(--pad) max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#cards footer .primary{flex:1;margin:0;min-height:40px}
+#sound{width:44px;padding:0;display:grid;place-items:center;color:var(--muted)}
+#sound[aria-pressed=true]{color:var(--navy)}
+#sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .waves{display:none}
 
 #preview{display:block;width:100%;height:88px;margin-top:10px;border-radius:var(--r-in);background:linear-gradient(var(--sky-top),var(--sky-low))}
 #sparks,#sequences{display:grid;margin:4px -8px 0}
@@ -153,7 +155,6 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
   #cards{inset:42dvh 0 0;width:auto;border-radius:var(--r-card) var(--r-card) 0 0}
   #preview{display:none}
   #steps{padding-top:14px}
-  #steps{padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
   #bar{gap:16px;padding:0 16px}
   /* With the menu hidden, the sky gets the whole screen. */
   body[data-menu=closed] #cards{display:none}
@@ -169,7 +170,7 @@ body[data-mode=play] :is(#again,#share2),body[data-mode=end] #skip{display:none}
 
 /* Fingers need more room than a mouse. */
 @media(pointer:coarse){
-  .second{min-height:44px}
+  .second,#cards footer .primary{min-height:44px}
   #track button{width:40px;height:40px}
   #track #cut{width:24px;height:24px;line-height:24px}
   #track .drones{height:40px;line-height:40px}

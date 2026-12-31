@@ -265,7 +265,7 @@ function showBar() {
 addEventListener('pointerup', showBar);
 function stop() {
   run = null; drones = null; queue = []; dronesAt = Infinity; field.clear();
-  $('head').hidden = true; $('rehearse').textContent = 'Preview'; $('rehearse').disabled = !mine.length;
+  $('head').hidden = true; $('rehearse').textContent = 'Play here'; $('rehearse').disabled = !mine.length;
 }
 // A preview plays beside the panel, and a line on the timeline shows the place in the show.
 $('rehearse').onclick = () => {
@@ -300,7 +300,8 @@ addEventListener('keydown', e => {
 
 for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
   Sound.toggle();
-  for (const b of [$('sound'), $('gift-sound')]) { b.textContent = Sound.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', Sound.on); }
+  $('sound').title = $('gift-sound').textContent = Sound.on ? 'Sound on' : 'Sound off';
+  for (const b of [$('sound'), $('gift-sound')]) b.setAttribute('aria-pressed', Sound.on);
 };
 
 /* Sharing */

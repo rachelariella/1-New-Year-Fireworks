@@ -97,19 +97,19 @@ One family: **Geist Mono**, served from `fonts/`.
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
-| Preview | A white button with a hairline border. It plays the show beside the panel, and a thin ink line moves along the timeline. |
+| Play here | In step 2. A white button with a hairline border. It plays the show beside the panel, and a thin ink line moves along the timeline. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
-| Panel end | After step 4: the main button, then the sound button, in one row. "Reset everything" is below them at full width, and always offers Undo. It scrolls with the steps and is never sticky. |
+| Panel bar | Always in view under the steps, in one slim row: Preview (navy), Reset, and a sound icon. 40px buttons with a mouse, 44px with touch. Preview plays the whole show on the full screen. Reset always offers Undo. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
 ## Layout
 
 | Width | Layout |
 |---|---|
-| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The whole panel scrolls, the play button too. |
+| 760px and up | The panel is 380px wide on the left, full height, with square corners. The sky has all the space on the right, and nothing covers it. The steps scroll, and the panel bar stays. |
 | Under 760px, upright | Sky on top (42%), the same panel below it, in the same order. Step links (Design, Show, Message, Save) stay at the top of the panel. "Hide menu" hides the whole panel, so the sky fills the screen. |
 | Phone on its side | The panel is on the left (up to 48% of the width), and the sky is on the right. |
 
@@ -159,7 +159,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 ## Words
 
-- Short, plain and friendly. Name the action: "Play the finale", "Copy link".
+- Short, plain and friendly. Name the action: "Play here", "Copy link".
 - Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
 - Sequence names are one word: Single, Sweep, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
