@@ -51,14 +51,8 @@
     </div>
     </section>
     <section id="show" aria-labelledby="l-show">
-      <div class="row">
-        <h2 id="l-show"><i>2</i> Your show</h2>
-        <div class="options">
-          <button type="button" id="undo">Undo</button>
-          <button type="button" id="clear">Clear</button>
-        </div>
-      </div>
-      <div class="row"><p id="count"><b id="n">0</b><span id="unit">/15 fireworks</span></p><button type="button" id="play" class="second">Full screen</button></div>
+      <h2 id="l-show"><i>2</i> Your show</h2>
+      <p id="count"><b id="n">0</b><span id="unit">/15 fireworks</span></p>
       <div id="strip" role="group" aria-label="Timeline of the show" tabindex="-1"><div id="track"></div><div id="head" hidden></div></div>
       <p id="pick" hidden>Tap a firework to edit or move it</p>
       <div id="edit-box" hidden>
@@ -87,6 +81,7 @@
   </div>
   <footer>
     <button type="button" id="rehearse" class="primary">Preview</button>
+    <button type="button" id="undo" class="second">Undo</button>
     <button type="button" id="reset" class="second" aria-label="Reset everything">Reset</button>
   </footer>
 </main>

@@ -59,7 +59,7 @@ function load() {
     const c = (d.c || [d.a, d.b]).filter(i => COLORS[i]).slice(0, MAX_COLORS);
     // The visitor's own palms become crossettes. Shared links keep theirs.
     const renew = s => s === 'palm' ? 'crossette' : s;
-    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: SPARK_PICKS.includes(renew(d.spark)) ? renew(d.spark) : 'peony', c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
+    if (SPARKS.includes(d.spark) && SIZES[d.size]) design = { spark: SPARK_PICKS.includes(renew(d.spark)) ? renew(d.spark) : 'peony', c: c.length ? c : FIRST().c, size: d.size, seq: SEQUENCE_PICKS.includes(d.seq) ? d.seq : 0 };
     if (was) { mine = was.show.map(f => ({ ...f, spark: renew(f.spark) })); $('message').value = was.text; city = was.city; }
   } catch {}
 }
@@ -92,7 +92,7 @@ function render() {
   if (mine.length < MAX_SHOW && $('note').classList.contains('error')) $('note').hidden = true;
   $('jump-n').textContent = mine.length ? `(${mine.length})` : '';
   showHint();
-  $('undo').disabled = !past.length; $('clear').disabled = !mine.length;
+  $('undo').disabled = !past.length && !beforeReset;
   $('left').textContent = `${$('message').value.length}/${MAX_TEXT}`;
   renderStrip(); renderEdit();
 }
@@ -201,7 +201,18 @@ $('steps').addEventListener('scroll', markStep, { passive: true });
 
 /* The show editor */
 function keep() { past.push(JSON.stringify(mine)); if (past.length > 100) past.shift(); }
-function undo() { if (past.length) { mine = JSON.parse(past.pop()); choose(null); } }
+// Goes back one step. After a reset, the last step back is the show from before it.
+let beforeReset = null;
+function undo() {
+  if (run) stop();
+  if (past.length) { mine = JSON.parse(past.pop()); choose(null); }
+  else if (beforeReset) restore(beforeReset);
+}
+function restore(s) {
+  stop(); beforeReset = null;
+  ({ mine, design, city } = s); past.splice(0, past.length, ...s.past); $('message').value = s.text;
+  showCity(); paintCity($('city'), city); choose(null); demo();
+}
 function choose(i) {
   sel = i !== null && mine[i] ? i : null;
   if (sel !== null) { const { spark, c, size, seq } = mine[sel]; design = { spark, c, size, seq }; demo(); }
@@ -225,19 +236,16 @@ addEventListener('keydown', e => { if (/^(Delete|Backspace)$/.test(e.key) && sel
 $('done').onclick = () => choose(null);
 $('waits').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); mine[sel].wait = +b.dataset.v; changed(); } };
 $('undo').onclick = undo;
-$('clear').onclick = () => { keep(); mine = []; choose(null); note('Show cleared.', { label: 'Undo', run: undo }); };
 
 // Starts again from nothing: the show, the message, the design and the city.
 $('reset').onclick = () => {
-  const was = { mine, design, city, past: past.slice(), text: $('message').value };
-  const put = s => {
-    stop();
-    ({ mine, design, city } = s); past.splice(0, past.length, ...s.past); $('message').value = s.text;
-    showCity(); paintCity($('city'), city); choose(null); demo();
-  };
-  put({ mine: [], design: FIRST(), city: 0, past: [], text: '' });
+  // A second reset in a row keeps the show from before the first one.
+  const empty = !mine.length && !past.length && !$('message').value;
+  const was = empty && beforeReset || { mine, design, city, past: past.slice(), text: $('message').value };
+  restore({ mine: [], design: FIRST(), city: 0, past: [], text: '' });
+  beforeReset = was; changed();
   $('steps').scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
-  note('Everything is reset.', { label: 'Undo', run: () => put(was) });
+  note('Everything is reset.', { label: 'Undo', run: () => restore(was) });
 };
 
 /* Launching. x and y are parts of the whole sky, so the finale repeats what the visitor saw. */
@@ -299,7 +307,6 @@ function back() {
   if (act?.gift && location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } }
   stop(); act = null; mode('make');
 }
-$('play').onclick = () => play({ show: mine.slice(), text: text(), city });
 $('skip').onclick = () => { field.clear(); if (!drones) fly(); else drones.hurry(); };
 $('again').onclick = () => play(act);
 $('edit').onclick = back;

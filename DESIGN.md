@@ -88,7 +88,7 @@ One family: **Geist Mono**, served from `fonts/`.
 | Text button | Muted text that turns ink on hover. For secondary actions. |
 | Option row | Words side by side. The selected word is ink with a 2px navy underline. |
 | Spark or sequence tile | A 9 × 9 dot icon over its name. Selected: white tile, navy dots. |
-| Color button | To the right of the swatches. "Clear" removes the chosen colors. With none chosen it says "Reset", and brings yellow and blue back. |
+| Color button | To the right of the swatches. "Clear" removes the chosen colors. With none chosen it says "Reset", and brings yellow and blue back. A visit always starts with colors: the last ones used, or yellow and blue. |
 | Swatch | A 20px circle. Selected: 2px navy ring with a 3px gap. |
 | Step heading | A muted number, then the name in ink. Labels inside a step are muted. |
 | City picker | A white menu button with a hairline border, to the right of the title. 40px high on a computer. On phones it looks 30px high with 13px text, but the area that takes the tap is 44px. |
@@ -97,14 +97,13 @@ One family: **Geist Mono**, served from `fonts/`.
 | Color picker | The label counts: "Color (2/3)". Tap to add, tap again to remove. At three, the others fade. |
 | Timeline | Left to right is time, with seconds below. Each firework is a 32px sky-colored tile with its dot icon in its own colors. A larger firework has a larger icon. |
 | Timeline marks | Fireworks that start together stack up. A navy line under a tile shows how long its sequence lasts. The navy "Drones" block ends the show. |
-| Full screen | In step 2. A white button with a hairline border. It plays the show without the panel. |
 | Timeline line | A thin ink line that moves along the timeline during a preview. |
 | Small choice buttons | White with a hairline border, side by side and equal in width. Used for Video, GIF and Copy link. |
 | Export window | A floating card over a dimmed page: title, the show itself, a 4px navy progress bar, then one main button. |
 | Edit box | A white box under the timeline, shown only while a firework is selected. |
 | Remove | Red (`#c0263a`), and only for removing. A round × on the selected timeline tile, and a button in the edit box. Undo is always offered. |
 | Title row | Always in view at the top of the panel: the name, the city menu and the sound icon. Sound is on until the visitor turns it off, and the site remembers that. It starts at the first click, because browsers do not allow it earlier. |
-| Panel bar | Always in view under the steps, in one slim row: Preview (navy) and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Reset always offers Undo. |
+| Panel bar | Always in view under the steps, in one slim row: Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
 | Note | A small card at the top center that leaves after 6 seconds. |
 
 ## Layout
@@ -168,7 +167,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 ## Words
 
-- Short, plain and friendly. Name the action: "Full screen", "Copy link".
+- Short, plain and friendly. Name the action: "Preview", "Copy link".
 - Spark names are one word: Peony, Willow, Heart, Crackle, Crosses.
 - Sequence names are one word: Single, Fan, Echo. Timing is Together, Next, Pause.
 - Say "firework", "show" and "drone message" everywhere. Do not swap in other words.
