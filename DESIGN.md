@@ -154,6 +154,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 - Movement belongs to the sky. The interface only fades, in 0.4s.
 - Drones take off from the ground and the sides at different times, drift apart all over the sky, then gather into the letters. Each stage starts before the last one ends, so nothing stops or snaps.
+- The message is always in capitals, in the sky and in its text box.
 - The letters are complete five seconds after takeoff.
 - A Fan is random: five bursts close together in an arch, with uneven sizes, heights and gaps. They open one at a time, about 0.16 seconds apart, from the middle outward. Hearts take about 0.26 seconds.
 - An Echo is random too: one large burst, then four smaller ones close around it at random sizes, places and times.
@@ -173,7 +174,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 
 ## Sound
 
-- Sound is on from the first click, until the visitor turns it off. It is made in the browser, with no audio files.
+- Sound is on from the first click, until the visitor turns it off. It is made in the browser, with no audio files. It plays on an iPhone in silent mode too, and it starts again at the next tap after a call, a lock or another app.
 - Each firework has a launch thump, a rising hiss, then a soft pop and a warm boom that comes just after the light. Faint echoes from the buildings follow.
 - Keep it soft, as if heard from across the water: no sharp clicks, few high tones, and a long gentle tail.
 - Bigger fireworks are louder and deeper. The sound comes from the side of the sky where the firework opens.

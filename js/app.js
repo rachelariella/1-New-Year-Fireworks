@@ -399,8 +399,9 @@ function showSound() {
 }
 showSound();
 addEventListener('click', e => {
-  if (wantSound && !Sound.on && !e.target.closest?.('#sound,#gift-sound')) Sound.toggle();
+  if (wantSound && !Sound.on && !e.target.closest?.('#sound,#gift-sound')) Sound.toggle(); else Sound.wake();
 }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Sound.wake(false); });
 for (const id of ['sound', 'gift-sound']) $(id).onclick = () => {
   wantSound = !wantSound;
   if (Sound.on !== wantSound) Sound.toggle();

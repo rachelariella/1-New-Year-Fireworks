@@ -135,7 +135,7 @@ h2 i{font-style:normal;color:var(--muted);margin-right:6px}
 #timing button:hover{border-color:var(--mark)}
 #timing [aria-pressed=true]{border-color:var(--mark);box-shadow:inset 0 0 0 1px var(--mark)}
 #timing p{color:var(--muted)}
-textarea{display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:var(--field);color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
+textarea{text-transform:uppercase;display:block;width:100%;margin-top:10px;padding:12px;resize:none;border:1px solid var(--line);border-radius:var(--r-in);background:var(--field);color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
 textarea::placeholder,#send input::placeholder{color:var(--off-text)}
 .primary{display:block;width:100%;min-height:48px;margin-top:16px;border-radius:var(--r-in);background:var(--main);color:#fff}
 .primary:hover{background:var(--main-press)}

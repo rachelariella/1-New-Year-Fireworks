@@ -386,18 +386,34 @@ function paintSky(canvas) {
 }
 const LOUD = .75;
 const Sound = {
-  on: false, ctx: null,
+  on: false, ctx: null, woke: 0, tried: false,
   toggle() {
     this.on = !this.on;
     if (this.on && !this.ctx) {
       const A = self.AudioContext || self.webkitAudioContext;
       if (!A) { this.on = false; return; }
-      this.setup(new A());
+      // Without this, an iPhone in silent mode plays nothing. The site has its own sound button.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      // Safari wants the start inside the tap, so it comes before the slow work.
+      const c = new A(); this.start(c); this.setup(c);
     }
     if (!this.ctx) return;
-    if (this.on) this.ctx.resume();
+    this.wake();
     this.bus.gain.setTargetAtTime(this.on ? LOUD : 0, this.ctx.currentTime, .04);
   },
+
+  start(c) { this.woke = performance.now(); c.resume()?.then?.(() => { if (c === this.ctx) this.tried = false; }, () => {}); },
+  // An iPhone stops the sound after a call, a lock or a visit to another app. Each tap starts it again.
+  wake(tap = true) {
+    if (!this.on || !this.ctx || this.ctx.state === 'running') return;
+    // The last try did not help, so make a new audio system.
+    if (tap && this.tried && performance.now() - this.woke > 1500) {
+      const old = this.ctx, c = new old.constructor(); this.tried = false; this.start(c); this.setup(c); old.close()?.catch?.(() => {}); return;
+    }
+    this.tried = tap; this.start(this.ctx);
+  },
+  // While the sound sleeps, the clock stands still. Sounds set now would all play at once later.
+  get ready() { return this.on && (this.ctx.state === 'running' || performance.now() - this.woke < 1000); },
 
   // Every sound is made here once and then replayed, so a busy show stays light on a phone.
   setup(c) {
@@ -460,7 +476,7 @@ const Sound = {
 
   follow(field) {
     const where = b => b.x / field.w * 2 - 1;
-    field.onlaunch = b => this.on && this.lift(b, where(b)); field.onburst = b => this.on && this.burst(b, where(b));
+    field.onlaunch = b => this.ready && this.lift(b, where(b)); field.onburst = b => this.ready && this.burst(b, where(b));
   },
   // `at` is set only while a video file is being made.
   now() { return this.at ?? this.ctx.currentTime; },
