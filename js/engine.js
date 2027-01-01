@@ -50,25 +50,26 @@ function sweep(R, r) {
   return list.map(s => ({ dx: (s.dx - mid) * fit * R * way, dy: s.dy * R, k: s.k * fit, at: s.at * LONG / at, turn: s.turn }));
 }
 
-// A Fan is five bursts side by side in an arch, with uneven sizes, heights, gaps and timing. The outer ones hang lower.
+// A Fan is five large bursts side by side, with uneven sizes, heights, gaps and timing.
+// Every second one hangs lower and tucks in between its neighbours, so that all five can be large.
 // It opens from the middle outward, on either side first.
 function fan(R, r, long) {
-  const sizes = Array.from({ length: 5 }, () => .25 + r() * .14), xs = [0], first = r() < .5 ? 1 : -1, order = [2, 2 + first, 2 - first, 2 + first * 2, 2 - first * 2];
-  for (let i = 1; i < 5; i++) xs.push(xs[i - 1] + (sizes[i - 1] + sizes[i]) * 1.15 + .02 + r() * .08);
+  const sizes = Array.from({ length: 5 }, () => .42 + r() * .14), ys = [-.06, .36, -.4, .36, -.06].map(y => y + r() * .16 - .08), xs = [0], first = r() < .5 ? 1 : -1, order = [2, 2 + first, 2 - first, 2 + first * 2, 2 - first * 2];
+  for (let i = 1; i < 5; i++) xs.push(xs[i - 1] + Math.sqrt(((sizes[i - 1] + sizes[i]) * 1.15) ** 2 - (ys[i] - ys[i - 1]) ** 2) + .02 + r() * .06);
   const mid = (xs[0] - sizes[0] * 1.15 + xs[4] + sizes[4] * 1.15) / 2; let at = 0; const ats = [0, 0, 0, 0, 0];
   order.forEach((i, n) => ats[i] = n ? at += .6 + r() * .8 : 0);
-  return xs.map((x, i) => ({ dx: (x - mid) * R, dy: ((i - 2) ** 2 * .1 + r() * .36 - .18) * R, k: sizes[i], at: ats[i] / at * long, turn: Math.abs(i - 2), from: 0 }));
+  return xs.map((x, i) => ({ dx: (x - mid) * R, dy: ys[i] * R, k: sizes[i], at: ats[i] / at * long, turn: Math.abs(i - 2), from: 0 }));
 }
 
 // An Echo is one large burst, then four smaller ones close around it. Their sizes, places and timing are all random.
 function echo(R, r) {
-  const list = [{ x: r() * .5 - .25, y: r() * .3 - .15, k: .44 + r() * .1, at: 0 }]; let at = 0;
+  const list = [{ x: r() * .5 - .25, y: r() * .24 - .12, k: .62 + r() * .12, at: 0 }]; let at = 0;
   // Two on each side, in a random order, so that the sky stays filled.
   const sides = [-1, -1, 1, 1].map(s => [r(), s]).sort((a, b) => a[0] - b[0]);
   for (const [, side] of sides) {
-    let s, k = .17 + r() * .16, tries = 0;
+    let s, k = .32 + r() * .14, tries = 0;
     // Looks for a free place. A burst that finds none gets smaller.
-    do { s = { x: side * (.25 + r() * .85), y: r() * 1.3 - .65, k }; if (++tries % 40 === 0) k *= .85; }
+    do { s = { x: side * (.4 + r() * 1.2), y: r() * 1.5 - .75, k }; if (++tries % 40 === 0) k *= .85; }
     while (list.some(o => Math.hypot(o.x - s.x, o.y - s.y) < (o.k + s.k) * 1.15 + .06));
     at += .3 + r() * .6; list.push({ ...s, at });
   }
@@ -171,6 +172,8 @@ class Field {
     const reach = wide();
     const low = Math.max(...list.map(s => s.dy));
     if (/[124]/.test(f.seq)) x = clamp(x, left + reach, Math.max(left + reach, right - reach));
+    // A large Fan or Echo moves down a little when its top would leave the sky.
+    if (/[24]/.test(f.seq)) y = Math.max(y, Math.min(this.h * .5, Math.max(...list.map(s => s.k * R * .9 - s.dy))));
     if (f.seq === 3) y = Math.max(this.h * .12, Math.min(y, this.h * .8 - low));
     for (const s of list) {
       const n = f.c.length, by = n ? (s.turn || 0) % n : 0, g = { ...f, c: [...f.c.slice(by), ...f.c.slice(0, by)] };
