@@ -5,6 +5,15 @@
 <title>Fireworks maker</title>
 <meta name="claude:search" content="A fireworks generator. Pick a spark style, launch sequence and colors, tap the night sky to launch, then play the whole show, which ends with drones spelling out a message. One light, minimal control panel with dot-matrix icons over a dark navy sky and a 3D skyline of Singapore, Tokyo, New York, Sydney or Abu Dhabi. The show appears on a timeline with a preview, and can be saved as a video or a GIF.">
 <meta name="description" content="Design your own fireworks, launch them over a night sky, and finish with a message written in drones.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A fireworks show for you">
+<meta property="og:description" content="Open it to watch the fireworks and a message written in drones. Then make your own.">
+<meta property="og:url" content="https://rachelariella.github.io/1-New-Year-Fireworks/">
+<meta property="og:image" content="https://rachelariella.github.io/1-New-Year-Fireworks/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fireworks over the Singapore skyline at night">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04070f">
 <meta name="color-scheme" content="light dark">
@@ -88,9 +97,12 @@
 <dialog id="send" class="card" aria-labelledby="send-title">
   <form method="dialog">
     <h2 id="send-title">Copy link</h2>
+    <label for="to">Recipient name</label>
+    <input id="to" maxlength="24" autocomplete="off" placeholder="Optional">
     <label for="name">Your name</label>
     <input id="name" maxlength="24" autocomplete="given-name" placeholder="Optional">
-    <p id="send-as"></p>
+    <p id="send-label">Your message</p>
+    <p id="send-as" aria-live="polite"></p>
     <button type="submit" id="send-copy" class="primary">Copy link</button>
     <button type="button" id="send-close" class="text">Cancel</button>
   </form>

@@ -454,22 +454,24 @@ $('export-save').onclick = async () => {
 };
 
 let ownHash = '';
-async function share(show, msg, city, name) {
+async function share(show, msg, city, name, to) {
   ownHash = '#' + encode(show, msg, city, name);
   // Inside a preview frame the page cannot see its public address.
   if (self !== top) { location.hash = ownHash; return note('Your show is now in the page address. Copy it from the address bar.'); }
-  try { await navigator.clipboard.writeText(location.href.split('#')[0] + ownHash); note('Link copied. It replays your show and message.'); }
+  try { await navigator.clipboard.writeText(`${letter(to, name)}\n\n${location.href.split('#')[0]}${ownHash}`); note('Message and link copied. Paste it in a chat.'); }
   catch { location.hash = ownHash; note('Copy the link from the address bar.'); }
 }
 // The name goes into the link, and the card that opens the show says who made it. The browser keeps it for the next link.
-const NAME = KEY + '-name', madeBy = name => `${name || 'Someone'} made you a fireworks show`;
-const showName = () => { $('send-as').textContent = `Your friend sees: “${madeBy(tidyName($('name').value))}”`; };
-$('name').oninput = showName;
-$('share').onclick = () => { try { $('name').value = localStorage.getItem(NAME) || ''; } catch {} showName(); $('send').showModal(); $('name').focus(); };
+const NAME = KEY + '-name', madeBy = name => `${name || 'Someone'} has made you a fireworks show`;
+// The words copied above the link. The recipient's name is only in these words, not in the link.
+const letter = (to, name) => (to ? `Dear ${to}\n` : '') + (name ? madeBy(name) : 'Here is a fireworks show for you');
+const showName = () => { $('send-as').textContent = `${letter(tidyName($('to').value), tidyName($('name').value))}\n\n(Link)`; };
+$('name').oninput = $('to').oninput = showName;
+$('share').onclick = () => { try { $('name').value = localStorage.getItem(NAME) || ''; } catch {} $('to').value = ''; showName(); $('send').showModal(); $('to').focus(); };
 $('send-close').onclick = () => $('send').close();
 $('send').querySelector('form').onsubmit = () => {
   const name = tidyName($('name').value); try { localStorage.setItem(NAME, name); } catch {}
-  share(mine, text(), city, name);
+  share(mine, text(), city, name, tidyName($('to').value));
 };
 $('share2').onclick = () => share(act.show, act.text, act.city, act.name);
 function open() {

@@ -111,8 +111,9 @@ One family: **Geist Mono**, served from `fonts/`.
 | Panel bar | Always in view under the steps: the timeline, then one slim row with the count (0/20), Preview (navy), Undo and Reset. 40px buttons with a mouse, 44px with touch. Preview plays the show beside the panel, and turns into Stop. Undo goes back one step at a time, and it can bring back the show from before a reset. |
 | Note | A small card at the top center that slides in, and slides out after 3 seconds. Taps go through it to the sky, except on its button. "Choose a firework first" replaces the hint in the sky, and closes at the next tap or when a firework is chosen. |
 | End buttons | Three separate cards over the water, 16px apart: Play again, Copy link, Make your own. Each has a navy line icon and ink text, 52px high. On phones they share the width, with the icon above the name. |
-| Copy link window | Asks for a name (optional, 24 characters) and shows what the friend will see. The browser remembers the name. |
-| Gift card | "Sam made you a fireworks show", or "Someone" with no name. Then Play the show, and the sound button with its icon. |
+| Copy link window | Asks for the recipient's name and your name (both optional, 24 characters) and shows the message to paste in a dashed box: "Dear Mum", "Sam has made you a fireworks show", then the link. With no name it says "Here is a fireworks show for you". The browser remembers your name, never the recipient's. |
+| Link preview | In a chat, the link shows `share.jpg` (1200 x 630) and "A fireworks show for you". It is the same for every link. |
+| Gift card | "Sam has made you a fireworks show", or "Someone" with no name. Then Play the show, and the sound button with its icon. |
 | Firework selected | It goes off at its own place in the sky, and a dashed ring marks the place. A tap on the sky moves it there. The tap does not add a new one until Done. |
 | No firework chosen | A visit and a reset start with no spark selected. The sky, the small preview and the timeline say to choose one first. |
 
