@@ -335,10 +335,10 @@ function sprite(color) {
 class Drones {
   constructor(text, tint) { this.text = text; this.t = 0; this.rate = 1; this.ice = sprite('#a9c8ff'); this.glint = sprite(tint); }
   place(w, h) {
-    const m = Math.max(18, w * .07), wide = Math.min(w - m * 2, Math.max(w * .56, w < 600 ? w * .8 : 420));
-    let { pts, cell } = Letters.layout(this.text, { x: (w - wide) / 2, y: h * .14, w: wide, h: h * .36, max: 9 });
+    const m = Math.max(18, w * .07), wide = Math.min(w - m * 2, Math.max(w * .42, w < 600 ? w * .6 : 310));
+    let { pts, cell } = Letters.layout(this.text, { x: (w - wide) / 2, y: h * .14, w: wide, h: h * .3, max: 6.6 });
     // A long message gets more of the sky, so that its letters stay readable.
-    if (cell < 5) ({ pts, cell } = Letters.layout(this.text, { x: m, y: h * .1, w: w - m * 2, h: h * .6, max: 5 }));
+    if (cell < 3.6) ({ pts, cell } = Letters.layout(this.text, { x: m, y: h * .1, w: w - m * 2, h: h * .6, max: 3.6 }));
     Object.assign(this, { w, h, cell });
     const r = seeded(97);
     this.list = pts.map(p => {
