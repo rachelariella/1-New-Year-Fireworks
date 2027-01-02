@@ -505,7 +505,7 @@ async function share(show, msg, city, name, to) {
 // The name goes into the link, and the card that opens the show says who made it. The browser keeps it for the next link.
 const NAME = KEY + '-name', madeBy = name => `${name || 'Someone'} has made you a fireworks show`;
 // The words copied above the link. The recipient's name is only in these words, not in the link.
-const letter = (to, name) => (to ? `Dear ${to}\n` : '') + (name ? madeBy(name) : 'Here is a fireworks show for you');
+const letter = (to, name) => (to ? `Dear ${to.replace(/[,\s]+$/, '')},\n` : '') + (name ? madeBy(name) : 'Here is a fireworks show for you');
 const showName = () => { $('send-as').textContent = `${letter(tidyName($('to').value), tidyName($('name').value))}\n\n(Link)`; };
 $('name').oninput = $('to').oninput = showName;
 $('share').onclick = () => { try { $('name').value = localStorage.getItem(NAME) || ''; } catch {} $('to').value = ''; showName(); $('send').showModal(); $('to').focus(); };
