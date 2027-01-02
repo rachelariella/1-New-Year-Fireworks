@@ -26,16 +26,17 @@ Sound.follow(field);
 // A website can only set how long a bump is, and a shorter one feels softer. Many phones do not feel less than 10 ms.
 function bump({ k, f }) { const long = Math.max(10, Math.round([12, 15, 18][f.size] * k ** .5)); return f.spark === 'crackle' ? [long, 110, 6, 80, 6] : [long]; }
 
-/* Share codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
-   Version 5 is version 4 with the sender's name, also as hex, before the launches. It is in use only when there is a name.
+/* Share links use the short form 6, see pack(). The visitor's own show is saved in form 4, and all older forms must still open.
+   Older codes hold only letters, digits and hyphens: show-4-<city>-<text as hex>-<six characters per launch>.
+   Version 5 is version 4 with the sender's name, also as hex, before the launches.
    Versions 1 to 3 had no city, and always show Singapore.
    Version 1 had no sequence or timing. Versions 1 and 2 had two colors from a list of eight, and x left a margin
    at each side. Links in those forms must still open. */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', NO_COLOR = 15;
 const toHex = s => Array.from(new TextEncoder().encode(s), b => b.toString(16).padStart(2, '0')).join('');
 const fromHex = s => new TextDecoder().decode(Uint8Array.from(s.match(/../g) || [], h => parseInt(h, 16)));
-function encode(show, text, city, name = '') {
-  return `show-${name ? 5 : 4}-${city}-${toHex(text)}-${name && toHex(name) + '-'}` + show.map(f => {
+function encode(show, text, city) {
+  return `show-4-${city}-${toHex(text)}-` + show.map(f => {
     let n = SPARKS.indexOf(f.spark);
     const c = i => [f.c[i] ?? NO_COLOR, 16];
     for (const [v, base] of [[f.seq, 6], [f.wait, 3], c(0), c(1), c(2), [f.size, 3], [Math.round(f.x * 63), 64], [Math.round(f.y * 63), 64]]) n = n * base + v;
@@ -44,6 +45,7 @@ function encode(show, text, city, name = '') {
   }).join('');
 }
 function decode(code) {
+  if (code[0] === '6') return unpack(code.slice(1));
   const named = /^show-5-(\d-(?:[0-9a-f]{2})*)-((?:[0-9a-f]{2})+)(-[0-9A-Za-z]*)$/.exec(code);
   if (named) { const got = decode('show-4-' + named[1] + named[3]); return got && { ...got, name: tidyName(fromHex(named[2])) }; }
   const m = /^show-(?:([123])|4-(\d))-((?:[0-9a-f]{2})*)-([0-9A-Za-z]*)$/.exec(code), version = m && +(m[1] || 4), length = Math.min(6, version + 3);
@@ -59,6 +61,44 @@ function decode(code) {
     return { spark: SPARKS[n], c, size, seq, wait, x, y };
   });
   return show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i])) ? { show, text, city: CITIES[m[2]] ? +m[2] : 0 } : null;
+}
+
+/* Form 6: a 6, then one very large number in letters and digits. Each value takes only the room that it needs.
+   A firework with the same design as the one before stores only its place and timing.
+   Old links depend on these lists: never change or reorder them. PHRASES can grow at the end, up to 8. */
+const PHRASES = [null, 'HAPPY NEW YEAR 2027'], TEXT_SET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?\'"&-+:;()/*#@%=_$♥❤\uFE0F’…'], NAME_SET = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
+const ANY = 0x110000;   // Any other letter or emoji, by its Unicode number.
+function pack(show, text, city, name = '') {
+  const out = [], put = (v, base) => out.push([v, base]), look = f => [f.spark, f.seq, f.size, ...f.c].join();
+  const spell = (s, set, most) => { const all = [...s]; put(all.length, most + 1); for (const ch of all) { const i = set.indexOf(ch); put(i < 0 ? set.length : i, set.length + 1); if (i < 0) put(ch.codePointAt(0), ANY); } };
+  text = tidy(text.toUpperCase()); put(city, 16);
+  const phrase = Math.max(0, PHRASES.indexOf(text)); put(phrase, 8); if (!phrase) spell(text, TEXT_SET, MAX_TEXT);
+  spell(name, NAME_SET, MAX_NAME); put(show.length, OLD_MAX + 1);
+  show.forEach((f, i) => {
+    const same = i && look(f) === look(show[i - 1]); if (i) put(+same, 2);
+    if (!same) { put(SPARKS.indexOf(f.spark), 16); put(f.seq, 8); put(f.size, 3); put(f.c.length, 4); for (const c of f.c) put(c, 16); }
+    put(f.wait, 3); put(Math.round(f.x * 63), 64); put(Math.round(f.y * 63), 64);
+  });
+  let n = 0n, s = ''; for (const [v, base] of out.reverse()) n = n * BigInt(base) + BigInt(v);
+  for (; n; n /= 62n) s = B62[Number(n % 62n)] + s;
+  return '6' + s + checkMark(s);
+}
+// The last character is made from all the others, so a cut or mistyped link does not open a wrong show.
+function checkMark(s) { let sum = 7; for (const ch of s) sum = (sum * 31 + B62.indexOf(ch)) % 3721; return B62[sum % 61]; }
+function unpack(s) {
+  if (!/^[0-9A-Za-z]{1,2000}$/.test(s) || checkMark(s.slice(0, -1)) !== s.at(-1)) return null;
+  s = s.slice(0, -1);
+  let n = 0n; for (const ch of s) n = n * 62n + BigInt(B62.indexOf(ch));
+  const take = base => { const v = Number(n % BigInt(base)); n /= BigInt(base); return v; };
+  const spell = (set, most) => Array.from({ length: take(most + 1) }, () => { const i = take(set.length + 1); return i < set.length ? set[i] : String.fromCodePoint(take(ANY)); }).join('');
+  const city = take(16), phrase = take(8), text = phrase ? PHRASES[phrase] : spell(TEXT_SET, MAX_TEXT), name = spell(NAME_SET, MAX_NAME), show = [];
+  for (let i = 0, count = take(OLD_MAX + 1); i < count; i++) {
+    const look = i && take(2) ? { ...show[i - 1], c: [...show[i - 1].c] } : { spark: SPARKS[take(16)], seq: take(8), size: take(3), c: Array.from({ length: take(4) }, () => take(16)) };
+    show.push({ ...look, wait: take(3), x: take(64) / 63, y: take(64) / 63 });
+  }
+  // A whole link ends at zero. Anything else was cut or changed.
+  const good = n === 0n && text !== undefined && show.every(f => f.spark && SEQUENCES[f.seq] && f.c.every(i => COLORS[i]));
+  return good ? { show, text: tidy(text), name: tidyName(name), city: CITIES[city] ? city : 0 } : null;
 }
 const tidy = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
 const tidyName = s => s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
@@ -456,7 +496,7 @@ $('export-save').onclick = async () => {
 
 let ownHash = '';
 async function share(show, msg, city, name, to) {
-  ownHash = '#' + encode(show, msg, city, name);
+  ownHash = '#' + pack(show, msg, city, name);
   // Inside a preview frame the page cannot see its public address.
   if (self !== top) { location.hash = ownHash; return note('Your show is now in the page address. Copy it from the address bar.'); }
   try { await navigator.clipboard.writeText(`${letter(to, name)}\n\n${location.href.split('#')[0]}${ownHash}`); note('Message and link copied. Paste it in a chat.'); }

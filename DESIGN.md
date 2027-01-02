@@ -59,7 +59,7 @@ The panel has a light and a dark mode, and follows the phone or computer. The sk
 - These five are `PICKS` in `js/engine.js`. `COLORS` also keeps the older colors, because old share links use them.
 - Share links store a color by its place in `COLORS`. Add new ones at the end, and never reorder or remove one.
 - After any change to the share code, old versions must still open.
-- Version 5 of the code adds the sender's name. A link with no name stays version 4.
+- Share links use the short form 6 (`pack` in `js/app.js`): letters and digits only, and the whole show is in the link, so a link never expires. Form 5 had the sender's name in a longer code.
 
 ## Type
 
