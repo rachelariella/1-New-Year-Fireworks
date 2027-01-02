@@ -161,7 +161,7 @@ During the finale the panel leaves and the sky fills the screen. Nothing covers 
 - Sweep is no longer on offer, but older shows and links still play it. It is random: its sizes, heights, gaps and timing all differ, and it can start on either side.
 - The place of the tap decides a random pattern, so the finale and shared links repeat it.
 - A show holds up to 20 fireworks. The count shows it, as in 5/20. At 20 the count turns red, and a tap on the sky shows a red error in place of a firework.
-- Fireworks play one after another: each one waits until the one before has nearly faded. After Bees the next one starts after 1.8 seconds, while the bees still fly. After a Willow it starts after 2.4 seconds, while the last trails fall. Taps are never timed. A show longer than a minute closes up.
+- Fireworks play one after another: each one waits until the one before has nearly faded. After a Peony the next one starts after 1.8 seconds, after Bees 2 seconds, and after a Willow 2.6 seconds. Taps are never timed. A show longer than a minute closes up.
 - Start places and times are scattered, but every path is smooth. A drone never jumps, and never moves at a constant speed.
 - The drone message takes at most 42% of the width of a wide sky, and 60% on a phone. Its dots are at most 6.6px apart. Long messages get more room, so that they stay readable.
 - The bursts of a Fan or an Echo may overlap a little at the edges, so that each one is large. On a narrow sky the whole sequence shrinks.

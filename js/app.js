@@ -156,8 +156,8 @@ function showHint() {
 // When each firework starts, in seconds from the first one. The visitor's own taps are never timed.
 // Together: with the one before. Next: when the one before has nearly faded. Pause: the same, after a quiet moment.
 function schedule(show) {
-  // Bees and willows stay in the sky for a long time, so the next firework starts before they fade.
-  const shines = f => lasts(f) + ({ bees: 1.8, willow: 2.4 }[f.spark] || FEEL[f.spark].life * .8) + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
+  // Seconds until the next firework. Bees and willows stay in the sky for a long time, so it starts before they fade.
+  const shines = f => lasts(f) + ({ peony: 1.8, bees: 2, willow: 2.6 }[f.spark] || FEEL[f.spark].life * .8) + (/ring|heart/.test(f.spark) ? STAGGER * 2 : 0);
   const time = pace => {
     let at = 0, clear = 0, end = 0;
     const starts = show.map((f, i) => {
