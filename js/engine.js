@@ -17,7 +17,7 @@ const SEQUENCES = [['Single', 0], ['Sweep', .88], ['Fan', .64], ['Rise', .9], ['
 // Sweep and Rise are no longer on offer, but old links and saved shows still use them.
 const SEQUENCE_PICKS = [0, 2, 4];
 // The bursts of a Fan open one by one, about this many seconds apart, from the middle outward. Hearts take longer.
-const FAN = .16, HEARTS = .26;
+const CLOSE = .82, FAN = .16, HEARTS = .26;
 // Seconds from the first burst of a sequence to the last one.
 const lasts = f => f.seq === 2 && f.spark === 'heart' ? HEARTS * 4 : SEQUENCES[f.seq][1];
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -52,10 +52,11 @@ function sweep(R, r) {
 
 // A Fan is five large bursts side by side, with uneven sizes, heights, gaps and timing.
 // Every second one hangs lower and tucks in between its neighbours, so that all five can be large.
+// Neighbours overlap a little at the edges (CLOSE), as in a real show.
 // It opens from the middle outward, on either side first.
 function fan(R, r, long) {
-  const sizes = Array.from({ length: 5 }, () => .42 + r() * .14), ys = [-.06, .36, -.4, .36, -.06].map(y => y + r() * .16 - .08), xs = [0], first = r() < .5 ? 1 : -1, order = [2, 2 + first, 2 - first, 2 + first * 2, 2 - first * 2];
-  for (let i = 1; i < 5; i++) xs.push(xs[i - 1] + Math.sqrt(((sizes[i - 1] + sizes[i]) * 1.15) ** 2 - (ys[i] - ys[i - 1]) ** 2) + .02 + r() * .06);
+  const sizes = Array.from({ length: 5 }, () => .62 + r() * .18), ys = [-.1, .42, -.4, .42, -.1].map(y => y + r() * .16 - .08), xs = [0], first = r() < .5 ? 1 : -1, order = [2, 2 + first, 2 - first, 2 + first * 2, 2 - first * 2];
+  for (let i = 1; i < 5; i++) xs.push(xs[i - 1] + Math.sqrt(((sizes[i - 1] + sizes[i]) * CLOSE) ** 2 - (ys[i] - ys[i - 1]) ** 2) + r() * .06);
   const mid = (xs[0] - sizes[0] * 1.15 + xs[4] + sizes[4] * 1.15) / 2; let at = 0; const ats = [0, 0, 0, 0, 0];
   order.forEach((i, n) => ats[i] = n ? at += .6 + r() * .8 : 0);
   return xs.map((x, i) => ({ dx: (x - mid) * R, dy: ys[i] * R, k: sizes[i], at: ats[i] / at * long, turn: Math.abs(i - 2), from: 0 }));
@@ -63,14 +64,14 @@ function fan(R, r, long) {
 
 // An Echo is one large burst, then four smaller ones close around it. Their sizes, places and timing are all random.
 function echo(R, r) {
-  const list = [{ x: r() * .5 - .25, y: r() * .24 - .12, k: .62 + r() * .12, at: 0 }]; let at = 0;
+  const list = [{ x: r() * .5 - .25, y: r() * .24 - .12, k: .9 + r() * .12, at: 0 }]; let at = 0;
   // Two on each side, in a random order, so that the sky stays filled.
   const sides = [-1, -1, 1, 1].map(s => [r(), s]).sort((a, b) => a[0] - b[0]);
   for (const [, side] of sides) {
-    let s, k = .32 + r() * .14, tries = 0;
+    let s, k = .5 + r() * .14, tries = 0;
     // Looks for a free place. A burst that finds none gets smaller.
-    do { s = { x: side * (.4 + r() * 1.2), y: r() * 1.5 - .75, k }; if (++tries % 40 === 0) k *= .85; }
-    while (list.some(o => Math.hypot(o.x - s.x, o.y - s.y) < (o.k + s.k) * 1.15 + .06));
+    do { s = { x: side * (.7 + r() * .95), y: r() * 1.7 - .85, k }; if (++tries % 40 === 0) k *= .85; }
+    while (list.some(o => Math.hypot(o.x - s.x, o.y - s.y) < (o.k + s.k) * CLOSE));
     at += .3 + r() * .6; list.push({ ...s, at });
   }
   return list.map((s, i) => ({ dx: s.x * R, dy: s.y * R, k: s.k, at: s.at / at, turn: i, bloom: i > 0 }));
@@ -177,7 +178,7 @@ class Field {
     if (f.seq === 3) y = Math.max(this.h * .12, Math.min(y, this.h * .8 - low));
     for (const s of list) {
       const n = f.c.length, by = n ? (s.turn || 0) % n : 0, g = { ...f, c: [...f.c.slice(by), ...f.c.slice(0, by)] };
-      this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x, s.k);
+      this.launch(g, x + s.dx, y + s.dy, s.bloom ? 0 : rise, unit * s.k, s.at + (s.bloom ? rise : 0), s.from === undefined ? undefined : x, /[24]/.test(f.seq) ? s.k * .6 : s.k);   // Five bursts together stay soft in sound.
     }
   }
 
@@ -344,7 +345,7 @@ class Drones {
       // Most drones rise from the ground, and some come in from the sides.
       const side = r() < .3 ? Math.sign(r() - .5) || 1 : 0;
       return {
-        x: p.x, y: p.y,
+        x: p.x, y: p.y, small: p.fine ? .7 : 1,   // The dots of an emoji sit closer together.
         sx: side ? w * (.5 + side * .54) : w * (r() * 1.1 - .05), sy: side ? h * (.25 + r() * .6) : h * 1.03,
         gx: w * (.05 + r() * .9), gy: h * (.07 + r() * .62),
         late: r() * 1, join: r() * .8, a: r() * TAU, b: r() * TAU, v: .5 + r() * .7, reach: .02 + r() * .035,
@@ -358,11 +359,11 @@ class Drones {
     this.t += this.settled ? dt : dt * this.rate;
     // This curve starts and ends with no speed and no acceleration.
     const ease = q => { q = clamp(q, 0, 1); return q * q * q * (q * (q * 6 - 15) + 10); };
-    const t = this.t, size = clamp(this.cell * 2.5, 6, 30), near = this.w * .13;
+    const t = this.t, full = clamp(this.cell * 2.5, 6, 30), near = this.w * .13;
     const band = ((t - 6) * .22 % 1.7) * this.w * 1.2 - this.w * .2;
     g.globalCompositeOperation = 'lighter';
     for (const d of this.list) {
-      const up = still ? 1 : ease((t - d.late) / 2), go = still ? 1 : ease((t - 1.6 - d.join) / 2.4);
+      const size = full * d.small, up = still ? 1 : ease((t - d.late) / 2), go = still ? 1 : ease((t - 1.6 - d.join) / 2.4);
       const fx = d.gx + Math.sin(t * d.v + d.a) * this.w * d.reach, fy = d.gy + Math.cos(t * d.v * .8 + d.b) * this.h * d.reach;
       const x0 = d.sx + (fx - d.sx) * up, y0 = d.sy + (fy - d.sy) * up;
       // The finished message floats as one sheet, so its letters keep their shape.

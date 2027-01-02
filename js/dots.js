@@ -25,67 +25,82 @@ const GLYPHS = ('0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 23130864
   '0204081020 0041417f00 0402010204 4040404040').split(' ');
 const HEART = '0e1f3e1f0e';
 
+const SPACE = 4;   // The width of a space between words, in dots.
+
 const Letters = {
   split: s => self.Intl?.Segmenter ? Array.from(new Intl.Segmenter().segment(s), g => g.segment) : Array.from(s),
 
-  // Returns { w, h, get(char) }. get() gives the [column, row] dots of one character.
-  face(text) {
-    const plain = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
-      .replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[♥❤]\ufe0f?/g, '♥');
-    if (/^[ -_♥]*$/.test(plain)) {
-      return { text: plain, w: 5, h: 7, get(ch) {
-        const hex = ch === '♥' ? HEART : GLYPHS[ch.charCodeAt(0) - 32], out = [];
-        for (let c = 0; c < 5; c++) for (let r = 0; r < 7; r++) if (parseInt(hex.substr(c * 2, 2), 16) >> r & 1) out.push([c, r]);
-        return out;
-      } };
-    }
-    // The 5x7 set has no such letters (Chinese, Arabic, emoji), so sample the system font.
-    const N = 15, cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d', { willReadFrequently: true }), seen = {};
-    g.font = '14px "Geist Mono",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    return { text, w: N, h: N, get(ch) {
-      if (seen[ch]) return seen[ch];
-      g.clearRect(0, 0, N, N); g.fillText(ch, N / 2, N / 2 + .5, N);
-      const d = g.getImageData(0, 0, N, N).data, out = [];
-      for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 115) out.push([i % N, i / N | 0]);
-      return seen[ch] = out;
-    } };
+  // Turns a message into glyphs: { w, dots }. Letters are always capitals from the 5x7 set.
+  // Only a character that the set does not have (Chinese, Arabic, emoji) comes from the system font.
+  read(text) {
+    const plain = text.normalize('NFD').replace(/([A-Za-z])[\u0300-\u036f]+/g, '$1').normalize('NFC').toUpperCase()
+      .replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[♥❤]\ufe0f?(?![\ufe0f\u200d])/g, '♥');
+    return this.split(plain).map(ch => ch === ' ' ? null : ch === '♥' || /^[!-_]$/.test(ch) ? this.small(ch) : this.drawn(ch));
   },
+  small(ch) {
+    const hex = ch === '♥' ? HEART : GLYPHS[ch.charCodeAt(0) - 32], dots = [];
+    for (let c = 0; c < 5; c++) for (let r = 0; r < 7; r++) if (parseInt(hex.substr(c * 2, 2), 16) >> r & 1) dots.push([c, r]);
+    return { w: 5, dots };
+  },
+  // Fifteen dots high, but closer together, so that it is about as tall as the letters beside it. Empty sides are cut off.
+  drawn(ch) {
+    if (this.seen[ch]) return this.seen[ch];
+    const N = 15, STEP = .7, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.font = '14px "Geist Mono",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, N / 2, N / 2 + .5, N);
+    const d = g.getImageData(0, 0, N, N).data, pick = test => Array.from({ length: N * N }, (_, i) => i).filter(i => d[i * 4 + 3] > 115 && test(i)).map(i => [i % N, i / N | 0]);
+    let on = pick(() => true);
+    // Some emoji are a full picture (🎆). Only their brighter parts show, or they would be a solid square.
+    if (on.length > N * N * .75) {
+      const light = i => d[i * 4] * .3 + d[i * 4 + 1] * .6 + d[i * 4 + 2] * .1, mean = on.reduce((n, [x, y]) => n + light(y * N + x), 0) / on.length, part = pick(i => light(i) > mean * 1.1);
+      if (part.length > 12) on = part;
+    }
+    const left = Math.min(N, ...on.map(p => p[0])), right = Math.max(0, ...on.map(p => p[0]));
+    return this.seen[ch] = { w: on.length ? (right - left + 1) * STEP : 3, dots: on.map(([x, y]) => [(x - left) * STEP, (y - 7) * STEP + 3]), tall: true };
+  },
+  seen: {},
 
-  wrap(chars, max) {
+  wide: line => line.reduce((n, g) => n + (g ? g.w : SPACE) + 1, -1),
+
+  wrap(glyphs, max) {
     const lines = []; let line = [], word = [];
     const put = () => {
       if (!word.length) return;
-      if (line.length && line.length + 1 + word.length > max) { lines.push(line); line = []; }
-      if (line.length) line.push(' ');
-      line.push(...word); word = [];
-      while (line.length > max) lines.push(line.splice(0, max));
+      if (line.length && this.wide([...line, null, ...word]) > max) { lines.push(line); line = []; }
+      if (line.length) line.push(null);
+      for (const g of word) { if (line.length && this.wide([...line, g]) > max) { lines.push(line); line = []; } line.push(g); }
+      word = [];
     };
-    for (const ch of chars) ch === ' ' ? put() : word.push(ch);
+    for (const g of glyphs) g ? word.push(g) : put();
     put(); if (line.length) lines.push(line);
     return lines;
   },
 
   // Finds the line breaks that give the largest letters in the box, and avoids split words.
   layout(text, box) {
-    const face = this.face(text), chars = this.split(face.text);
-    const longest = Math.max(1, ...face.text.split(' ').map(w => this.split(w).length));
+    const glyphs = this.read(text), all = Math.max(5, this.wide(glyphs)), high = glyphs.some(g => g?.tall) ? 8.5 : 7;
+    let longest = 5, word = [];
+    for (const g of [...glyphs, null]) if (g) word.push(g); else { longest = Math.max(longest, this.wide(word)); word = []; }
     let best;
     const search = from => {
-      for (let max = from; max <= Math.max(from, chars.length); max++) {
-        const lines = this.wrap(chars, max), cols = Math.max(1, ...lines.map(l => l.length));
-        const cell = Math.min(box.w / (cols * (face.w + 1) - 1), box.h / (lines.length * (face.h + 3) - 3));
+      for (let max = from; ; max += 3) {
+        const lines = this.wrap(glyphs, max), W = Math.max(5, ...lines.map(l => this.wide(l)));
+        const cell = Math.min(box.w / W, box.h / (lines.length * (high + 3) - 3));
         if (!best || cell > best.cell + .01) best = { lines, cell };
+        if (max >= all) break;
       }
     };
     search(longest);
-    if (best.cell < 2.6) search(1);
-    const cell = Math.min(best.cell, box.max || 15), pts = [], H = (best.lines.length * (face.h + 3) - 3) * cell;
+    if (best.cell < 2.6) search(11);
+    const cell = Math.min(best.cell, box.max || 15), pts = [], H = (best.lines.length * (high + 3) - 3) * cell, top = (high - 7) / 2;
     best.lines.forEach((line, r) => {
-      const W = (line.length * (face.w + 1) - 1) * cell;
-      line.forEach((ch, c) => { for (const [x, y] of face.get(ch)) pts.push({
-        x: box.x + (box.w - W) / 2 + (c * (face.w + 1) + x + .5) * cell,
-        y: box.y + (box.h - H) / 2 + (r * (face.h + 3) + y + .5) * cell }); });
+      let at = 0; const W = this.wide(line) * cell;
+      for (const g of line) {
+        for (const [x, y] of g?.dots || []) pts.push({
+          fine: g.tall, x: box.x + (box.w - W) / 2 + (at + x + .5) * cell,
+          y: box.y + (box.h - H) / 2 + (r * (high + 3) + top + y + .5) * cell });
+        at += (g ? g.w : SPACE) + 1;
+      }
     });
     return { pts, cell };
   },
